@@ -3,6 +3,14 @@
 
 {% block title %}{% if editing %}{% trans "Edit Application" %}{% else %}{% trans "New Application" %}{% endif %}{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  #map-picker { height: 280px; border-radius: 8px; cursor: crosshair; }
+  #map-picker-info { display:none; background:#e8f5e9; padding:6px 12px; border-radius:6px; font-size:.85rem; margin-top:8px; }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container-fluid px-4">
     <nav aria-label="breadcrumb" class="mb-4">
@@ -74,6 +82,25 @@
                                     <label class="form-label fw-semibold">{% trans "Project Location / Address" %} <span class="text-danger">*</span></label>
                                     {% render_field form.project_location class="form-control" placeholder=_("Full address or GPS coordinates of project site") %}
                                     {% if form.project_location.errors %}<div class="text-danger small">{{ form.project_location.errors.0 }}</div>{% endif %}
+                                </div>
+                                <!-- GPS Map Picker -->
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">
+                                        <i class="bi bi-geo-alt text-success me-1"></i>{% trans "GPS Location" %}
+                                        <small class="text-muted fw-normal">– {% trans "click on the map to set coordinates" %}</small>
+                                    </label>
+                                    <div id="map-picker"></div>
+                                    <div id="map-picker-info"></div>
+                                    <div class="row g-2 mt-1">
+                                        <div class="col-md-6">
+                                            <label class="form-label small text-muted">{% trans "Latitude" %}</label>
+                                            {% render_field form.latitude class="form-control form-control-sm" placeholder="e.g. -8.556853" %}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small text-muted">{% trans "Longitude" %}</label>
+                                            {% render_field form.longitude class="form-control form-control-sm" placeholder="e.g. 125.578835" %}
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label fw-semibold">{% trans "Area (Hectares)" %}</label>
@@ -190,4 +217,9 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'js/map.js' %}"></script>
 {% endblock %}

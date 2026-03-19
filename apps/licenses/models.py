@@ -186,6 +186,18 @@ class LicenseApplication(models.Model):
     # Notes
     applicant_notes = models.TextField(blank=True, verbose_name=_('Applicant Notes'))
 
+    # ── GIS / Location ────────────────────────────────────────────────────────
+    latitude = models.DecimalField(
+        max_digits=9, decimal_places=6,
+        null=True, blank=True, verbose_name=_('Latitude'),
+        help_text=_('GPS latitude of the project site'),
+    )
+    longitude = models.DecimalField(
+        max_digits=9, decimal_places=6,
+        null=True, blank=True, verbose_name=_('Longitude'),
+        help_text=_('GPS longitude of the project site'),
+    )
+
     class Meta:
         verbose_name = _('License Application')
         verbose_name_plural = _('License Applications')

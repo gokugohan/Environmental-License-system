@@ -64,7 +64,13 @@
                         <a href="{% url 'licenses:view_license' issued_license.pk %}" class="btn btn-success btn-sm">
                             <i class="bi bi-award me-1"></i>{% trans "View License" %}
                         </a>
+                        <a href="{% url 'licenses:license_pdf' issued_license.pk %}" class="btn btn-success btn-sm">
+                            <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+                        </a>
                         {% endif %}
+                        <a href="{% url 'licenses:application_pdf' application.pk %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-file-earmark-text me-1"></i>{% trans "Export Summary" %}
+                        </a>
                     </div>
                 </div>
             </div>

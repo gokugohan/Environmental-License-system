@@ -1,0 +1,19 @@
+{{ site_settings.site_name }} – New Application Submitted
+==========================================================
+
+A new environmental license application has been submitted.
+
+Application #: {{ application.application_number }}
+Project:       {{ application.project_name }}
+Applicant:     {{ application.contact_person }}
+{% if application.company_name %}Company:       {{ application.company_name }}
+{% endif %}License Type:  {{ application.license_type.name }}
+District:      {{ application.district|capfirst }}
+Documents:     {{ application.documents.count }} file(s) uploaded
+Submitted:     {{ application.submitted_at|date:"d F Y, H:i" }}
+
+Processing target: {{ application.license_type.processing_days }} days
+
+--
+{{ site_settings.email_signature }}
+{{ site_settings.contact_email }}

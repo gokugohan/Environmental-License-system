@@ -1,0 +1,22 @@
+{{ site_settings.site_name }} – Application Status Update
+==========================================================
+
+Dear {{ application.contact_person }},
+
+Your application status has been updated.
+
+Application #: {{ application.application_number }}
+Project:       {{ application.project_name }}
+New Status:    {{ application.get_status_display }}
+Decision:      {{ review.get_decision_display }}
+Updated:       {{ review.reviewed_at|date:"d F Y, H:i" }}
+
+{% if review.comments %}Message from {{ site_settings.site_short_name }}:
+{{ review.comments }}
+{% endif %}
+
+Log in to view full details: {{ site_settings.website }}
+
+--
+{{ site_settings.email_signature }}
+{{ site_settings.contact_email }}

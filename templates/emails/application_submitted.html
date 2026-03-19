@@ -1,0 +1,23 @@
+{% extends 'emails/base.html' %}
+{% block subject %}New Application Submitted{% endblock %}
+{% block content %}
+<h2>New Application Submitted</h2>
+<p>A new environmental license application has been submitted and requires review.</p>
+
+<table class="info-table">
+  <tr><td>Application #</td><td><strong>{{ application.application_number }}</strong></td></tr>
+  <tr><td>Project</td><td>{{ application.project_name }}</td></tr>
+  <tr><td>Applicant</td><td>{{ application.contact_person }}</td></tr>
+  {% if application.company_name %}<tr><td>Company</td><td>{{ application.company_name }}</td></tr>{% endif %}
+  <tr><td>License Type</td><td>{{ application.license_type.name }}</td></tr>
+  <tr><td>District</td><td>{{ application.district|capfirst }}</td></tr>
+  <tr><td>Documents</td><td>{{ application.documents.count }} file(s) uploaded</td></tr>
+  <tr><td>Submitted</td><td>{{ application.submitted_at|date:"d F Y, H:i" }}</td></tr>
+</table>
+
+<div class="alert-box">
+  ⏱ Processing target: <strong>{{ application.license_type.processing_days }} days</strong>
+</div>
+
+<a href="{{ site_settings.website }}/licenses/applications/{{ application.pk }}/" class="btn">Review Application</a>
+{% endblock %}

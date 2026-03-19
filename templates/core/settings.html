@@ -1,0 +1,425 @@
+{% extends 'base.html' %}
+{% load i18n widget_tweaks %}
+
+{% block title %}{% trans "Site Settings" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-gear me-2"></i>{% trans "Site Settings" %}</h2>
+            <p class="text-muted mb-0">{% trans "Customize the system to match your organization's brand and requirements." %}</p>
+        </div>
+        <a href="{% url 'licenses:staff_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>{% trans "Back" %}
+        </a>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="row g-4">
+            <!-- Sidebar tabs -->
+            <div class="col-lg-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-2">
+                        <div class="nav flex-column nav-pills gap-1" id="settings-tabs" role="tablist">
+                            <button class="nav-link active text-start px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-general" type="button">
+                                <i class="bi bi-info-circle me-2"></i>{% trans "General" %}
+                            </button>
+                            <button class="nav-link text-start px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-branding" type="button">
+                                <i class="bi bi-palette me-2"></i>{% trans "Branding & Colors" %}
+                            </button>
+                            <button class="nav-link text-start px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-contact" type="button">
+                                <i class="bi bi-telephone me-2"></i>{% trans "Contact Info" %}
+                            </button>
+                            <button class="nav-link text-start px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-email" type="button">
+                                <i class="bi bi-envelope me-2"></i>{% trans "Email Notifications" %}
+                            </button>
+                            <button class="nav-link text-start px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-map" type="button">
+                                <i class="bi bi-map me-2"></i>{% trans "Map Settings" %}
+                            </button>
+                            <button class="nav-link text-start px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-content" type="button">
+                                <i class="bi bi-file-text me-2"></i>{% trans "Content" %}
+                            </button>
+                            <button class="nav-link text-start px-3 py-2" data-bs-toggle="pill" data-bs-target="#tab-pdf" type="button">
+                                <i class="bi bi-file-earmark-pdf me-2"></i>{% trans "PDF / License" %}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live preview card -->
+                <div class="card border-0 shadow-sm mt-3">
+                    <div class="card-body p-3 text-center">
+                        <h6 class="fw-bold mb-2">{% trans "Color Preview" %}</h6>
+                        <div class="d-flex gap-2 justify-content-center mb-2">
+                            <div id="preview-primary" class="rounded" style="width:40px;height:40px;background:{{ site_settings.primary_color }};"></div>
+                            <div id="preview-secondary" class="rounded" style="width:40px;height:40px;background:{{ site_settings.secondary_color }};"></div>
+                        </div>
+                        <small class="text-muted">{% trans "Primary / Accent" %}</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab content -->
+            <div class="col-lg-9">
+                <div class="tab-content">
+
+                    <!-- General -->
+                    <div class="tab-pane fade show active" id="tab-general">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                                <h5 class="fw-bold"><i class="bi bi-info-circle text-success me-2"></i>{% trans "General Information" %}</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-md-8">
+                                        <label class="form-label fw-semibold">{% trans "Site Name (English)" %}</label>
+                                        {% render_field form.site_name class="form-control" %}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">{% trans "Short Name / Acronym" %}</label>
+                                        {% render_field form.site_short_name class="form-control" %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Site Name (Portuguese)" %}</label>
+                                        {% render_field form.site_name_pt class="form-control" %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Site Name (Tetum)" %}</label>
+                                        {% render_field form.site_name_tet class="form-control" %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Country Name" %}</label>
+                                        {% render_field form.country_name class="form-control" %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Government / Ministry Name" %}</label>
+                                        {% render_field form.government_name class="form-control" %}
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">{% trans "Tagline (English)" %}</label>
+                                        {% render_field form.tagline class="form-control" %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Tagline (Portuguese)" %}</label>
+                                        {% render_field form.tagline_pt class="form-control" %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Tagline (Tetum)" %}</label>
+                                        {% render_field form.tagline_tet class="form-control" %}
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">{% trans "Homepage Introduction Text" %}</label>
+                                        {% render_field form.homepage_intro class="form-control" rows="3" %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Branding -->
+                    <div class="tab-pane fade" id="tab-branding">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                                <h5 class="fw-bold"><i class="bi bi-palette text-success me-2"></i>{% trans "Branding & Appearance" %}</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Logo" %}</label>
+                                        {% if site_settings.logo %}
+                                        <div class="mb-2">
+                                            <img src="{{ site_settings.logo.url }}" alt="Logo" class="img-thumbnail" style="max-height:60px;">
+                                            <small class="text-muted d-block mt-1">{% trans "Current logo" %}</small>
+                                        </div>
+                                        {% endif %}
+                                        {% render_field form.logo class="form-control" %}
+                                        <div class="form-text">{% trans "PNG recommended, max 200×60px" %}</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Favicon" %}</label>
+                                        {% if site_settings.favicon %}
+                                        <div class="mb-2">
+                                            <img src="{{ site_settings.favicon.url }}" alt="Favicon" class="img-thumbnail" style="max-height:32px;">
+                                        </div>
+                                        {% endif %}
+                                        {% render_field form.favicon class="form-control" %}
+                                        <div class="form-text">{% trans "PNG, 32×32px" %}</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">{% trans "Primary Color" %}</label>
+                                        <div class="d-flex gap-2 align-items-center">
+                                            {% render_field form.primary_color id="primary-color-picker" %}
+                                            <input type="text" id="primary-color-text" class="form-control form-control-sm"
+                                                value="{{ form.primary_color.value }}" maxlength="7"
+                                                style="width:90px;font-family:monospace;">
+                                        </div>
+                                        <div class="form-text">{% trans "Main brand color (navbar, buttons)" %}</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">{% trans "Accent Color" %}</label>
+                                        <div class="d-flex gap-2 align-items-center">
+                                            {% render_field form.secondary_color id="secondary-color-picker" %}
+                                            <input type="text" id="secondary-color-text" class="form-control form-control-sm"
+                                                value="{{ form.secondary_color.value }}" maxlength="7"
+                                                style="width:90px;font-family:monospace;">
+                                        </div>
+                                        <div class="form-text">{% trans "Accent color (logo icon, highlights)" %}</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">{% trans "Navbar Text Color" %}</label>
+                                        <div class="d-flex gap-2 align-items-center">
+                                            {% render_field form.navbar_text_color id="navbar-color-picker" %}
+                                            <input type="text" id="navbar-color-text" class="form-control form-control-sm"
+                                                value="{{ form.navbar_text_color.value }}" maxlength="7"
+                                                style="width:90px;font-family:monospace;">
+                                        </div>
+                                    </div>
+                                    <!-- Preview bar -->
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">{% trans "Preview" %}</label>
+                                        <div id="color-preview-bar" class="rounded p-3 d-flex align-items-center gap-3"
+                                            style="background:{{ site_settings.primary_color }};">
+                                            <div style="width:32px;height:32px;background:{{ site_settings.secondary_color }};border-radius:8px;"></div>
+                                            <span style="color:{{ site_settings.navbar_text_color }};font-weight:700;">{{ site_settings.site_short_name }}</span>
+                                            <span class="badge" style="background:{{ site_settings.secondary_color }};color:#333;">{% trans "Sample Badge" %}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact -->
+                    <div class="tab-pane fade" id="tab-contact">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                                <h5 class="fw-bold"><i class="bi bi-telephone text-success me-2"></i>{% trans "Contact Information" %}</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Contact Email" %}</label>
+                                        {% render_field form.contact_email class="form-control" %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Contact Phone" %}</label>
+                                        {% render_field form.contact_phone class="form-control" placeholder="+670 XXX XXXX" %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Office Hours" %}</label>
+                                        {% render_field form.office_hours class="form-control" %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Website URL" %}</label>
+                                        {% render_field form.website class="form-control" placeholder="https://example.gov" %}
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">{% trans "Office Address" %}</label>
+                                        {% render_field form.contact_address class="form-control" rows="3" %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Facebook URL" %}</label>
+                                        {% render_field form.facebook_url class="form-control" placeholder="https://facebook.com/..." %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Twitter / X URL" %}</label>
+                                        {% render_field form.twitter_url class="form-control" placeholder="https://twitter.com/..." %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email Notifications -->
+                    <div class="tab-pane fade" id="tab-email">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                                <h5 class="fw-bold"><i class="bi bi-envelope text-success me-2"></i>{% trans "Email Notifications" %}</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "From Email Address" %}</label>
+                                        {% render_field form.from_email class="form-control" %}
+                                        <div class="form-text">{% trans "Sender address for all system emails" %}</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">{% trans "Email Signature / Footer" %}</label>
+                                        {% render_field form.email_signature class="form-control" rows="3" %}
+                                    </div>
+                                    <div class="col-12">
+                                        <h6 class="fw-bold mt-2">{% trans "Notification Triggers" %}</h6>
+                                        <div class="list-group list-group-flush">
+                                            <label class="list-group-item d-flex gap-3 align-items-center px-0">
+                                                {% render_field form.notify_staff_on_submit class="form-check-input flex-shrink-0" %}
+                                                <div>
+                                                    <strong>{% trans "Notify Staff on New Submission" %}</strong>
+                                                    <div class="text-muted small">{% trans "When an applicant submits a new application" %}</div>
+                                                </div>
+                                            </label>
+                                            <label class="list-group-item d-flex gap-3 align-items-center px-0">
+                                                {% render_field form.notify_applicant_on_status_change class="form-check-input flex-shrink-0" %}
+                                                <div>
+                                                    <strong>{% trans "Notify Applicant on Status Change" %}</strong>
+                                                    <div class="text-muted small">{% trans "When staff review or change application status" %}</div>
+                                                </div>
+                                            </label>
+                                            <label class="list-group-item d-flex gap-3 align-items-center px-0">
+                                                {% render_field form.notify_applicant_on_inspection class="form-check-input flex-shrink-0" %}
+                                                <div>
+                                                    <strong>{% trans "Notify on Inspection Scheduled" %}</strong>
+                                                    <div class="text-muted small">{% trans "Sent to applicant and inspector when inspection is booked" %}</div>
+                                                </div>
+                                            </label>
+                                            <label class="list-group-item d-flex gap-3 align-items-center px-0">
+                                                {% render_field form.notify_applicant_on_license_issued class="form-check-input flex-shrink-0" %}
+                                                <div>
+                                                    <strong>{% trans "Notify When License is Issued" %}</strong>
+                                                    <div class="text-muted small">{% trans "Send the license number and details to the applicant" %}</div>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map -->
+                    <div class="tab-pane fade" id="tab-map">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                                <h5 class="fw-bold"><i class="bi bi-map text-success me-2"></i>{% trans "Map Settings" %}</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="alert alert-info border-0 mb-3">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    {% trans "Set the default map center and zoom level for your country/region." %}
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">{% trans "Default Latitude" %}</label>
+                                        {% render_field form.default_map_lat class="form-control" %}
+                                        <div class="form-text">{% trans "e.g. -8.874217 for Dili" %}</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">{% trans "Default Longitude" %}</label>
+                                        {% render_field form.default_map_lng class="form-control" %}
+                                        <div class="form-text">{% trans "e.g. 125.727539 for Dili" %}</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">{% trans "Default Zoom" %}</label>
+                                        {% render_field form.default_map_zoom class="form-control" %}
+                                        <div class="form-text">{% trans "1=world, 9=region, 13=city, 17=street" %}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="tab-pane fade" id="tab-content">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                                <h5 class="fw-bold"><i class="bi bi-file-text text-success me-2"></i>{% trans "Content" %}</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">{% trans "About Page Text" %}</label>
+                                        {% render_field form.about_text class="form-control" rows="6" %}
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">{% trans "Footer Text" %}</label>
+                                        {% render_field form.footer_text class="form-control" rows="2" placeholder=_("e.g. All rights reserved.") %}
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">{% trans "Terms and Conditions" %}</label>
+                                        {% render_field form.terms_and_conditions class="form-control" rows="8" %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PDF -->
+                    <div class="tab-pane fade" id="tab-pdf">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                                <h5 class="fw-bold"><i class="bi bi-file-earmark-pdf text-success me-2"></i>{% trans "PDF & License Settings" %}</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">{% trans "License PDF Footer Text" %}</label>
+                                        {% render_field form.license_footer_text class="form-control" rows="3" %}
+                                        <div class="form-text">{% trans "Appears at the bottom of every printed license certificate." %}</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">{% trans "License Verification URL" %}</label>
+                                        {% render_field form.license_verify_url class="form-control" placeholder="https://example.gov/verify" %}
+                                        <div class="form-text">{% trans "URL printed on certificates for online verification." %}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- end tab-content -->
+
+                <!-- Save button -->
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-success px-5 py-2 fw-bold">
+                        <i class="bi bi-check-circle me-2"></i>{% trans "Save All Settings" %}
+                    </button>
+                    <a href="{% url 'licenses:staff_dashboard' %}" class="btn btn-outline-secondary px-4">
+                        {% trans "Cancel" %}
+                    </a>
+                </div>
+
+            </div><!-- end col-9 -->
+        </div><!-- end row -->
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Color picker sync
+function syncColor(pickerId, textId, previewId) {
+    var picker = document.getElementById(pickerId);
+    var text   = document.getElementById(textId);
+    var bar    = document.getElementById('color-preview-bar');
+    if (!picker || !text) return;
+
+    picker.addEventListener('input', function () {
+        text.value = this.value;
+        updatePreview();
+    });
+    text.addEventListener('input', function () {
+        if (/^#[0-9a-fA-F]{6}$/.test(this.value)) {
+            picker.value = this.value;
+            updatePreview();
+        }
+    });
+}
+syncColor('primary-color-picker',   'primary-color-text');
+syncColor('secondary-color-picker', 'secondary-color-text');
+syncColor('navbar-color-picker',    'navbar-color-text');
+
+function updatePreview() {
+    var primary   = document.getElementById('primary-color-picker').value;
+    var secondary = document.getElementById('secondary-color-picker').value;
+    var bar = document.getElementById('color-preview-bar');
+    if (bar) bar.style.background = primary;
+
+    var dot1 = document.getElementById('preview-primary');
+    var dot2 = document.getElementById('preview-secondary');
+    if (dot1) dot1.style.background = primary;
+    if (dot2) dot2.style.background = secondary;
+}
+</script>
+{% endblock %}

@@ -138,9 +138,12 @@
             </div>
 
             <!-- Actions -->
-            <div class="d-flex gap-2 mt-3 justify-content-center">
+            <div class="d-flex flex-wrap gap-2 mt-3 justify-content-center">
+                <a href="{% url 'licenses:license_pdf' license.pk %}" class="btn btn-success">
+                    <i class="bi bi-file-earmark-pdf me-2"></i>{% trans "Download PDF" %}
+                </a>
                 <button onclick="window.print()" class="btn btn-outline-success">
-                    <i class="bi bi-printer me-2"></i>{% trans "Print License" %}
+                    <i class="bi bi-printer me-2"></i>{% trans "Print" %}
                 </button>
                 <a href="{% url 'licenses:application_detail' application.pk %}" class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-left me-2"></i>{% trans "Back to Application" %}

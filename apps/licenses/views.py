@@ -3,8 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
-from django.db.models import Q, Count
-from django.http import HttpResponse
+from django.db.models import Q
+from django.http import HttpResponse, JsonResponse
 from .models import (
     LicenseApplication, ApplicationDocument, ApplicationReview,
     Inspection, IssuedLicense, LicenseType, LicenseCategory,
@@ -13,6 +13,11 @@ from .forms import (
     LicenseApplicationForm, ApplicationDocumentForm, ApplicationReviewForm,
     InspectionForm, InspectionReportForm, IssuedLicenseForm, ApplicationSearchForm,
 )
+from .notifications import (
+    notify_application_submitted, notify_status_changed,
+    notify_inspection_scheduled, notify_license_issued,
+)
+from .pdf import generate_license_pdf, generate_application_pdf
 
 
 def is_staff(user):
@@ -229,6 +234,7 @@ def submit_application(request, pk):
     application.status = 'submitted'
     application.submitted_at = timezone.now()
     application.save()
+    notify_application_submitted(application)
     messages.success(request, _(
         'Application %(num)s submitted successfully. ANLA will review your application.'
     ) % {'num': application.application_number})
@@ -276,9 +282,10 @@ def staff_review(request, pk):
             new_status = ApplicationReview.STATUS_AFTER_DECISION.get(review.decision)
             if new_status:
                 application.status = new_status
-                if new_status == 'under_review' or application.status == 'submitted':
+                if new_status == 'under_review':
                     application.assigned_reviewer = request.user
                 application.save()
+                notify_status_changed(application, review)
 
             messages.success(request, _('Review submitted and application status updated.'))
             return redirect('licenses:application_detail', pk=pk)
@@ -314,6 +321,7 @@ def schedule_inspection(request, pk):
             inspection.save()
             application.status = 'inspection_scheduled'
             application.save()
+            notify_inspection_scheduled(inspection)
             messages.success(request, _('Inspection scheduled successfully.'))
             return redirect('licenses:application_detail', pk=pk)
     else:
@@ -380,6 +388,7 @@ def issue_license(request, pk):
             license_obj.save()
             application.status = 'license_issued'
             application.save()
+            notify_license_issued(license_obj)
             messages.success(request, _(
                 'License %(num)s issued successfully.'
             ) % {'num': license_obj.license_number})
@@ -449,3 +458,126 @@ def application_list(request):
         'applications': applications,
         'search_form': search_form,
     })
+
+
+# ===== PDF EXPORT VIEWS =====
+
+@login_required
+def download_license_pdf(request, pk):
+    """Download the license certificate as a PDF."""
+    license_obj = get_object_or_404(IssuedLicense, pk=pk)
+    application = license_obj.application
+
+    if not is_staff(request.user) and application.applicant != request.user:
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    buffer = generate_license_pdf(license_obj)
+    filename = f'license-{license_obj.license_number}.pdf'
+    response = HttpResponse(buffer, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return response
+
+
+@login_required
+def download_application_pdf(request, pk):
+    """Download the application summary as a PDF."""
+    application = get_object_or_404(LicenseApplication, pk=pk)
+
+    if not is_staff(request.user) and application.applicant != request.user:
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    buffer = generate_application_pdf(application)
+    filename = f'application-{application.application_number}.pdf'
+    response = HttpResponse(buffer, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return response
+
+
+# ===== GIS MAP VIEWS =====
+
+@login_required
+def map_view(request):
+    """GIS map view showing all application locations."""
+    from apps.core.models import SiteSettings
+    ss = SiteSettings.get()
+
+    if is_staff(request.user):
+        applications = LicenseApplication.objects.select_related(
+            'license_type', 'license_type__category', 'applicant',
+        ).exclude(latitude=None).exclude(longitude=None)
+    else:
+        applications = LicenseApplication.objects.filter(
+            applicant=request.user
+        ).select_related('license_type').exclude(latitude=None).exclude(longitude=None)
+
+    # Build GeoJSON-style feature list for the map
+    import json
+    features = []
+    for app in applications:
+        features.append({
+            'lat': float(app.latitude),
+            'lng': float(app.longitude),
+            'number': app.application_number,
+            'name': app.project_name,
+            'status': app.status,
+            'status_label': app.get_status_display(),
+            'status_color': _status_to_color(app.status),
+            'type': app.license_type.name,
+            'district': app.district,
+            'url': f'/licenses/applications/{app.pk}/',
+        })
+
+    context = {
+        'applications_json': json.dumps(features),
+        'total': len(features),
+        'map_lat': float(ss.default_map_lat),
+        'map_lng': float(ss.default_map_lng),
+        'map_zoom': ss.default_map_zoom,
+        'status_choices': LicenseApplication.STATUS_CHOICES,
+    }
+    return render(request, 'licenses/map.html', context)
+
+
+def _status_to_color(status):
+    colors = {
+        'draft': '#6c757d',
+        'submitted': '#0d6efd',
+        'under_review': '#0dcaf0',
+        'additional_info_required': '#ffc107',
+        'inspection_scheduled': '#0dcaf0',
+        'inspection_completed': '#0dcaf0',
+        'approved': '#198754',
+        'rejected': '#dc3545',
+        'license_issued': '#198754',
+    }
+    return colors.get(status, '#6c757d')
+
+
+def applications_geojson(request):
+    """Return applications with location as JSON for the map."""
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'unauthorized'}, status=401)
+
+    if is_staff(request.user):
+        qs = LicenseApplication.objects.select_related('license_type', 'applicant')
+    else:
+        qs = LicenseApplication.objects.filter(applicant=request.user).select_related('license_type')
+
+    qs = qs.exclude(latitude=None).exclude(longitude=None)
+
+    features = [{
+        'lat': float(app.latitude),
+        'lng': float(app.longitude),
+        'number': app.application_number,
+        'name': app.project_name,
+        'status': app.status,
+        'status_label': app.get_status_display(),
+        'color': _status_to_color(app.status),
+        'type': app.license_type.name,
+        'district': app.district,
+        'pk': app.pk,
+    } for app in qs]
+
+    return JsonResponse({'features': features})

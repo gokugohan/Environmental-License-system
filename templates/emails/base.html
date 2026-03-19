@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block subject %}Notification{% endblock %} – {{ site_settings.site_short_name }}</title>
+<style>
+  body { margin:0; padding:0; background:#f4f4f4; font-family:'Segoe UI',Arial,sans-serif; color:#333; }
+  .wrapper { max-width:620px; margin:30px auto; background:#fff; border-radius:8px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,.1); }
+  .header { background:{{ site_settings.primary_color }}; padding:28px 32px; text-align:center; }
+  .header-logo { font-size:2rem; color:#fff; }
+  .header h1 { margin:8px 0 4px; color:#fff; font-size:1.25rem; font-weight:700; }
+  .header p { margin:0; color:rgba(255,255,255,.75); font-size:.85rem; }
+  .body { padding:32px; }
+  .badge { display:inline-block; padding:5px 14px; border-radius:20px; font-size:.8rem; font-weight:700; }
+  .badge-success { background:#e8f5e9; color:#1b5e20; }
+  .badge-warning { background:#fff8e1; color:#e65100; }
+  .badge-danger  { background:#ffebee; color:#b71c1c; }
+  .badge-info    { background:#e3f2fd; color:#0d47a1; }
+  .badge-secondary { background:#f5f5f5; color:#555; }
+  .info-table { width:100%; border-collapse:collapse; margin:20px 0; }
+  .info-table td { padding:10px 14px; border-bottom:1px solid #eee; font-size:.9rem; }
+  .info-table td:first-child { font-weight:600; color:#555; width:38%; }
+  .btn { display:inline-block; padding:12px 28px; background:{{ site_settings.primary_color }}; color:#fff !important; text-decoration:none; border-radius:6px; font-weight:700; font-size:.9rem; margin:18px 0; }
+  .alert-box { background:#fff8e1; border-left:4px solid {{ site_settings.secondary_color }}; padding:14px 18px; border-radius:4px; margin:18px 0; font-size:.9rem; }
+  .footer { background:#f9f9f9; padding:18px 32px; text-align:center; border-top:1px solid #eee; }
+  .footer p { margin:0; font-size:.78rem; color:#999; line-height:1.6; }
+  h2 { color:{{ site_settings.primary_color }}; margin:0 0 6px; font-size:1.15rem; }
+  p { line-height:1.65; font-size:.92rem; margin:0 0 12px; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <div class="header-logo">🌿</div>
+    <h1>{{ site_settings.site_name }}</h1>
+    <p>{{ site_settings.country_name }}</p>
+  </div>
+  <div class="body">
+    {% block content %}{% endblock %}
+  </div>
+  <div class="footer">
+    <p>{{ site_settings.email_signature }}</p>
+    <p style="margin-top:8px;">
+      {{ site_settings.site_name }} &bull; {{ site_settings.contact_address }} &bull;
+      <a href="mailto:{{ site_settings.contact_email }}" style="color:#999;">{{ site_settings.contact_email }}</a>
+    </p>
+  </div>
+</div>
+</body>
+</html>

@@ -13,6 +13,7 @@ class LicenseApplicationForm(forms.ModelForm):
             'license_type',
             'project_name', 'project_description',
             'project_location', 'district', 'municipality',
+            'latitude', 'longitude',
             'project_area_hectares', 'estimated_investment_usd',
             'expected_workers', 'project_start_date', 'project_end_date',
             'company_name', 'company_registration_no',
@@ -35,7 +36,8 @@ class LicenseApplicationForm(forms.ModelForm):
         self.fields['license_type'].label_from_instance = lambda obj: f'{obj.code} – {obj.name} ({obj.category.name})'
         # Mark optional fields
         optional_fields = [
-            'municipality', 'project_area_hectares', 'estimated_investment_usd',
+            'municipality', 'latitude', 'longitude',
+            'project_area_hectares', 'estimated_investment_usd',
             'expected_workers', 'project_start_date', 'project_end_date',
             'company_name', 'company_registration_no',
             'environmental_impact_summary', 'mitigation_measures', 'applicant_notes',

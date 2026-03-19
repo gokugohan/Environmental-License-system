@@ -1,0 +1,27 @@
+{{ site_settings.site_name }} – Environmental License Issued
+=============================================================
+
+Dear {{ application.contact_person }},
+
+Congratulations! Your environmental license has been issued.
+
+LICENSE NUMBER: {{ license.license_number }}
+
+Application #: {{ application.application_number }}
+Project:       {{ application.project_name }}
+License Type:  {{ application.license_type.name }}
+Issue Date:    {{ license.issued_date|date:"d F Y" }}
+Valid Until:   {{ license.expiry_date|date:"d F Y" }}
+
+{% if license.conditions %}License Conditions:
+{{ license.conditions }}
+{% endif %}
+
+Log in to download your license certificate: {{ site_settings.website }}
+
+IMPORTANT: This license expires on {{ license.expiry_date|date:"d F Y" }}.
+Contact us before the expiry date to renew.
+
+--
+{{ site_settings.email_signature }}
+{{ site_settings.contact_email }}

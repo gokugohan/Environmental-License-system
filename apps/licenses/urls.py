@@ -18,4 +18,10 @@ urlpatterns = [
     path('inspections/<int:inspection_pk>/report/', views.submit_inspection_report, name='inspection_report'),
     path('licenses/my/', views.my_licenses, name='my_licenses'),
     path('licenses/<int:pk>/', views.view_license, name='view_license'),
+    # PDF exports
+    path('licenses/<int:pk>/pdf/', views.download_license_pdf, name='license_pdf'),
+    path('applications/<int:pk>/pdf/', views.download_application_pdf, name='application_pdf'),
+    # GIS map
+    path('map/', views.map_view, name='map'),
+    path('map/data.json', views.applications_geojson, name='map_geojson'),
 ]

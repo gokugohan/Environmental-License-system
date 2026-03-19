@@ -1,0 +1,24 @@
+{{ site_settings.site_name }} – Site Inspection Scheduled
+==========================================================
+
+Dear {{ application.contact_person }},
+
+A site inspection has been scheduled for your application.
+
+Application #:   {{ application.application_number }}
+Project:         {{ application.project_name }}
+Site Address:    {{ application.project_location }}
+Inspection Date: {{ inspection.scheduled_date|date:"l, d F Y" }}{% if inspection.scheduled_time %} at {{ inspection.scheduled_time|time:"H:i" }}{% endif %}
+
+Inspector: {{ inspection.inspector.get_full_name_or_username }}
+
+{% if inspection.location_notes %}Location / Access Notes:
+{{ inspection.location_notes }}
+{% endif %}
+
+Please ensure a representative is present and all project areas are accessible.
+
+Contact: {{ site_settings.contact_email }}
+
+--
+{{ site_settings.email_signature }}

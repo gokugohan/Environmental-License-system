@@ -1,0 +1,41 @@
+{% extends 'emails/base.html' %}
+{% block subject %}Application Update{% endblock %}
+{% block content %}
+<h2>Application Status Update</h2>
+<p>Dear <strong>{{ application.contact_person }}</strong>,</p>
+<p>Your environmental license application has been updated.</p>
+
+<table class="info-table">
+  <tr><td>Application #</td><td><strong>{{ application.application_number }}</strong></td></tr>
+  <tr><td>Project</td><td>{{ application.project_name }}</td></tr>
+  <tr>
+    <td>New Status</td>
+    <td>
+      <span class="badge badge-{% if application.status == 'approved' or application.status == 'license_issued' %}success{% elif application.status == 'rejected' %}danger{% elif application.status == 'additional_info_required' %}warning{% else %}info{% endif %}">
+        {{ application.get_status_display }}
+      </span>
+    </td>
+  </tr>
+  <tr><td>Decision</td><td>{{ review.get_decision_display }}</td></tr>
+  <tr><td>Updated</td><td>{{ review.reviewed_at|date:"d F Y, H:i" }}</td></tr>
+</table>
+
+{% if review.comments %}
+<div class="alert-box">
+  <strong>Message from {{ site_settings.site_short_name }}:</strong><br>
+  {{ review.comments }}
+</div>
+{% endif %}
+
+{% if application.status == 'additional_info_required' %}
+<p>Please log in to your account, upload any requested documents, and resubmit your application.</p>
+{% elif application.status == 'approved' %}
+<p>Congratulations! Your application has been approved. Your license will be issued shortly.</p>
+{% elif application.status == 'rejected' %}
+<p>We're sorry. Your application did not meet the requirements. Please review the feedback above and contact our office if you have questions.</p>
+{% elif application.status == 'inspection_scheduled' %}
+<p>A site inspection has been scheduled. Please ensure access to the project site on the specified date.</p>
+{% endif %}
+
+<a href="{{ site_settings.website }}/licenses/applications/{{ application.pk }}/" class="btn">View Application</a>
+{% endblock %}
