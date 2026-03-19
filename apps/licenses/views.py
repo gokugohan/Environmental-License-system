@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
-from django.db.models import Q
+from django.db.models import Q, Count, Case, When, IntegerField
 from django.http import HttpResponse, JsonResponse
 from .models import (
     LicenseApplication, ApplicationDocument, ApplicationReview,
@@ -36,15 +36,15 @@ def dashboard(request):
         application__applicant=user, is_active=True
     ).select_related('application__license_type')
 
-    stats = {
-        'total': applications.count(),
-        'draft': applications.filter(status='draft').count(),
-        'submitted': applications.filter(status='submitted').count(),
-        'under_review': applications.filter(status='under_review').count(),
-        'approved': applications.filter(status__in=['approved', 'license_issued']).count(),
-        'rejected': applications.filter(status='rejected').count(),
-        'issued_licenses': issued.count(),
-    }
+    stats = applications.aggregate(
+        total=Count('id'),
+        draft=Count(Case(When(status='draft', then=1), output_field=IntegerField())),
+        submitted=Count(Case(When(status='submitted', then=1), output_field=IntegerField())),
+        under_review=Count(Case(When(status='under_review', then=1), output_field=IntegerField())),
+        approved=Count(Case(When(status__in=['approved', 'license_issued'], then=1), output_field=IntegerField())),
+        rejected=Count(Case(When(status='rejected', then=1), output_field=IntegerField())),
+    )
+    stats['issued_licenses'] = issued.count()
     context = {
         'applications': applications[:10],
         'issued_licenses': issued[:5],
@@ -84,18 +84,16 @@ def staff_dashboard(request):
         if license_type:
             applications = applications.filter(license_type=license_type)
 
-    # Stats for staff dashboard
-    all_apps = LicenseApplication.objects.all()
-    stats = {
-        'total': all_apps.count(),
-        'pending_review': all_apps.filter(status__in=['submitted', 'under_review']).count(),
-        'inspection_scheduled': all_apps.filter(status='inspection_scheduled').count(),
-        'approved_today': all_apps.filter(
-            status='approved', updated_at__date=timezone.now().date()
-        ).count(),
-        'issued': all_apps.filter(status='license_issued').count(),
-        'rejected': all_apps.filter(status='rejected').count(),
-    }
+    # Stats for staff dashboard — single aggregation query
+    today = timezone.now().date()
+    stats = LicenseApplication.objects.aggregate(
+        total=Count('id'),
+        pending_review=Count(Case(When(status__in=['submitted', 'under_review'], then=1), output_field=IntegerField())),
+        inspection_scheduled=Count(Case(When(status='inspection_scheduled', then=1), output_field=IntegerField())),
+        approved_today=Count(Case(When(status='approved', updated_at__date=today, then=1), output_field=IntegerField())),
+        issued=Count(Case(When(status='license_issued', then=1), output_field=IntegerField())),
+        rejected=Count(Case(When(status='rejected', then=1), output_field=IntegerField())),
+    )
 
     today_inspections = Inspection.objects.filter(
         scheduled_date=timezone.now().date(),
@@ -147,18 +145,21 @@ def apply(request):
 
 @login_required
 def application_detail(request, pk):
-    application = get_object_or_404(LicenseApplication, pk=pk)
+    application = get_object_or_404(
+        LicenseApplication.objects.select_related('applicant', 'license_type', 'license_type__category'),
+        pk=pk,
+    )
 
     # Access control
     if not is_staff(request.user) and application.applicant != request.user:
         messages.error(request, _('You do not have permission to view this application.'))
         return redirect('licenses:dashboard')
 
-    reviews = application.reviews.filter(is_visible_to_applicant=True)
+    reviews = application.reviews.select_related('reviewer').filter(is_visible_to_applicant=True)
     if is_staff(request.user):
-        reviews = application.reviews.all()
+        reviews = application.reviews.select_related('reviewer').all()
 
-    inspections = application.inspections.all()
+    inspections = application.inspections.select_related('inspector').all()
     issued_license = getattr(application, 'issued_license', None)
 
     # Document upload for applicant
@@ -335,7 +336,10 @@ def schedule_inspection(request, pk):
 
 @login_required
 def submit_inspection_report(request, inspection_pk):
-    inspection = get_object_or_404(Inspection, pk=inspection_pk)
+    inspection = get_object_or_404(
+        Inspection.objects.select_related('application', 'inspector'),
+        pk=inspection_pk,
+    )
 
     if not is_staff(request.user) and request.user != inspection.inspector:
         messages.error(request, _('Permission denied.'))
@@ -369,7 +373,10 @@ def issue_license(request, pk):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
-    application = get_object_or_404(LicenseApplication, pk=pk)
+    application = get_object_or_404(
+        LicenseApplication.objects.select_related('license_type'),
+        pk=pk,
+    )
 
     if application.status not in ['approved']:
         messages.warning(request, _('Application must be approved before issuing a license.'))
@@ -415,7 +422,10 @@ def issue_license(request, pk):
 
 @login_required
 def view_license(request, pk):
-    license_obj = get_object_or_404(IssuedLicense, pk=pk)
+    license_obj = get_object_or_404(
+        IssuedLicense.objects.select_related('application__applicant', 'application__license_type', 'issued_by'),
+        pk=pk,
+    )
     application = license_obj.application
 
     if not is_staff(request.user) and application.applicant != request.user:
@@ -465,7 +475,10 @@ def application_list(request):
 @login_required
 def download_license_pdf(request, pk):
     """Download the license certificate as a PDF."""
-    license_obj = get_object_or_404(IssuedLicense, pk=pk)
+    license_obj = get_object_or_404(
+        IssuedLicense.objects.select_related('application__applicant', 'application__license_type', 'issued_by'),
+        pk=pk,
+    )
     application = license_obj.application
 
     if not is_staff(request.user) and application.applicant != request.user:
@@ -482,7 +495,10 @@ def download_license_pdf(request, pk):
 @login_required
 def download_application_pdf(request, pk):
     """Download the application summary as a PDF."""
-    application = get_object_or_404(LicenseApplication, pk=pk)
+    application = get_object_or_404(
+        LicenseApplication.objects.select_related('applicant', 'license_type').prefetch_related('documents'),
+        pk=pk,
+    )
 
     if not is_staff(request.user) and application.applicant != request.user:
         messages.error(request, _('Permission denied.'))

@@ -63,6 +63,7 @@ class InspectionAdmin(admin.ModelAdmin):
     list_filter = ['status', 'outcome']
     search_fields = ['application__application_number', 'application__project_name']
     date_hierarchy = 'scheduled_date'
+    list_select_related = ['application', 'inspector']
 
 
 @admin.register(IssuedLicense)
@@ -72,3 +73,4 @@ class IssuedLicenseAdmin(admin.ModelAdmin):
     search_fields = ['license_number', 'application__application_number', 'application__project_name']
     readonly_fields = ['license_number']
     date_hierarchy = 'issued_date'
+    list_select_related = ['application', 'issued_by']

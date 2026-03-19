@@ -135,7 +135,7 @@ class LicenseApplication(models.Model):
     project_name = models.CharField(max_length=300, verbose_name=_('Project Name'))
     project_description = models.TextField(verbose_name=_('Project Description'))
     project_location = models.CharField(max_length=500, verbose_name=_('Project Location / Address'))
-    district = models.CharField(max_length=100, choices=DISTRICT_CHOICES, verbose_name=_('District'))
+    district = models.CharField(max_length=100, choices=DISTRICT_CHOICES, verbose_name=_('District'), db_index=True)
     municipality = models.CharField(max_length=100, blank=True, verbose_name=_('Municipality / Suco'))
     project_area_hectares = models.DecimalField(
         max_digits=12, decimal_places=4,
@@ -167,7 +167,7 @@ class LicenseApplication(models.Model):
     # Status & Workflow
     status = models.CharField(
         max_length=30, choices=STATUS_CHOICES, default='draft',
-        verbose_name=_('Status'),
+        verbose_name=_('Status'), db_index=True,
     )
 
     # Timestamps
@@ -332,7 +332,7 @@ class ApplicationReview(models.Model):
     )
     comments = models.TextField(verbose_name=_('Comments / Remarks'))
     reviewed_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Reviewed At'))
-    is_visible_to_applicant = models.BooleanField(default=True, verbose_name=_('Visible to Applicant'))
+    is_visible_to_applicant = models.BooleanField(default=True, verbose_name=_('Visible to Applicant'), db_index=True)
 
     class Meta:
         verbose_name = _('Application Review')
@@ -366,10 +366,10 @@ class Inspection(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
         related_name='inspections_done', verbose_name=_('Inspector'),
     )
-    scheduled_date = models.DateField(verbose_name=_('Scheduled Date'))
+    scheduled_date = models.DateField(verbose_name=_('Scheduled Date'), db_index=True)
     scheduled_time = models.TimeField(null=True, blank=True, verbose_name=_('Scheduled Time'))
     location_notes = models.TextField(blank=True, verbose_name=_('Location / Access Notes'))
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='scheduled', verbose_name=_('Status'))
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='scheduled', verbose_name=_('Status'), db_index=True)
     outcome = models.CharField(max_length=20, choices=OUTCOME_CHOICES, default='pending', verbose_name=_('Outcome'))
     report = models.TextField(blank=True, verbose_name=_('Inspection Report'))
     findings = models.TextField(blank=True, verbose_name=_('Key Findings'))
@@ -410,7 +410,7 @@ class IssuedLicense(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
         verbose_name=_('Issued By'),
     )
-    is_active = models.BooleanField(default=True, verbose_name=_('Active'))
+    is_active = models.BooleanField(default=True, verbose_name=_('Active'), db_index=True)
     revoked_at = models.DateTimeField(null=True, blank=True, verbose_name=_('Revoked At'))
     revocation_reason = models.TextField(blank=True, verbose_name=_('Revocation Reason'))
 

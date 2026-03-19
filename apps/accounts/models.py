@@ -16,6 +16,7 @@ class User(AbstractUser):
         choices=USER_TYPE_CHOICES,
         default='applicant',
         verbose_name=_('User Type'),
+        db_index=True,
     )
     phone = models.CharField(max_length=20, blank=True, verbose_name=_('Phone'))
     address = models.TextField(blank=True, verbose_name=_('Address'))
