@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load i18n widget_tweaks %}
+
+{% block title %}{% trans "Inspection Report" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'licenses:staff_dashboard' %}">{% trans "Dashboard" %}</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'licenses:application_detail' inspection.application.pk %}">{{ inspection.application.application_number }}</a></li>
+            <li class="breadcrumb-item active">{% trans "Inspection Report" %}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4 justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h4 class="fw-bold"><i class="bi bi-clipboard-check text-success me-2"></i>{% trans "Submit Inspection Report" %}</h4>
+                    <p class="text-muted small mb-0">
+                        {% trans "Date:" %} {{ inspection.scheduled_date|date:"d M Y" }}
+                        &bull; {% trans "Inspector:" %} {{ inspection.inspector.get_full_name_or_username }}
+                    </p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">{% trans "Inspection Outcome" %} <span class="text-danger">*</span></label>
+                            {% render_field form.outcome class="form-select" %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">{% trans "Inspection Report" %}</label>
+                            {% render_field form.report class="form-control" rows="5" placeholder=_("Detailed inspection report...") %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">{% trans "Key Findings" %}</label>
+                            {% render_field form.findings class="form-control" rows="4" placeholder=_("List key findings from the site inspection...") %}
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">{% trans "Recommendations" %}</label>
+                            {% render_field form.recommendations class="form-control" rows="4" placeholder=_("Recommendations for approval/rejection...") %}
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success px-4">
+                                <i class="bi bi-check-circle me-2"></i>{% trans "Submit Report" %}
+                            </button>
+                            <a href="{% url 'licenses:application_detail' inspection.application.pk %}" class="btn btn-outline-secondary px-4">
+                                {% trans "Cancel" %}
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

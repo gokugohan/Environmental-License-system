@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load i18n widget_tweaks %}
+
+{% block title %}{% trans "Register" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-body p-4 p-lg-5">
+                    <div class="text-center mb-4">
+                        <div class="anla-icon-circle mx-auto mb-3" style="width:60px;height:60px;">
+                            <i class="bi bi-person-plus fs-3"></i>
+                        </div>
+                        <h3 class="fw-bold">{% trans "Create Account" %}</h3>
+                        <p class="text-muted small">{% trans "Register to apply for environmental licenses" %}</p>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{% trans "First Name" %} <span class="text-danger">*</span></label>
+                                {% render_field form.first_name class="form-control" %}
+                                {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{% trans "Last Name" %} <span class="text-danger">*</span></label>
+                                {% render_field form.last_name class="form-control" %}
+                                {% if form.last_name.errors %}<div class="text-danger small">{{ form.last_name.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{% trans "Username" %} <span class="text-danger">*</span></label>
+                                {% render_field form.username class="form-control" %}
+                                {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{% trans "Email" %} <span class="text-danger">*</span></label>
+                                {% render_field form.email class="form-control" %}
+                                {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{% trans "Phone Number" %}</label>
+                                {% render_field form.phone class="form-control" placeholder="+670 XXX XXXX" %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{% trans "National ID / Passport" %}</label>
+                                {% render_field form.national_id class="form-control" %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">{% trans "Organization / Company" %}</label>
+                                {% render_field form.organization class="form-control" placeholder=_("Optional – if applying on behalf of a company") %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{% trans "District" %}</label>
+                                {% render_field form.district class="form-select" %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{% trans "Address" %}</label>
+                                {% render_field form.address class="form-control" rows="2" %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{% trans "Password" %} <span class="text-danger">*</span></label>
+                                {% render_field form.password1 class="form-control" %}
+                                {% if form.password1.errors %}<div class="text-danger small">{{ form.password1.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{% trans "Confirm Password" %} <span class="text-danger">*</span></label>
+                                {% render_field form.password2 class="form-control" %}
+                                {% if form.password2.errors %}<div class="text-danger small">{{ form.password2.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger mt-3 py-2">{{ form.non_field_errors.0 }}</div>
+                        {% endif %}
+
+                        <button type="submit" class="btn btn-success w-100 py-2 mt-4">
+                            <i class="bi bi-person-check me-2"></i>{% trans "Create Account" %}
+                        </button>
+                    </form>
+
+                    <hr class="my-4">
+                    <div class="text-center">
+                        <p class="text-muted small mb-0">
+                            {% trans "Already have an account?" %}
+                            <a href="{% url 'accounts:login' %}" class="text-success fw-semibold">{% trans "Sign in here" %}</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

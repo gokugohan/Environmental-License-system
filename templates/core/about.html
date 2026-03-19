@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "About ANLA" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:home' %}">{% trans "Home" %}</a></li>
+                    <li class="breadcrumb-item active">{% trans "About" %}</li>
+                </ol>
+            </nav>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4 p-lg-5">
+                    <h1 class="fw-bold text-success mb-1">{% trans "About ANLA" %}</h1>
+                    <p class="text-muted mb-4">{% trans "Autoridade Nacional de Licenciamento Ambiental" %}</p>
+
+                    <p>{% blocktrans %}
+                        ANLA (Autoridade Nacional de Licenciamento Ambiental) is the national authority in Timor-Leste responsible for
+                        environmental licensing. We regulate activities that may have an impact on the environment, ensuring that development
+                        projects comply with national environmental laws and standards.
+                    {% endblocktrans %}</p>
+
+                    <h4 class="fw-bold mt-4 mb-3">{% trans "Our Mission" %}</h4>
+                    <p>{% blocktrans %}
+                        To protect and preserve Timor-Leste's natural environment by ensuring all development projects
+                        undergo proper environmental assessment and licensing, promoting sustainable development for present
+                        and future generations.
+                    {% endblocktrans %}</p>
+
+                    <h4 class="fw-bold mt-4 mb-3">{% trans "Legal Framework" %}</h4>
+                    <ul>
+                        <li>{% trans "Basic Environmental Law No. 26/2012" %}</li>
+                        <li>{% trans "Decree-Law on Environmental Impact Assessment" %}</li>
+                        <li>{% trans "Regulation on Environmental Licensing Procedures" %}</li>
+                    </ul>
+
+                    <h4 class="fw-bold mt-4 mb-3">{% trans "Types of Licenses We Issue" %}</h4>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="d-flex gap-3 align-items-start">
+                                <i class="bi bi-building text-success fs-4"></i>
+                                <div>
+                                    <strong>{% trans "Building & Construction" %}</strong>
+                                    <p class="text-muted small mb-0">{% trans "Lisensa Konstrusaun" %}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex gap-3 align-items-start">
+                                <i class="bi bi-clipboard-check text-success fs-4"></i>
+                                <div>
+                                    <strong>{% trans "Environmental Impact Assessment" %}</strong>
+                                    <p class="text-muted small mb-0">{% trans "Avaliasaun Impaktu Ambiental" %}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex gap-3 align-items-start">
+                                <i class="bi bi-gear text-success fs-4"></i>
+                                <div>
+                                    <strong>{% trans "Industrial & Factory" %}</strong>
+                                    <p class="text-muted small mb-0">{% trans "Lisensa Industrial" %}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex gap-3 align-items-start">
+                                <i class="bi bi-gem text-success fs-4"></i>
+                                <div>
+                                    <strong>{% trans "Mining & Extraction" %}</strong>
+                                    <p class="text-muted small mb-0">{% trans "Lisensa Minerasaun" %}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

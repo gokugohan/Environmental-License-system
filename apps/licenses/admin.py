@@ -1,0 +1,74 @@
+from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
+from .models import (
+    LicenseCategory, LicenseType, LicenseApplication,
+    ApplicationDocument, ApplicationReview, Inspection, IssuedLicense,
+)
+
+
+@admin.register(LicenseCategory)
+class LicenseCategoryAdmin(admin.ModelAdmin):
+    list_display = ['code', 'name', 'name_pt', 'name_tet', 'is_active', 'order']
+    list_editable = ['is_active', 'order']
+    search_fields = ['code', 'name', 'name_pt', 'name_tet']
+    list_filter = ['is_active']
+
+
+class LicenseTypeInline(admin.TabularInline):
+    model = LicenseType
+    extra = 0
+    fields = ['code', 'name', 'risk_level', 'fee_amount', 'processing_days', 'validity_years', 'is_active']
+
+
+@admin.register(LicenseType)
+class LicenseTypeAdmin(admin.ModelAdmin):
+    list_display = ['code', 'name', 'category', 'risk_level', 'fee_amount', 'processing_days', 'validity_years', 'is_active']
+    list_filter = ['category', 'risk_level', 'is_active']
+    search_fields = ['code', 'name', 'name_pt', 'name_tet']
+    list_editable = ['fee_amount', 'is_active']
+
+
+class ApplicationDocumentInline(admin.TabularInline):
+    model = ApplicationDocument
+    extra = 0
+    readonly_fields = ['uploaded_by', 'uploaded_at']
+
+
+class ApplicationReviewInline(admin.TabularInline):
+    model = ApplicationReview
+    extra = 0
+    readonly_fields = ['reviewer', 'reviewed_at']
+
+
+@admin.register(LicenseApplication)
+class LicenseApplicationAdmin(admin.ModelAdmin):
+    list_display = [
+        'application_number', 'project_name', 'applicant',
+        'license_type', 'district', 'status', 'submitted_at', 'created_at',
+    ]
+    list_filter = ['status', 'district', 'license_type__category', 'license_type']
+    search_fields = [
+        'application_number', 'project_name', 'company_name',
+        'applicant__first_name', 'applicant__last_name', 'applicant__email',
+    ]
+    readonly_fields = ['application_number', 'created_at', 'updated_at', 'submitted_at']
+    inlines = [ApplicationDocumentInline, ApplicationReviewInline]
+    date_hierarchy = 'created_at'
+    list_select_related = ['applicant', 'license_type', 'assigned_reviewer']
+
+
+@admin.register(Inspection)
+class InspectionAdmin(admin.ModelAdmin):
+    list_display = ['application', 'inspector', 'scheduled_date', 'status', 'outcome']
+    list_filter = ['status', 'outcome']
+    search_fields = ['application__application_number', 'application__project_name']
+    date_hierarchy = 'scheduled_date'
+
+
+@admin.register(IssuedLicense)
+class IssuedLicenseAdmin(admin.ModelAdmin):
+    list_display = ['license_number', 'application', 'issued_date', 'expiry_date', 'is_active']
+    list_filter = ['is_active', 'issued_date']
+    search_fields = ['license_number', 'application__application_number', 'application__project_name']
+    readonly_fields = ['license_number']
+    date_hierarchy = 'issued_date'

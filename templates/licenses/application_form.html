@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load i18n widget_tweaks %}
+
+{% block title %}{% if editing %}{% trans "Edit Application" %}{% else %}{% trans "New Application" %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'licenses:dashboard' %}">{% trans "Dashboard" %}</a></li>
+            {% if editing %}
+            <li class="breadcrumb-item"><a href="{% url 'licenses:application_detail' application.pk %}">{{ application.application_number }}</a></li>
+            <li class="breadcrumb-item active">{% trans "Edit" %}</li>
+            {% else %}
+            <li class="breadcrumb-item active">{% trans "New Application" %}</li>
+            {% endif %}
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Form -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h3 class="fw-bold mb-1">
+                        {% if editing %}{% trans "Edit Application" %}{% else %}{% trans "New License Application" %}{% endif %}
+                    </h3>
+                    <p class="text-muted small mb-0">{% trans "Fill in all required fields. Fields marked with * are mandatory." %}</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" novalidate id="application-form">
+                        {% csrf_token %}
+
+                        <!-- License Type -->
+                        <div class="bg-light rounded p-3 mb-4">
+                            <h6 class="fw-bold mb-3 text-success">
+                                <i class="bi bi-tag me-2"></i>{% trans "1. License Type" %}
+                            </h6>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">{% trans "Select License Type" %} <span class="text-danger">*</span></label>
+                                {% render_field form.license_type class="form-select" %}
+                                {% if form.license_type.errors %}
+                                <div class="text-danger small mt-1">{{ form.license_type.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Project Information -->
+                        <div class="bg-light rounded p-3 mb-4">
+                            <h6 class="fw-bold mb-3 text-success">
+                                <i class="bi bi-building me-2"></i>{% trans "2. Project Information" %}
+                            </h6>
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">{% trans "Project Name" %} <span class="text-danger">*</span></label>
+                                    {% render_field form.project_name class="form-control" placeholder=_("Full name of your project") %}
+                                    {% if form.project_name.errors %}<div class="text-danger small">{{ form.project_name.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">{% trans "Project Description" %} <span class="text-danger">*</span></label>
+                                    {% render_field form.project_description class="form-control" rows="4" placeholder=_("Describe your project in detail...") %}
+                                    {% if form.project_description.errors %}<div class="text-danger small">{{ form.project_description.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">{% trans "District" %} <span class="text-danger">*</span></label>
+                                    {% render_field form.district class="form-select" %}
+                                    {% if form.district.errors %}<div class="text-danger small">{{ form.district.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">{% trans "Municipality / Suco" %}</label>
+                                    {% render_field form.municipality class="form-control" placeholder=_("Optional") %}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">{% trans "Project Location / Address" %} <span class="text-danger">*</span></label>
+                                    {% render_field form.project_location class="form-control" placeholder=_("Full address or GPS coordinates of project site") %}
+                                    {% if form.project_location.errors %}<div class="text-danger small">{{ form.project_location.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">{% trans "Area (Hectares)" %}</label>
+                                    {% render_field form.project_area_hectares class="form-control" %}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">{% trans "Investment (USD)" %}</label>
+                                    {% render_field form.estimated_investment_usd class="form-control" %}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">{% trans "Expected Workers" %}</label>
+                                    {% render_field form.expected_workers class="form-control" %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">{% trans "Project Start Date" %}</label>
+                                    {% render_field form.project_start_date class="form-control" %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">{% trans "Project End Date" %}</label>
+                                    {% render_field form.project_end_date class="form-control" %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Company / Applicant Info -->
+                        <div class="bg-light rounded p-3 mb-4">
+                            <h6 class="fw-bold mb-3 text-success">
+                                <i class="bi bi-person-badge me-2"></i>{% trans "3. Applicant / Company Information" %}
+                            </h6>
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label class="form-label fw-semibold">{% trans "Company / Organization Name" %}</label>
+                                    {% render_field form.company_name class="form-control" placeholder=_("If applicable") %}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">{% trans "Registration Number" %}</label>
+                                    {% render_field form.company_registration_no class="form-control" %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">{% trans "Contact Person" %} <span class="text-danger">*</span></label>
+                                    {% render_field form.contact_person class="form-control" %}
+                                    {% if form.contact_person.errors %}<div class="text-danger small">{{ form.contact_person.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">{% trans "Contact Phone" %} <span class="text-danger">*</span></label>
+                                    {% render_field form.contact_phone class="form-control" placeholder="+670 XXX XXXX" %}
+                                    {% if form.contact_phone.errors %}<div class="text-danger small">{{ form.contact_phone.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">{% trans "Contact Email" %} <span class="text-danger">*</span></label>
+                                    {% render_field form.contact_email class="form-control" %}
+                                    {% if form.contact_email.errors %}<div class="text-danger small">{{ form.contact_email.errors.0 }}</div>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Environmental -->
+                        <div class="bg-light rounded p-3 mb-4">
+                            <h6 class="fw-bold mb-3 text-success">
+                                <i class="bi bi-tree me-2"></i>{% trans "4. Environmental Information" %}
+                            </h6>
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">{% trans "Environmental Impact Summary" %}</label>
+                                    {% render_field form.environmental_impact_summary class="form-control" rows="4" placeholder=_("Describe potential environmental impacts of your project") %}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">{% trans "Proposed Mitigation Measures" %}</label>
+                                    {% render_field form.mitigation_measures class="form-control" rows="4" placeholder=_("Describe measures you will take to minimize environmental impact") %}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">{% trans "Additional Notes" %}</label>
+                                    {% render_field form.applicant_notes class="form-control" rows="3" placeholder=_("Any other information relevant to your application") %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success px-4">
+                                <i class="bi bi-save me-2"></i>
+                                {% if editing %}{% trans "Save Changes" %}{% else %}{% trans "Save Application" %}{% endif %}
+                            </button>
+                            <a href="{% url 'licenses:dashboard' %}" class="btn btn-outline-secondary px-4">
+                                {% trans "Cancel" %}
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info sidebar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-info-circle text-success me-2"></i>{% trans "How to Apply" %}</h6>
+                    <ol class="small text-muted ps-3">
+                        <li class="mb-2">{% trans "Fill in all required project details" %}</li>
+                        <li class="mb-2">{% trans "Save your application as a draft" %}</li>
+                        <li class="mb-2">{% trans "Upload required supporting documents" %}</li>
+                        <li class="mb-2">{% trans "Submit your application for review" %}</li>
+                        <li>{% trans "ANLA will contact you for any additional information" %}</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm border-warning">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3 text-warning"><i class="bi bi-exclamation-triangle me-2"></i>{% trans "Important" %}</h6>
+                    <p class="small text-muted mb-0">
+                        {% trans "Submitting false information in your application is a serious offense under Timorese law and may result in criminal prosecution and permanent ban from ANLA services." %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

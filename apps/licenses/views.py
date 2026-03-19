@@ -1,0 +1,451 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
+from django.db.models import Q, Count
+from django.http import HttpResponse
+from .models import (
+    LicenseApplication, ApplicationDocument, ApplicationReview,
+    Inspection, IssuedLicense, LicenseType, LicenseCategory,
+)
+from .forms import (
+    LicenseApplicationForm, ApplicationDocumentForm, ApplicationReviewForm,
+    InspectionForm, InspectionReportForm, IssuedLicenseForm, ApplicationSearchForm,
+)
+
+
+def is_staff(user):
+    return user.user_type in ['staff', 'inspector', 'admin']
+
+
+@login_required
+def dashboard(request):
+    user = request.user
+    if is_staff(user):
+        return redirect('licenses:staff_dashboard')
+
+    # Applicant dashboard
+    applications = LicenseApplication.objects.filter(applicant=user).select_related('license_type')
+    issued = IssuedLicense.objects.filter(
+        application__applicant=user, is_active=True
+    ).select_related('application__license_type')
+
+    stats = {
+        'total': applications.count(),
+        'draft': applications.filter(status='draft').count(),
+        'submitted': applications.filter(status='submitted').count(),
+        'under_review': applications.filter(status='under_review').count(),
+        'approved': applications.filter(status__in=['approved', 'license_issued']).count(),
+        'rejected': applications.filter(status='rejected').count(),
+        'issued_licenses': issued.count(),
+    }
+    context = {
+        'applications': applications[:10],
+        'issued_licenses': issued[:5],
+        'stats': stats,
+    }
+    return render(request, 'licenses/dashboard.html', context)
+
+
+@login_required
+def staff_dashboard(request):
+    if not is_staff(request.user):
+        return redirect('licenses:dashboard')
+
+    search_form = ApplicationSearchForm(request.GET)
+    applications = LicenseApplication.objects.select_related(
+        'applicant', 'license_type', 'license_type__category'
+    ).order_by('-created_at')
+
+    if search_form.is_valid():
+        q = search_form.cleaned_data.get('query')
+        status = search_form.cleaned_data.get('status')
+        district = search_form.cleaned_data.get('district')
+        license_type = search_form.cleaned_data.get('license_type')
+
+        if q:
+            applications = applications.filter(
+                Q(application_number__icontains=q) |
+                Q(project_name__icontains=q) |
+                Q(applicant__first_name__icontains=q) |
+                Q(applicant__last_name__icontains=q) |
+                Q(company_name__icontains=q)
+            )
+        if status:
+            applications = applications.filter(status=status)
+        if district:
+            applications = applications.filter(district=district)
+        if license_type:
+            applications = applications.filter(license_type=license_type)
+
+    # Stats for staff dashboard
+    all_apps = LicenseApplication.objects.all()
+    stats = {
+        'total': all_apps.count(),
+        'pending_review': all_apps.filter(status__in=['submitted', 'under_review']).count(),
+        'inspection_scheduled': all_apps.filter(status='inspection_scheduled').count(),
+        'approved_today': all_apps.filter(
+            status='approved', updated_at__date=timezone.now().date()
+        ).count(),
+        'issued': all_apps.filter(status='license_issued').count(),
+        'rejected': all_apps.filter(status='rejected').count(),
+    }
+
+    today_inspections = Inspection.objects.filter(
+        scheduled_date=timezone.now().date(),
+        status='scheduled'
+    ).select_related('application', 'inspector')
+
+    context = {
+        'applications': applications[:50],
+        'search_form': search_form,
+        'stats': stats,
+        'today_inspections': today_inspections,
+    }
+    return render(request, 'licenses/staff_dashboard.html', context)
+
+
+@login_required
+def apply(request):
+    if request.method == 'POST':
+        form = LicenseApplicationForm(request.POST)
+        if form.is_valid():
+            application = form.save(commit=False)
+            application.applicant = request.user
+            # Pre-fill contact from user profile
+            if not application.contact_person:
+                application.contact_person = request.user.get_full_name_or_username()
+            if not application.contact_email:
+                application.contact_email = request.user.email
+            if not application.contact_phone:
+                application.contact_phone = request.user.phone
+            application.save()
+            messages.success(request, _(
+                'Application %(num)s created. Please upload required documents and submit.'
+            ) % {'num': application.application_number})
+            return redirect('licenses:application_detail', pk=application.pk)
+    else:
+        initial = {
+            'contact_person': request.user.get_full_name_or_username(),
+            'contact_email': request.user.email,
+            'contact_phone': request.user.phone,
+        }
+        form = LicenseApplicationForm(initial=initial)
+
+    categories = LicenseCategory.objects.filter(is_active=True).prefetch_related('types')
+    return render(request, 'licenses/application_form.html', {
+        'form': form,
+        'categories': categories,
+    })
+
+
+@login_required
+def application_detail(request, pk):
+    application = get_object_or_404(LicenseApplication, pk=pk)
+
+    # Access control
+    if not is_staff(request.user) and application.applicant != request.user:
+        messages.error(request, _('You do not have permission to view this application.'))
+        return redirect('licenses:dashboard')
+
+    reviews = application.reviews.filter(is_visible_to_applicant=True)
+    if is_staff(request.user):
+        reviews = application.reviews.all()
+
+    inspections = application.inspections.all()
+    issued_license = getattr(application, 'issued_license', None)
+
+    # Document upload for applicant
+    doc_form = None
+    if application.can_be_edited() or is_staff(request.user):
+        if request.method == 'POST' and 'upload_document' in request.POST:
+            doc_form = ApplicationDocumentForm(request.POST, request.FILES)
+            if doc_form.is_valid():
+                doc = doc_form.save(commit=False)
+                doc.application = application
+                doc.uploaded_by = request.user
+                doc.save()
+                messages.success(request, _('Document uploaded successfully.'))
+                return redirect('licenses:application_detail', pk=pk)
+        else:
+            doc_form = ApplicationDocumentForm()
+
+    context = {
+        'application': application,
+        'reviews': reviews,
+        'inspections': inspections,
+        'issued_license': issued_license,
+        'doc_form': doc_form,
+        'is_staff': is_staff(request.user),
+    }
+    return render(request, 'licenses/application_detail.html', context)
+
+
+@login_required
+def application_edit(request, pk):
+    application = get_object_or_404(LicenseApplication, pk=pk)
+
+    if application.applicant != request.user and not is_staff(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    if not application.can_be_edited():
+        messages.warning(request, _('This application cannot be edited in its current status.'))
+        return redirect('licenses:application_detail', pk=pk)
+
+    if request.method == 'POST':
+        form = LicenseApplicationForm(request.POST, instance=application)
+        if form.is_valid():
+            form.save()
+            messages.success(request, _('Application updated successfully.'))
+            return redirect('licenses:application_detail', pk=pk)
+    else:
+        form = LicenseApplicationForm(instance=application)
+
+    return render(request, 'licenses/application_form.html', {
+        'form': form,
+        'application': application,
+        'editing': True,
+    })
+
+
+@login_required
+def submit_application(request, pk):
+    application = get_object_or_404(LicenseApplication, pk=pk)
+
+    if application.applicant != request.user:
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    if application.status != 'draft':
+        messages.warning(request, _('Application has already been submitted.'))
+        return redirect('licenses:application_detail', pk=pk)
+
+    if not application.documents.exists():
+        messages.error(request, _('Please upload at least one document before submitting.'))
+        return redirect('licenses:application_detail', pk=pk)
+
+    application.status = 'submitted'
+    application.submitted_at = timezone.now()
+    application.save()
+    messages.success(request, _(
+        'Application %(num)s submitted successfully. ANLA will review your application.'
+    ) % {'num': application.application_number})
+    return redirect('licenses:application_detail', pk=pk)
+
+
+@login_required
+def delete_document(request, pk, doc_pk):
+    application = get_object_or_404(LicenseApplication, pk=pk)
+    doc = get_object_or_404(ApplicationDocument, pk=doc_pk, application=application)
+
+    if application.applicant != request.user and not is_staff(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:application_detail', pk=pk)
+
+    if not application.can_be_edited() and not is_staff(request.user):
+        messages.warning(request, _('Cannot delete documents from submitted applications.'))
+        return redirect('licenses:application_detail', pk=pk)
+
+    doc.file.delete(save=False)
+    doc.delete()
+    messages.success(request, _('Document deleted.'))
+    return redirect('licenses:application_detail', pk=pk)
+
+
+# ===== STAFF VIEWS =====
+
+@login_required
+def staff_review(request, pk):
+    if not is_staff(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    application = get_object_or_404(LicenseApplication, pk=pk)
+
+    if request.method == 'POST':
+        form = ApplicationReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.application = application
+            review.reviewer = request.user
+            review.save()
+
+            # Update application status based on decision
+            new_status = ApplicationReview.STATUS_AFTER_DECISION.get(review.decision)
+            if new_status:
+                application.status = new_status
+                if new_status == 'under_review' or application.status == 'submitted':
+                    application.assigned_reviewer = request.user
+                application.save()
+
+            messages.success(request, _('Review submitted and application status updated.'))
+            return redirect('licenses:application_detail', pk=pk)
+    else:
+        form = ApplicationReviewForm()
+
+    # Assign reviewer if just submitted
+    if application.status == 'submitted':
+        application.status = 'under_review'
+        application.assigned_reviewer = request.user
+        application.save()
+
+    context = {
+        'application': application,
+        'form': form,
+    }
+    return render(request, 'licenses/staff_review.html', context)
+
+
+@login_required
+def schedule_inspection(request, pk):
+    if not is_staff(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    application = get_object_or_404(LicenseApplication, pk=pk)
+
+    if request.method == 'POST':
+        form = InspectionForm(request.POST)
+        if form.is_valid():
+            inspection = form.save(commit=False)
+            inspection.application = application
+            inspection.save()
+            application.status = 'inspection_scheduled'
+            application.save()
+            messages.success(request, _('Inspection scheduled successfully.'))
+            return redirect('licenses:application_detail', pk=pk)
+    else:
+        form = InspectionForm()
+
+    return render(request, 'licenses/schedule_inspection.html', {
+        'form': form,
+        'application': application,
+    })
+
+
+@login_required
+def submit_inspection_report(request, inspection_pk):
+    inspection = get_object_or_404(Inspection, pk=inspection_pk)
+
+    if not is_staff(request.user) and request.user != inspection.inspector:
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    if request.method == 'POST':
+        form = InspectionReportForm(request.POST, instance=inspection)
+        if form.is_valid():
+            inspection = form.save(commit=False)
+            inspection.status = 'completed'
+            inspection.completed_at = timezone.now()
+            inspection.save()
+
+            application = inspection.application
+            application.status = 'inspection_completed'
+            application.save()
+            messages.success(request, _('Inspection report submitted.'))
+            return redirect('licenses:application_detail', pk=application.pk)
+    else:
+        form = InspectionReportForm(instance=inspection)
+
+    return render(request, 'licenses/inspection_report.html', {
+        'form': form,
+        'inspection': inspection,
+    })
+
+
+@login_required
+def issue_license(request, pk):
+    if not is_staff(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    application = get_object_or_404(LicenseApplication, pk=pk)
+
+    if application.status not in ['approved']:
+        messages.warning(request, _('Application must be approved before issuing a license.'))
+        return redirect('licenses:application_detail', pk=pk)
+
+    if hasattr(application, 'issued_license'):
+        messages.warning(request, _('A license has already been issued for this application.'))
+        return redirect('licenses:application_detail', pk=pk)
+
+    if request.method == 'POST':
+        form = IssuedLicenseForm(request.POST)
+        if form.is_valid():
+            license_obj = form.save(commit=False)
+            license_obj.application = application
+            license_obj.issued_by = request.user
+            license_obj.save()
+            application.status = 'license_issued'
+            application.save()
+            messages.success(request, _(
+                'License %(num)s issued successfully.'
+            ) % {'num': license_obj.license_number})
+            return redirect('licenses:view_license', pk=license_obj.pk)
+    else:
+        from datetime import date
+        validity = application.license_type.validity_years
+        issued_date = date.today()
+        try:
+            expiry_date = issued_date.replace(year=issued_date.year + validity)
+        except ValueError:
+            # Handle Feb 29 edge case
+            expiry_date = issued_date.replace(year=issued_date.year + validity, day=28)
+        form = IssuedLicenseForm(initial={
+            'issued_date': issued_date,
+            'expiry_date': expiry_date,
+        })
+
+    return render(request, 'licenses/issue_license.html', {
+        'form': form,
+        'application': application,
+    })
+
+
+@login_required
+def view_license(request, pk):
+    license_obj = get_object_or_404(IssuedLicense, pk=pk)
+    application = license_obj.application
+
+    if not is_staff(request.user) and application.applicant != request.user:
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    return render(request, 'licenses/view_license.html', {
+        'license': license_obj,
+        'application': application,
+    })
+
+
+@login_required
+def my_licenses(request):
+    licenses = IssuedLicense.objects.filter(
+        application__applicant=request.user
+    ).select_related('application__license_type')
+    return render(request, 'licenses/my_licenses.html', {'licenses': licenses})
+
+
+@login_required
+def application_list(request):
+    if is_staff(request.user):
+        return redirect('licenses:staff_dashboard')
+    applications = LicenseApplication.objects.filter(
+        applicant=request.user
+    ).select_related('license_type', 'license_type__category')
+    search_form = ApplicationSearchForm(request.GET)
+    if search_form.is_valid():
+        q = search_form.cleaned_data.get('query')
+        status = search_form.cleaned_data.get('status')
+        if q:
+            applications = applications.filter(
+                Q(application_number__icontains=q) | Q(project_name__icontains=q)
+            )
+        if status:
+            applications = applications.filter(status=status)
+
+    return render(request, 'licenses/application_list.html', {
+        'applications': applications,
+        'search_form': search_form,
+    })

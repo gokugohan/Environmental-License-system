@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+{% load i18n widget_tweaks %}
+
+{% block title %}{{ application.application_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'licenses:dashboard' %}">{% trans "Dashboard" %}</a></li>
+            <li class="breadcrumb-item active">{{ application.application_number }}</li>
+        </ol>
+    </nav>
+
+    <!-- Application Header -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="mb-2">
+                        <span class="badge bg-{{ application.get_status_badge_color }} fs-6 px-3 py-2">
+                            {{ application.get_status_display }}
+                        </span>
+                    </div>
+                    <h3 class="fw-bold mb-1">{{ application.project_name }}</h3>
+                    <p class="text-muted mb-0">
+                        <code>{{ application.application_number }}</code> &bull;
+                        {{ application.license_type.name }} &bull;
+                        {{ application.get_district_display|default:application.district }}
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+                        {% if application.can_be_edited %}
+                        <a href="{% url 'licenses:application_edit' application.pk %}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-pencil me-1"></i>{% trans "Edit" %}
+                        </a>
+                        {% endif %}
+                        {% if application.status == 'draft' %}
+                        <form method="post" action="{% url 'licenses:submit_application' application.pk %}"
+                            onsubmit="return confirm('{% trans "Are you sure you want to submit this application? You cannot edit it after submission." %}')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-sm">
+                                <i class="bi bi-send me-1"></i>{% trans "Submit Application" %}
+                            </button>
+                        </form>
+                        {% endif %}
+                        {% if is_staff %}
+                        <a href="{% url 'licenses:staff_review' application.pk %}" class="btn btn-warning btn-sm">
+                            <i class="bi bi-clipboard-check me-1"></i>{% trans "Review" %}
+                        </a>
+                        {% if application.status in 'submitted,under_review,inspection_completed' %}
+                        <a href="{% url 'licenses:schedule_inspection' application.pk %}" class="btn btn-info btn-sm text-white">
+                            <i class="bi bi-calendar-plus me-1"></i>{% trans "Schedule Inspection" %}
+                        </a>
+                        {% endif %}
+                        {% if application.status == 'approved' %}
+                        <a href="{% url 'licenses:issue_license' application.pk %}" class="btn btn-success btn-sm">
+                            <i class="bi bi-award me-1"></i>{% trans "Issue License" %}
+                        </a>
+                        {% endif %}
+                        {% endif %}
+                        {% if issued_license %}
+                        <a href="{% url 'licenses:view_license' issued_license.pk %}" class="btn btn-success btn-sm">
+                            <i class="bi bi-award me-1"></i>{% trans "View License" %}
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Details -->
+        <div class="col-lg-8">
+            <!-- Project Info -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+                    <h5 class="fw-bold"><i class="bi bi-building text-success me-2"></i>{% trans "Project Details" %}</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="text-muted small">{% trans "License Type" %}</label>
+                            <p class="fw-semibold mb-0">{{ application.license_type.name }}</p>
+                            <small class="text-muted">{{ application.license_type.category.name }}</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">{% trans "Risk Level" %}</label>
+                            <p class="mb-0">
+                                <span class="badge bg-{{ application.license_type.get_risk_badge }}">
+                                    {{ application.license_type.get_risk_level_display }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-12">
+                            <label class="text-muted small">{% trans "Project Description" %}</label>
+                            <p class="mb-0">{{ application.project_description }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">{% trans "Location" %}</label>
+                            <p class="mb-0">{{ application.project_location }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">{% trans "District" %}</label>
+                            <p class="mb-0">{{ application.get_district_display|default:application.district }}
+                                {% if application.municipality %} / {{ application.municipality }}{% endif %}
+                            </p>
+                        </div>
+                        {% if application.project_area_hectares %}
+                        <div class="col-md-4">
+                            <label class="text-muted small">{% trans "Area" %}</label>
+                            <p class="mb-0">{{ application.project_area_hectares }} ha</p>
+                        </div>
+                        {% endif %}
+                        {% if application.estimated_investment_usd %}
+                        <div class="col-md-4">
+                            <label class="text-muted small">{% trans "Investment" %}</label>
+                            <p class="mb-0">USD {{ application.estimated_investment_usd }}</p>
+                        </div>
+                        {% endif %}
+                        {% if application.expected_workers %}
+                        <div class="col-md-4">
+                            <label class="text-muted small">{% trans "Workers" %}</label>
+                            <p class="mb-0">{{ application.expected_workers }}</p>
+                        </div>
+                        {% endif %}
+                        {% if application.environmental_impact_summary %}
+                        <div class="col-12">
+                            <label class="text-muted small">{% trans "Environmental Impact Summary" %}</label>
+                            <p class="mb-0">{{ application.environmental_impact_summary }}</p>
+                        </div>
+                        {% endif %}
+                        {% if application.mitigation_measures %}
+                        <div class="col-12">
+                            <label class="text-muted small">{% trans "Mitigation Measures" %}</label>
+                            <p class="mb-0">{{ application.mitigation_measures }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Documents -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+                    <h5 class="fw-bold"><i class="bi bi-paperclip text-success me-2"></i>{% trans "Documents" %}
+                        <span class="badge bg-secondary ms-2">{{ application.documents.count }}</span>
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    {% if application.documents.all %}
+                    <div class="list-group list-group-flush">
+                        {% for doc in application.documents.all %}
+                        <div class="list-group-item px-0 d-flex align-items-center gap-3">
+                            <i class="{{ doc.file_icon }} fs-4"></i>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">{{ doc.title }}</div>
+                                <small class="text-muted">{{ doc.get_document_type_display }} &bull; {{ doc.uploaded_at|date:"d M Y" }}</small>
+                                {% if doc.notes %}<br><small class="text-muted fst-italic">{{ doc.notes }}</small>{% endif %}
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{{ doc.file.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                                {% if application.can_be_edited or is_staff %}
+                                <form method="post" action="{% url 'licenses:delete_document' application.pk doc.pk %}"
+                                    onsubmit="return confirm('{% trans "Delete this document?" %}')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-exclamation-circle me-1 text-warning"></i>
+                        {% trans "No documents uploaded yet. Please upload required documents before submitting." %}
+                    </p>
+                    {% endif %}
+
+                    {% if doc_form %}
+                    <hr class="my-4">
+                    <h6 class="fw-bold mb-3">{% trans "Upload Document" %}</h6>
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="upload_document" value="1">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">{% trans "Document Type" %}</label>
+                                {% render_field doc_form.document_type class="form-select form-select-sm" %}
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label">{% trans "Title" %}</label>
+                                {% render_field doc_form.title class="form-control form-control-sm" %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{% trans "File" %}</label>
+                                {% render_field doc_form.file class="form-control form-control-sm" %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{% trans "Notes (optional)" %}</label>
+                                {% render_field doc_form.notes class="form-control form-control-sm" rows="1" %}
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-outline-success btn-sm mt-3">
+                            <i class="bi bi-cloud-upload me-1"></i>{% trans "Upload Document" %}
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Reviews & Comments -->
+            {% if reviews %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+                    <h5 class="fw-bold"><i class="bi bi-chat-text text-success me-2"></i>{% trans "Reviews & Updates" %}</h5>
+                </div>
+                <div class="card-body p-4">
+                    {% for review in reviews %}
+                    <div class="border-start border-3 border-{% if review.decision == 'approve' or review.decision == 'issue_license' %}success{% elif review.decision == 'reject' %}danger{% elif review.decision == 'request_info' %}warning{% else %}info{% endif %} ps-3 mb-4">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <strong class="small">{{ review.get_decision_display }}</strong>
+                            <small class="text-muted">{{ review.reviewed_at|date:"d M Y H:i" }}</small>
+                        </div>
+                        <p class="mb-1 small">{{ review.comments }}</p>
+                        <small class="text-muted">— {{ review.reviewer.get_full_name_or_username }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Inspections -->
+            {% if inspections %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+                    <h5 class="fw-bold"><i class="bi bi-geo text-success me-2"></i>{% trans "Site Inspections" %}</h5>
+                </div>
+                <div class="card-body p-4">
+                    {% for inspection in inspections %}
+                    <div class="card bg-light border-0 mb-3">
+                        <div class="card-body p-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <strong>
+                                    <i class="bi bi-calendar3 me-1"></i>
+                                    {{ inspection.scheduled_date|date:"d M Y" }}
+                                    {% if inspection.scheduled_time %}{{ inspection.scheduled_time|time:"H:i" }}{% endif %}
+                                </strong>
+                                <div>
+                                    <span class="badge bg-secondary me-1">{{ inspection.get_status_display }}</span>
+                                    {% if inspection.outcome != 'pending' %}
+                                    <span class="badge bg-{{ inspection.get_outcome_badge }}">{{ inspection.get_outcome_display }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <small class="text-muted">{% trans "Inspector:" %} {{ inspection.inspector.get_full_name_or_username }}</small>
+                            {% if inspection.report %}
+                            <p class="small mt-2 mb-1"><strong>{% trans "Report:" %}</strong> {{ inspection.report }}</p>
+                            {% endif %}
+                            {% if is_staff and inspection.status == 'scheduled' %}
+                            <a href="{% url 'licenses:inspection_report' inspection.pk %}" class="btn btn-sm btn-outline-success mt-2">
+                                <i class="bi bi-clipboard-check me-1"></i>{% trans "Submit Report" %}
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Applicant Info -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-person text-success me-2"></i>{% trans "Contact Information" %}</h6>
+                    <dl class="mb-0">
+                        <dt class="text-muted small">{% trans "Contact Person" %}</dt>
+                        <dd class="mb-2">{{ application.contact_person }}</dd>
+                        <dt class="text-muted small">{% trans "Email" %}</dt>
+                        <dd class="mb-2"><a href="mailto:{{ application.contact_email }}">{{ application.contact_email }}</a></dd>
+                        <dt class="text-muted small">{% trans "Phone" %}</dt>
+                        <dd class="mb-2">{{ application.contact_phone }}</dd>
+                        {% if application.company_name %}
+                        <dt class="text-muted small">{% trans "Company" %}</dt>
+                        <dd class="mb-0">{{ application.company_name }}
+                            {% if application.company_registration_no %}
+                            <br><small class="text-muted">{{ application.company_registration_no }}</small>
+                            {% endif %}
+                        </dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-success me-2"></i>{% trans "Timeline" %}</h6>
+                    <div class="small">
+                        <div class="d-flex gap-2 mb-2">
+                            <i class="bi bi-circle-fill text-success mt-1" style="font-size:8px;"></i>
+                            <div>
+                                <div class="fw-semibold">{% trans "Created" %}</div>
+                                <div class="text-muted">{{ application.created_at|date:"d M Y H:i" }}</div>
+                            </div>
+                        </div>
+                        {% if application.submitted_at %}
+                        <div class="d-flex gap-2 mb-2">
+                            <i class="bi bi-circle-fill text-primary mt-1" style="font-size:8px;"></i>
+                            <div>
+                                <div class="fw-semibold">{% trans "Submitted" %}</div>
+                                <div class="text-muted">{{ application.submitted_at|date:"d M Y H:i" }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if issued_license %}
+                        <div class="d-flex gap-2 mb-2">
+                            <i class="bi bi-circle-fill text-success mt-1" style="font-size:8px;"></i>
+                            <div>
+                                <div class="fw-semibold">{% trans "License Issued" %}</div>
+                                <div class="text-muted">{{ issued_license.issued_date|date:"d M Y" }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if is_staff and application.assigned_reviewer %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-person-check text-success me-2"></i>{% trans "Assigned Reviewer" %}</h6>
+                    <p class="mb-0">{{ application.assigned_reviewer.get_full_name_or_username }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

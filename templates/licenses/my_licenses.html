@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "My Licenses" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <h2 class="fw-bold mb-4">{% trans "My Environmental Licenses" %}</h2>
+
+    {% if licenses %}
+    <div class="row g-4">
+        {% for lic in licenses %}
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100 {% if lic.is_expired %}border-danger{% elif lic.days_until_expiry <= 30 %}border-warning{% else %}border-success{% endif %}" style="border-width:2px !important;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="anla-icon-circle" style="width:45px;height:45px;">
+                            <i class="bi bi-award fs-5"></i>
+                        </div>
+                        {% if lic.is_expired %}
+                        <span class="badge bg-danger">{% trans "Expired" %}</span>
+                        {% elif not lic.is_active %}
+                        <span class="badge bg-dark">{% trans "Revoked" %}</span>
+                        {% elif lic.days_until_expiry <= 30 %}
+                        <span class="badge bg-warning text-dark">{% trans "Expiring Soon" %}</span>
+                        {% else %}
+                        <span class="badge bg-success">{% trans "Active" %}</span>
+                        {% endif %}
+                    </div>
+                    <code class="text-success fw-bold">{{ lic.license_number }}</code>
+                    <h6 class="fw-semibold mt-2 mb-1">{{ lic.application.project_name|truncatechars:50 }}</h6>
+                    <p class="text-muted small mb-3">{{ lic.application.license_type.name }}</p>
+                    <div class="small text-muted">
+                        <div class="mb-1"><i class="bi bi-calendar3 me-1"></i>{% trans "Issued:" %} {{ lic.issued_date|date:"d M Y" }}</div>
+                        <div><i class="bi bi-calendar-x me-1"></i>{% trans "Expires:" %} {{ lic.expiry_date|date:"d M Y" }}</div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 pb-4 px-4">
+                    <a href="{% url 'licenses:view_license' lic.pk %}" class="btn btn-outline-success w-100">
+                        <i class="bi bi-eye me-1"></i>{% trans "View License" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-award fs-1 d-block mb-3 opacity-25"></i>
+        <p class="mb-3">{% trans "You have no issued licenses yet." %}</p>
+        <a href="{% url 'licenses:apply' %}" class="btn btn-success">
+            <i class="bi bi-plus me-1"></i>{% trans "Apply for a License" %}
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

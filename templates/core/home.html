@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Home" %}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="anla-hero py-5">
+    <div class="container-fluid px-4">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <div class="mb-2">
+                    <span class="badge bg-warning text-dark px-3 py-2 fs-6">
+                        <i class="bi bi-leaf me-1"></i>{% trans "Environmental Protection" %}
+                    </span>
+                </div>
+                <h1 class="display-5 fw-bold text-dark mb-3">
+                    {% trans "Autoridade Nacional de Licenciamento Ambiental" %}
+                </h1>
+                <p class="lead text-muted mb-2">
+                    {% trans "National Environmental Licensing Authority – Timor-Leste" %}
+                </p>
+                <p class="text-muted mb-4">
+                    {% trans "Apply for environmental licenses online, track your application status, and receive your license digitally. We protect Timor-Leste's environment while supporting sustainable development." %}
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'licenses:apply' %}" class="btn btn-success btn-lg px-4">
+                        <i class="bi bi-plus-circle me-2"></i>{% trans "New Application" %}
+                    </a>
+                    <a href="{% url 'licenses:dashboard' %}" class="btn btn-outline-success btn-lg px-4">
+                        <i class="bi bi-speedometer2 me-2"></i>{% trans "My Dashboard" %}
+                    </a>
+                    {% else %}
+                    <a href="{% url 'accounts:register' %}" class="btn btn-success btn-lg px-4">
+                        <i class="bi bi-person-plus me-2"></i>{% trans "Register & Apply" %}
+                    </a>
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-success btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>{% trans "Login" %}
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+                <div class="anla-hero-illustration">
+                    <i class="bi bi-tree-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Bar -->
+<section class="bg-success py-4">
+    <div class="container-fluid px-4">
+        <div class="row text-center text-white g-3">
+            <div class="col-6 col-md-3">
+                <div class="fs-2 fw-bold">{{ stats.total_applications }}</div>
+                <div class="small opacity-75">{% trans "Total Applications" %}</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="fs-2 fw-bold">{{ stats.issued_licenses }}</div>
+                <div class="small opacity-75">{% trans "Active Licenses" %}</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="fs-2 fw-bold">{{ stats.license_types }}</div>
+                <div class="small opacity-75">{% trans "License Types" %}</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="fs-2 fw-bold">13</div>
+                <div class="small opacity-75">{% trans "Districts Covered" %}</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- License Categories -->
+<section class="py-5">
+    <div class="container-fluid px-4">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">{% trans "License Categories" %}</h2>
+            <p class="text-muted">{% trans "Select the type of environmental license your project requires" %}</p>
+        </div>
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-sm-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm anla-category-card">
+                    <div class="card-body p-4">
+                        <div class="anla-icon-circle mb-3">
+                            <i class="bi {{ category.icon }} fs-3"></i>
+                        </div>
+                        <h5 class="fw-bold">{{ category.name }}</h5>
+                        {% if category.name_pt %}<p class="text-muted small mb-1">{{ category.name_pt }}</p>{% endif %}
+                        {% if category.name_tet %}<p class="text-success small mb-2 fw-semibold">{{ category.name_tet }}</p>{% endif %}
+                        {% if category.description %}<p class="text-muted small mb-3">{{ category.description }}</p>{% endif %}
+                        <div class="mb-3">
+                            {% for lt in category.types.all %}
+                            {% if lt.is_active %}
+                            <span class="badge bg-light text-dark border me-1 mb-1">
+                                <span class="badge bg-{{ lt.get_risk_badge }} me-1">{{ lt.get_risk_level_display }}</span>
+                                {{ lt.name }}
+                            </span>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-4 px-4">
+                        <a href="{% url 'licenses:apply' %}" class="btn btn-success w-100">
+                            <i class="bi bi-arrow-right me-1"></i>{% trans "Apply Now" %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center text-muted py-5">
+                <i class="bi bi-folder-x fs-1 mb-3 d-block"></i>
+                {% trans "No license categories available yet." %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- How it Works -->
+<section class="py-5 bg-light">
+    <div class="container-fluid px-4">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">{% trans "How It Works" %}</h2>
+            <p class="text-muted">{% trans "Simple steps to get your environmental license" %}</p>
+        </div>
+        <div class="row g-4 text-center">
+            {% with steps='' %}
+            <div class="col-sm-6 col-lg-3">
+                <div class="anla-step-circle mx-auto mb-3">1</div>
+                <h6 class="fw-bold">{% trans "Register Account" %}</h6>
+                <p class="text-muted small">{% trans "Create your free account to access the licensing portal." %}</p>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="anla-step-circle mx-auto mb-3">2</div>
+                <h6 class="fw-bold">{% trans "Submit Application" %}</h6>
+                <p class="text-muted small">{% trans "Fill in project details and upload required documents." %}</p>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="anla-step-circle mx-auto mb-3">3</div>
+                <h6 class="fw-bold">{% trans "Review & Inspection" %}</h6>
+                <p class="text-muted small">{% trans "ANLA staff review your application and may conduct a site inspection." %}</p>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="anla-step-circle mx-auto mb-3">4</div>
+                <h6 class="fw-bold">{% trans "Receive License" %}</h6>
+                <p class="text-muted small">{% trans "Download your approved environmental license digitally." %}</p>
+            </div>
+            {% endwith %}
+        </div>
+    </div>
+</section>
+{% endblock %}

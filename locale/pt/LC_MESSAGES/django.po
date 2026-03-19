@@ -1,0 +1,359 @@
+# Portuguese translation for ANLA Environmental Licensing System
+# Copyright (C) 2024 ANLA Timor-Leste
+msgid ""
+msgstr ""
+"Project-Id-Version: ANLA 1.0\n"
+"Report-Msgid-Bugs-To: info@anla.gov.tl\n"
+"Language: pt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Home"
+msgstr "Início"
+
+msgid "Dashboard"
+msgstr "Painel"
+
+msgid "Login"
+msgstr "Entrar"
+
+msgid "Register"
+msgstr "Registar"
+
+msgid "Sign In"
+msgstr "Iniciar Sessão"
+
+msgid "Sign Out"
+msgstr "Terminar Sessão"
+
+msgid "My Profile"
+msgstr "O Meu Perfil"
+
+msgid "New Application"
+msgstr "Nova Candidatura"
+
+msgid "My Applications"
+msgstr "As Minhas Candidaturas"
+
+msgid "My Licenses"
+msgstr "As Minhas Licenças"
+
+msgid "About"
+msgstr "Sobre"
+
+msgid "Contact"
+msgstr "Contacto"
+
+msgid "About ANLA"
+msgstr "Sobre a ANLA"
+
+msgid "Contact Us"
+msgstr "Contacte-nos"
+
+msgid "ANLA – Environmental Licensing"
+msgstr "ANLA – Licenciamento Ambiental"
+
+msgid "Timor-Leste"
+msgstr "Timor-Leste"
+
+msgid "Republic of Timor-Leste – Repúblika Demokrátika Timor-Leste"
+msgstr "República Democrática de Timor-Leste"
+
+msgid "Autoridade Nacional de Licenciamento Ambiental"
+msgstr "Autoridade Nacional de Licenciamento Ambiental"
+
+msgid "National Environmental Licensing Authority"
+msgstr "Autoridade Nacional de Licenciamento Ambiental"
+
+msgid "Environmental Protection"
+msgstr "Proteção Ambiental"
+
+msgid "Apply for License"
+msgstr "Solicitar Licença"
+
+msgid "Apply Now"
+msgstr "Candidatar Agora"
+
+msgid "My Dashboard"
+msgstr "O Meu Painel"
+
+msgid "Submit Application"
+msgstr "Submeter Candidatura"
+
+msgid "Submit Your First Application"
+msgstr "Submeta a Sua Primeira Candidatura"
+
+msgid "Application Number"
+msgstr "Número de Candidatura"
+
+msgid "Project Name"
+msgstr "Nome do Projeto"
+
+msgid "Project Description"
+msgstr "Descrição do Projeto"
+
+msgid "Project Location / Address"
+msgstr "Localização / Endereço do Projeto"
+
+msgid "District"
+msgstr "Distrito"
+
+msgid "License Type"
+msgstr "Tipo de Licença"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Submitted"
+msgstr "Submetido"
+
+msgid "Under Review"
+msgstr "Em Análise"
+
+msgid "Approved"
+msgstr "Aprovado"
+
+msgid "Rejected"
+msgstr "Rejeitado"
+
+msgid "Draft"
+msgstr "Rascunho"
+
+msgid "License Issued"
+msgstr "Licença Emitida"
+
+msgid "Active"
+msgstr "Ativo"
+
+msgid "Expired"
+msgstr "Expirado"
+
+msgid "Documents"
+msgstr "Documentos"
+
+msgid "Upload Document"
+msgstr "Carregar Documento"
+
+msgid "View License"
+msgstr "Ver Licença"
+
+msgid "View"
+msgstr "Ver"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Save Changes"
+msgstr "Guardar Alterações"
+
+msgid "Save Application"
+msgstr "Guardar Candidatura"
+
+msgid "Search"
+msgstr "Pesquisar"
+
+msgid "Print License"
+msgstr "Imprimir Licença"
+
+msgid "Issue Date"
+msgstr "Data de Emissão"
+
+msgid "Expiry Date"
+msgstr "Data de Validade"
+
+msgid "Issued"
+msgstr "Emitido"
+
+msgid "Expires"
+msgstr "Expira"
+
+msgid "Issue License"
+msgstr "Emitir Licença"
+
+msgid "Environmental License"
+msgstr "Licença Ambiental"
+
+msgid "License Conditions"
+msgstr "Condições da Licença"
+
+msgid "Contact Person"
+msgstr "Pessoa de Contacto"
+
+msgid "Contact Email"
+msgstr "Email de Contacto"
+
+msgid "Contact Phone"
+msgstr "Telefone de Contacto"
+
+msgid "Username"
+msgstr "Nome de Utilizador"
+
+msgid "Password"
+msgstr "Palavra-passe"
+
+msgid "Email Address"
+msgstr "Endereço de Email"
+
+msgid "First Name"
+msgstr "Primeiro Nome"
+
+msgid "Last Name"
+msgstr "Apelido"
+
+msgid "Phone Number"
+msgstr "Número de Telefone"
+
+msgid "Create Account"
+msgstr "Criar Conta"
+
+msgid "Register & Apply"
+msgstr "Registar & Candidatar"
+
+msgid "Already have an account?"
+msgstr "Já tem uma conta?"
+
+msgid "Sign in here"
+msgstr "Entre aqui"
+
+msgid "Don't have an account?"
+msgstr "Não tem uma conta?"
+
+msgid "Register here"
+msgstr "Registe-se aqui"
+
+msgid "Welcome back"
+msgstr "Bem-vindo de volta"
+
+msgid "How It Works"
+msgstr "Como Funciona"
+
+msgid "License Categories"
+msgstr "Categorias de Licenças"
+
+msgid "Total Applications"
+msgstr "Total de Candidaturas"
+
+msgid "Active Licenses"
+msgstr "Licenças Ativas"
+
+msgid "License Types"
+msgstr "Tipos de Licença"
+
+msgid "Districts Covered"
+msgstr "Distritos Abrangidos"
+
+msgid "Staff Dashboard"
+msgstr "Painel de Funcionários"
+
+msgid "Pending Review"
+msgstr "Aguardando Análise"
+
+msgid "Review"
+msgstr "Analisar"
+
+msgid "Submit Review"
+msgstr "Submeter Análise"
+
+msgid "Schedule Inspection"
+msgstr "Agendar Vistoria"
+
+msgid "Inspection Report"
+msgstr "Relatório de Vistoria"
+
+msgid "Inspector"
+msgstr "Inspetor"
+
+msgid "Today's Inspections"
+msgstr "Vistorias de Hoje"
+
+msgid "Timeline"
+msgstr "Cronograma"
+
+msgid "Created"
+msgstr "Criado"
+
+msgid "Quick Links"
+msgstr "Links Rápidos"
+
+msgid "Office Hours"
+msgstr "Horário de Funcionamento"
+
+msgid "Applicant"
+msgstr "Requerente"
+
+msgid "Project"
+msgstr "Projeto"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Actions"
+msgstr "Ações"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "All Statuses"
+msgstr "Todos os Estados"
+
+msgid "All Districts"
+msgstr "Todos os Distritos"
+
+msgid "All License Types"
+msgstr "Todos os Tipos de Licença"
+
+msgid "No applications found."
+msgstr "Nenhuma candidatura encontrada."
+
+msgid "No applications yet."
+msgstr "Ainda não há candidaturas."
+
+msgid "Recent Applications"
+msgstr "Candidaturas Recentes"
+
+msgid "View All"
+msgstr "Ver Todas"
+
+msgid "Totals"
+msgstr "Totais"
+
+msgid "Drafts"
+msgstr "Rascunhos"
+
+msgid "Licenses"
+msgstr "Licenças"
+
+msgid "Contact Information"
+msgstr "Informações de Contacto"
+
+msgid "Company"
+msgstr "Empresa"
+
+msgid "Assigned Reviewer"
+msgstr "Revisor Atribuído"
+
+msgid "Project Details"
+msgstr "Detalhes do Projeto"
+
+msgid "Reviews & Updates"
+msgstr "Análises e Atualizações"
+
+msgid "Site Inspections"
+msgstr "Vistorias ao Local"
+
+msgid "Applicant / Company Information"
+msgstr "Informações do Requerente / Empresa"
+
+msgid "Environmental Information"
+msgstr "Informações Ambientais"
+
+msgid "Environmental Impact Summary"
+msgstr "Resumo do Impacto Ambiental"
+
+msgid "Proposed Mitigation Measures"
+msgstr "Medidas de Mitigação Propostas"
