@@ -29,7 +29,8 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-semibold">{% trans "Comments / Remarks" %} <span class="text-danger">*</span></label>
-                            {% render_field form.comments class="form-control" rows="5" placeholder=_("Provide detailed comments about your decision...") %}
+                            {% trans "Provide detailed comments about your decision..." as ph_comments %}
+                            {% render_field form.comments class="form-control" rows="5" placeholder=ph_comments %}
                         </div>
                         <div class="mb-4 form-check">
                             {% render_field form.is_visible_to_applicant class="form-check-input" %}
@@ -57,8 +58,8 @@
                         <dd class="mb-2">{{ application.applicant.get_full_name_or_username }}</dd>
                         <dt class="text-muted">{% trans "License Type" %}</dt>
                         <dd class="mb-2">{{ application.license_type.name }}</dd>
-                        <dt class="text-muted">{% trans "District" %}</dt>
-                        <dd class="mb-2">{{ application.get_district_display|default:application.district }}</dd>
+                        <dt class="text-muted">{% trans "Municipality" %}</dt>
+                        <dd class="mb-2">{{ application.municipality.name }}</dd>
                         <dt class="text-muted">{% trans "Current Status" %}</dt>
                         <dd class="mb-2">
                             <span class="badge bg-{{ application.get_status_badge_color }}">{{ application.get_status_display }}</span>

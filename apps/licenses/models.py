@@ -2,23 +2,11 @@ from django.db import models
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
+from apps.core.models import Municipality, AdministrativePost, Suku
 
 
-DISTRICT_CHOICES = [
-    ('aileu', 'Aileu'),
-    ('ainaro', 'Ainaro'),
-    ('baucau', 'Baucau'),
-    ('bobonaro', 'Bobonaro'),
-    ('covalima', 'Covalima'),
-    ('dili', 'Dili'),
-    ('ermera', 'Ermera'),
-    ('lautem', 'Lautem'),
-    ('liquica', 'Liquiçá'),
-    ('manatuto', 'Manatuto'),
-    ('manufahi', 'Manufahi'),
-    ('oecusse', 'Oecusse-Ambeno'),
-    ('viqueque', 'Viqueque'),
-]
+
+# DISTRICT_CHOICES removed in favor of Municipality/AdministrativePost/Suku models
 
 
 class LicenseCategory(models.Model):
@@ -40,6 +28,16 @@ class LicenseCategory(models.Model):
         return self.name
 
     def get_name(self, lang='en'):
+        if lang == 'pt' and self.name_pt:
+            return self.name_pt
+        if lang == 'tet' and self.name_tet:
+            return self.name_tet
+        return self.name
+
+    @property
+    def localized_name(self):
+        from django.utils.translation import get_language
+        lang = get_language()
         if lang == 'pt' and self.name_pt:
             return self.name_pt
         if lang == 'tet' and self.name_tet:
@@ -134,9 +132,22 @@ class LicenseApplication(models.Model):
     # Project Information
     project_name = models.CharField(max_length=300, verbose_name=_('Project Name'))
     project_description = models.TextField(verbose_name=_('Project Description'))
-    project_location = models.CharField(max_length=500, verbose_name=_('Project Location / Address'))
-    district = models.CharField(max_length=100, choices=DISTRICT_CHOICES, verbose_name=_('District'), db_index=True)
-    municipality = models.CharField(max_length=100, blank=True, verbose_name=_('Municipality / Suco'))
+    project_location = models.CharField(max_length=500, verbose_name=_('Project Location / Address Detail'))
+    municipality = models.ForeignKey(
+        Municipality, on_delete=models.PROTECT,
+        related_name='applications', verbose_name=_('Municipality'),
+        null=True, blank=True
+    )
+    administrative_post = models.ForeignKey(
+        AdministrativePost, on_delete=models.PROTECT,
+        related_name='applications', verbose_name=_('Administrative Post'),
+        null=True, blank=True
+    )
+    suku = models.ForeignKey(
+        Suku, on_delete=models.PROTECT,
+        related_name='applications', verbose_name=_('Suku / Village'),
+        null=True, blank=True
+    )
     project_area_hectares = models.DecimalField(
         max_digits=12, decimal_places=4,
         null=True, blank=True, verbose_name=_('Project Area (Hectares)'),
@@ -210,9 +221,9 @@ class LicenseApplication(models.Model):
         if not self.application_number:
             year = timezone.now().year
             count = LicenseApplication.objects.filter(
-                application_number__startswith=f'ANLA-{year}-'
+                application_number__startswith=f'ELS-{year}-'
             ).count()
-            self.application_number = f'ANLA-{year}-{str(count + 1).zfill(4)}'
+            self.application_number = f'ELS-{year}-{str(count + 1).zfill(4)}'
         super().save(*args, **kwargs)
 
     def get_status_badge_color(self):
@@ -427,9 +438,9 @@ class IssuedLicense(models.Model):
             year = timezone.now().year
             code = self.application.license_type.code
             count = IssuedLicense.objects.filter(
-                license_number__startswith=f'ANLA-{code}-{year}-'
+                license_number__startswith=f'ELS-{code}-{year}-'
             ).count()
-            self.license_number = f'ANLA-{code}-{year}-{str(count + 1).zfill(4)}'
+            self.license_number = f'ELS-{code}-{year}-{str(count + 1).zfill(4)}'
         super().save(*args, **kwargs)
 
     def is_expired(self):

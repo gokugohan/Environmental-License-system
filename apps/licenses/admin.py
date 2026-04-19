@@ -44,9 +44,9 @@ class ApplicationReviewInline(admin.TabularInline):
 class LicenseApplicationAdmin(admin.ModelAdmin):
     list_display = [
         'application_number', 'project_name', 'applicant',
-        'license_type', 'district', 'status', 'submitted_at', 'created_at',
+        'license_type', 'municipality', 'status', 'submitted_at', 'created_at',
     ]
-    list_filter = ['status', 'district', 'license_type__category', 'license_type']
+    list_filter = ['status', 'municipality', 'administrative_post', 'suku', 'license_type__category', 'license_type']
     search_fields = [
         'application_number', 'project_name', 'company_name',
         'applicant__first_name', 'applicant__last_name', 'applicant__email',

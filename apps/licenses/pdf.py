@@ -108,7 +108,7 @@ def _header_block(ss, story, styles, primary_color, secondary_color, title, subt
     """Add a branded header to the PDF story."""
     # Org name
     story.append(Paragraph(ss.site_name.upper(), styles['title']))
-    story.append(Paragraph(ss.government_name or ss.country_name, styles['subtitle']))
+    story.append(Paragraph(ss.institution_name or ss.country_name, styles['subtitle']))
 
     # Color bar
     story.append(HRFlowable(
@@ -199,7 +199,9 @@ def generate_license_pdf(license_obj):
         ['Project Name', app.project_name],
         ['License Type', app.license_type.name],
         ['Project Location', app.project_location],
-        ['District', app.district.capitalize()],
+        ['Municipality', app.municipality.name if app.municipality else '—'],
+        ['Admin. Post', app.administrative_post.name if app.administrative_post else '—'],
+        ['Suku / Village', app.suku.name if app.suku else '—'],
         ['Application No.', app.application_number],
         ['Issue Date', license_obj.issued_date.strftime('%d %B %Y')],
         ['Expiry Date', license_obj.expiry_date.strftime('%d %B %Y')],
@@ -301,8 +303,9 @@ def generate_application_pdf(application):
     story.append(Paragraph('PROJECT INFORMATION', styles['section_head']))
     proj_data = [
         ['Project Name', application.project_name],
-        ['District', application.district.capitalize()],
-        ['Municipality', application.municipality or '—'],
+        ['Municipality', application.municipality.name if application.municipality else '—'],
+        ['Admin. Post', application.administrative_post.name if application.administrative_post else '—'],
+        ['Suku / Village', application.suku.name if application.suku else '—'],
         ['Location', application.project_location],
         ['Area (ha)', str(application.project_area_hectares) if application.project_area_hectares else '—'],
         ['Investment (USD)', str(application.estimated_investment_usd) if application.estimated_investment_usd else '—'],

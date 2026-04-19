@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from apps.core.models import Municipality, AdministrativePost, Suku
 
 
 class User(AbstractUser):
@@ -22,7 +23,18 @@ class User(AbstractUser):
     address = models.TextField(blank=True, verbose_name=_('Address'))
     organization = models.CharField(max_length=200, blank=True, verbose_name=_('Organization / Company'))
     national_id = models.CharField(max_length=50, blank=True, verbose_name=_('National ID / Passport'))
-    district = models.CharField(max_length=100, blank=True, verbose_name=_('District'))
+    municipality = models.ForeignKey(
+        Municipality, on_delete=models.SET_NULL, null=True, blank=True,
+        verbose_name=_('Municipality')
+    )
+    administrative_post = models.ForeignKey(
+        AdministrativePost, on_delete=models.SET_NULL, null=True, blank=True,
+        verbose_name=_('Administrative Post')
+    )
+    suku = models.ForeignKey(
+        Suku, on_delete=models.SET_NULL, null=True, blank=True,
+        verbose_name=_('Suku')
+    )
     profile_picture = models.ImageField(
         upload_to='profile_pictures/',
         blank=True,

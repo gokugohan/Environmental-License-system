@@ -1,409 +1,142 @@
-"""
-Management command to seed initial data for ANLA Environmental Licensing System.
-Usage: python manage.py seed_data
-"""
+import os
 from django.core.management.base import BaseCommand
+from django.core.management import call_command
 from django.contrib.auth import get_user_model
 from apps.licenses.models import LicenseCategory, LicenseType
+from apps.core.models import SiteSettings
 
 User = get_user_model()
 
-
-CATEGORIES = [
-    {
-        'code': 'EIA',
-        'name': 'Environmental Impact Assessment',
-        'name_pt': 'Avaliação de Impacto Ambiental',
-        'name_tet': 'Avaliasaun Impaktu Ambiental',
-        'description': 'Assessment of environmental impacts for major development projects.',
-        'icon': 'bi-clipboard-check',
-        'order': 1,
-    },
-    {
-        'code': 'CONST',
-        'name': 'Building & Construction',
-        'name_pt': 'Construção e Edificação',
-        'name_tet': 'Konstrusaun no Edifikasaun',
-        'description': 'Licenses for building construction and infrastructure development.',
-        'icon': 'bi-building',
-        'order': 2,
-    },
-    {
-        'code': 'IND',
-        'name': 'Industrial & Manufacturing',
-        'name_pt': 'Industrial e Manufatura',
-        'name_tet': 'Industrial no Manufatura',
-        'description': 'Licenses for factories, processing plants, and industrial operations.',
-        'icon': 'bi-gear-fill',
-        'order': 3,
-    },
-    {
-        'code': 'MIN',
-        'name': 'Mining & Extraction',
-        'name_pt': 'Mineração e Extração',
-        'name_tet': 'Minerasaun no Extraksaun',
-        'description': 'Licenses for mining, quarrying, and natural resource extraction.',
-        'icon': 'bi-gem',
-        'order': 4,
-    },
-    {
-        'code': 'AGRI',
-        'name': 'Agriculture & Forestry',
-        'name_pt': 'Agricultura e Silvicultura',
-        'name_tet': 'Agrikultura no Floresta',
-        'description': 'Licenses for agricultural projects and forestry activities.',
-        'icon': 'bi-tree-fill',
-        'order': 5,
-    },
-    {
-        'code': 'TOUR',
-        'name': 'Tourism & Hospitality',
-        'name_pt': 'Turismo e Hotelaria',
-        'name_tet': 'Turizmu no Ospitalidade',
-        'description': 'Licenses for tourism developments, hotels, and eco-tourism projects.',
-        'icon': 'bi-camera-fill',
-        'order': 6,
-    },
-    {
-        'code': 'WASTE',
-        'name': 'Waste Management',
-        'name_pt': 'Gestão de Resíduos',
-        'name_tet': 'Jestaun Lixu',
-        'description': 'Licenses for waste collection, treatment, and disposal operations.',
-        'icon': 'bi-recycle',
-        'order': 7,
-    },
-    {
-        'code': 'WATER',
-        'name': 'Water & Aquatic Resources',
-        'name_pt': 'Recursos Hídricos e Aquáticos',
-        'name_tet': 'Bee no Rekursu Akuatiku',
-        'description': 'Licenses for water use, irrigation systems, and aquatic activities.',
-        'icon': 'bi-water',
-        'order': 8,
-    },
-]
-
-LICENSE_TYPES = [
-    # EIA
-    {
-        'category_code': 'EIA',
-        'code': 'EIA-CAT-A',
-        'name': 'Category A – Full Environmental Impact Assessment',
-        'name_pt': 'Categoria A – Avaliação de Impacto Ambiental Completa',
-        'name_tet': 'Kategoria A – Avaliasaun Impaktu Ambiental Kompletu',
-        'risk_level': 'very_high',
-        'fee_amount': 2000.00,
-        'processing_days': 90,
-        'validity_years': 5,
-        'required_documents': 'Project Proposal\nEnvironmental Impact Study (Full)\nLand Ownership Certificate\nCompany Registration\nTechnical Drawings\nFinancial Capacity Proof\nMap/GPS Coordinates\nSite Photos',
-    },
-    {
-        'category_code': 'EIA',
-        'code': 'EIA-CAT-B',
-        'name': 'Category B – Initial Environmental Examination',
-        'name_pt': 'Categoria B – Exame Ambiental Inicial',
-        'name_tet': 'Kategoria B – Ezame Ambiental Inisial',
-        'risk_level': 'high',
-        'fee_amount': 800.00,
-        'processing_days': 45,
-        'validity_years': 3,
-        'required_documents': 'Project Proposal\nInitial Environmental Examination Report\nLand Ownership Certificate\nCompany Registration\nSite Photos',
-    },
-    # CONST
-    {
-        'category_code': 'CONST',
-        'code': 'CONST-RES',
-        'name': 'Residential Building License',
-        'name_pt': 'Licença de Construção Residencial',
-        'name_tet': 'Lisensa Konstrusaun Residensial',
-        'risk_level': 'low',
-        'fee_amount': 150.00,
-        'processing_days': 21,
-        'validity_years': 2,
-        'required_documents': 'Architectural Plans\nLand Ownership Certificate\nEngineering Calculations\nSite Photos',
-    },
-    {
-        'category_code': 'CONST',
-        'code': 'CONST-COM',
-        'name': 'Commercial Building License',
-        'name_pt': 'Licença de Construção Comercial',
-        'name_tet': 'Lisensa Konstrusaun Komersial',
-        'risk_level': 'medium',
-        'fee_amount': 500.00,
-        'processing_days': 30,
-        'validity_years': 3,
-        'required_documents': 'Architectural Plans\nLand Ownership Certificate\nEngineering Calculations\nEnvironmental Assessment\nCompany Registration\nSite Photos',
-    },
-    {
-        'category_code': 'CONST',
-        'code': 'CONST-INFRA',
-        'name': 'Infrastructure Development License',
-        'name_pt': 'Licença de Desenvolvimento de Infraestrutura',
-        'name_tet': 'Lisensa Dezenvolvimentu Infraestrutura',
-        'risk_level': 'high',
-        'fee_amount': 1200.00,
-        'processing_days': 60,
-        'validity_years': 5,
-        'required_documents': 'Engineering Designs\nEnvironmental Impact Study\nLand Rights Documentation\nConstruction Schedule\nSite Photos\nGPS Coordinates',
-    },
-    # IND
-    {
-        'category_code': 'IND',
-        'code': 'IND-SMALL',
-        'name': 'Small Industry / Cottage Industry License',
-        'name_pt': 'Licença de Pequena Indústria',
-        'name_tet': 'Lisensa Indústria Ki\'ik',
-        'risk_level': 'medium',
-        'fee_amount': 300.00,
-        'processing_days': 30,
-        'validity_years': 2,
-        'required_documents': 'Business Registration\nFactory Layout Plan\nWaste Management Plan\nSite Photos',
-    },
-    {
-        'category_code': 'IND',
-        'code': 'IND-LARGE',
-        'name': 'Large Industry / Manufacturing Plant License',
-        'name_pt': 'Licença de Grande Indústria',
-        'name_tet': 'Lisensa Indústria Boot',
-        'risk_level': 'very_high',
-        'fee_amount': 3000.00,
-        'processing_days': 90,
-        'validity_years': 5,
-        'required_documents': 'Full EIA Report\nFactory Layout\nWaste Treatment Plan\nEmissions Assessment\nCompany Registration\nTechnical Specifications',
-    },
-    # MIN
-    {
-        'category_code': 'MIN',
-        'code': 'MIN-QUARRY',
-        'name': 'Quarrying / Sand & Gravel Extraction License',
-        'name_pt': 'Licença de Extração de Pedreira / Areia e Cascalho',
-        'name_tet': 'Lisensa Extraksaun Pedra no Rai-henek',
-        'risk_level': 'high',
-        'fee_amount': 1500.00,
-        'processing_days': 60,
-        'validity_years': 3,
-        'required_documents': 'Full EIA Report\nMining Plan\nLand Rights\nReclamation Plan\nCompany Registration\nTechnical Assessment',
-    },
-    {
-        'category_code': 'MIN',
-        'code': 'MIN-MINERAL',
-        'name': 'Mineral Mining License',
-        'name_pt': 'Licença de Mineração Mineral',
-        'name_tet': 'Lisensa Minerasaun Mineral',
-        'risk_level': 'very_high',
-        'fee_amount': 5000.00,
-        'processing_days': 120,
-        'validity_years': 5,
-        'required_documents': 'Comprehensive EIA\nGeological Survey\nMining Plan\nRehabilitation Bond\nCompany Registration\nFinancial Capacity\nCommunity Consultation Report',
-    },
-    # AGRI
-    {
-        'category_code': 'AGRI',
-        'code': 'AGRI-FARM',
-        'name': 'Agricultural Farm License',
-        'name_pt': 'Licença de Exploração Agrícola',
-        'name_tet': 'Lisensa Agrikultura',
-        'risk_level': 'low',
-        'fee_amount': 100.00,
-        'processing_days': 21,
-        'validity_years': 2,
-        'required_documents': 'Land Ownership/Use Rights\nFarm Plan\nSite Photos',
-    },
-    {
-        'category_code': 'AGRI',
-        'code': 'AGRI-TIMBER',
-        'name': 'Timber / Forestry License',
-        'name_pt': 'Licença de Exploração Florestal',
-        'name_tet': 'Lisensa Florestal',
-        'risk_level': 'high',
-        'fee_amount': 1000.00,
-        'processing_days': 60,
-        'validity_years': 3,
-        'required_documents': 'Forest Management Plan\nEIA Report\nLand Rights\nReforestation Plan\nCommunity Agreement',
-    },
-    # TOUR
-    {
-        'category_code': 'TOUR',
-        'code': 'TOUR-HOTEL',
-        'name': 'Hotel / Resort Development License',
-        'name_pt': 'Licença de Desenvolvimento Hoteleiro',
-        'name_tet': 'Lisensa Dezenvolvimentu Hótelu',
-        'risk_level': 'medium',
-        'fee_amount': 800.00,
-        'processing_days': 45,
-        'validity_years': 5,
-        'required_documents': 'Environmental Assessment\nArchitectural Plans\nLand Rights\nWaste Management Plan\nWater Supply Plan',
-    },
-    {
-        'category_code': 'TOUR',
-        'code': 'TOUR-ECO',
-        'name': 'Eco-Tourism License',
-        'name_pt': 'Licença de Ecoturismo',
-        'name_tet': 'Lisensa Ecoturizmu',
-        'risk_level': 'low',
-        'fee_amount': 200.00,
-        'processing_days': 30,
-        'validity_years': 2,
-        'required_documents': 'Project Proposal\nEnvironmental Impact Screening\nLand Rights\nCommunity Agreement',
-    },
-    # WASTE
-    {
-        'category_code': 'WASTE',
-        'code': 'WASTE-COL',
-        'name': 'Waste Collection & Transport License',
-        'name_pt': 'Licença de Recolha e Transporte de Resíduos',
-        'name_tet': 'Lisensa Koleksaun no Transporte Lixu',
-        'risk_level': 'medium',
-        'fee_amount': 400.00,
-        'processing_days': 30,
-        'validity_years': 2,
-        'required_documents': 'Business Registration\nVehicle Fleet Documents\nWaste Handling Plan\nDisposal Site Agreement',
-    },
-    {
-        'category_code': 'WASTE',
-        'code': 'WASTE-TREAT',
-        'name': 'Waste Treatment / Disposal Facility License',
-        'name_pt': 'Licença de Tratamento / Eliminação de Resíduos',
-        'name_tet': 'Lisensa Tratamentu no Eliminasaun Lixu',
-        'risk_level': 'very_high',
-        'fee_amount': 2500.00,
-        'processing_days': 90,
-        'validity_years': 5,
-        'required_documents': 'Full EIA\nFacility Design\nGroundwater Assessment\nEmergency Response Plan\nCompany Registration',
-    },
-    # WATER
-    {
-        'category_code': 'WATER',
-        'code': 'WATER-IRR',
-        'name': 'Irrigation / Water Use License',
-        'name_pt': 'Licença de Irrigação / Uso de Água',
-        'name_tet': 'Lisensa Irrigasaun no Uzu Bee',
-        'risk_level': 'medium',
-        'fee_amount': 250.00,
-        'processing_days': 30,
-        'validity_years': 3,
-        'required_documents': 'Water Source Assessment\nIrrigation Plan\nLand Rights\nHydrology Study',
-    },
-    {
-        'category_code': 'WATER',
-        'code': 'WATER-AQUA',
-        'name': 'Aquaculture License',
-        'name_pt': 'Licença de Aquacultura',
-        'name_tet': 'Lisensa Aquakultura',
-        'risk_level': 'medium',
-        'fee_amount': 500.00,
-        'processing_days': 45,
-        'validity_years': 3,
-        'required_documents': 'Environmental Assessment\nAquaculture Management Plan\nWater Quality Analysis\nCompany Registration',
-    },
-]
-
-
 class Command(BaseCommand):
-    help = 'Seed initial data for ANLA – License Categories, Types, and demo users'
-
-    def add_arguments(self, parser):
-        parser.add_argument(
-            '--no-users',
-            action='store_true',
-            help='Skip creating demo users',
-        )
+    help = 'Seed initial data (categories, types, demo users)'
 
     def handle(self, *args, **options):
-        self.stdout.write(self.style.MIGRATE_HEADING('Seeding ANLA initial data...'))
+        self.stdout.write(self.style.HTTP_INFO('Starting system-wide seeding...'))
 
-        # Create License Categories
-        self.stdout.write('Creating license categories...')
-        category_map = {}
-        for cat_data in CATEGORIES:
-            cat, created = LicenseCategory.objects.update_or_create(
-                code=cat_data['code'],
-                defaults={k: v for k, v in cat_data.items() if k != 'code'},
+        # 1. Site Settings
+        settings, created = SiteSettings.objects.get_or_create(id=1)
+        settings.site_name = 'Environmental Licensing System'
+        settings.site_short_name = 'ELS'
+        settings.institution_name = 'National Environmental Licensing Authority'
+        settings.institution_name_pt = 'Autoridade Nacional de Licenciamento Ambiental'
+        settings.institution_name_tet = 'Autoridade Nasional Lisensamentu Ambiental'
+        
+        # Localized Introductions
+        settings.homepage_intro = 'Apply for environmental licenses online, track your application status, and receive your license digitally.'
+        settings.homepage_intro_pt = 'Candidate-se a licenças ambientais online, acompanhe o estado da sua candidatura e receba a sua licença digitalmente.'
+        settings.homepage_intro_tet = 'Aplika ba lisensa ambientál sira en-liña, akompaña ita-nia status aplikasaun, no simu ita-nia lisensa dijitalmente.'
+
+        # SEO Metadata (English default)
+        settings.meta_description = 'Official Environmental Licensing Portal of Timor-Leste. Submit and track industrial, construction, and environmental permits online.'
+        settings.meta_description_pt = 'Portal Oficial de Licenciamento Ambiental de Timor-Leste. Submeta e acompanhe licenças industriais, de construção e ambientais online.'
+        settings.meta_description_tet = 'Portál Ofisiál Lisensamentu Ambientál Timor-Leste nian. Submeta no akompaña lisensa industriál, konstrusaun no ambientál sira en-liña.'
+        
+        settings.meta_keywords = 'environmental license, timor-leste, ANLA, pollution control, industrial permit, environmental impact assessment'
+        settings.meta_keywords_pt = 'licença ambiental, timor-leste, ANLA, controlo de poluição, licença industrial, avaliação de impacto ambiental'
+        settings.meta_keywords_tet = 'lisensa ambientál, timor-leste, ANLA, kontrolu poluisaun, lisensa industriál, avaliasaun impaktu ambientál'
+
+        settings.save()
+        self.stdout.write(self.style.SUCCESS('  [OK] Site Settings updated/seeded'))
+
+        # 2. Users
+        users_to_create = [
+            ('admin', 'admin@els.gov.tl', 'Administrator', 'admin', True),
+            ('staff01', 'staff@els.gov.tl', 'Official Staff', 'staff', False),
+            ('inspector01', 'inspector@els.gov.tl', 'Field Inspector', 'inspector', False),
+            ('applicant01', 'applicant@company.com', 'Project Proponent', 'applicant', False),
+        ]
+
+        password = 'anla2024!'
+        for username, email, full_name, user_type, is_super in users_to_create:
+            user, created = User.objects.get_or_create(username=username, defaults={
+                'email': email,
+                'first_name': full_name,
+                'user_type': user_type,
+                'is_staff': True if user_type in ['staff', 'inspector', 'admin'] else False,
+                'is_superuser': is_super
+            })
+            if created:
+                user.set_password(password)
+                user.save()
+                self.stdout.write(self.style.SUCCESS(f'  [OK] User "{username}" created'))
+
+        # 3. License Categories
+        categories_data = [
+            ('Environmental Impact Assessment', 'EIA', 'bi-file-earmark-spreadsheet'),
+            ('Building & Construction', 'CON', 'bi-building'),
+            ('Industrial & Manufacturing', 'IND', 'bi-factory'),
+            ('Mining & Extraction', 'MIN', 'bi-minecart-loaded'),
+            ('Agriculture & Forestry', 'AGR', 'bi-tree'),
+            ('Tourism & Hospitality', 'TOU', 'bi-tsunami'),
+            ('Waste Management', 'WAS', 'bi-trash3'),
+            ('Water & Aquatic Resources', 'WAT', 'bi-droplet'),
+        ]
+
+        for name, code, icon in categories_data:
+            cat, created = LicenseCategory.objects.get_or_create(
+                code=code, defaults={'name': name, 'icon': icon, 'is_active': True}
             )
-            category_map[cat_data['code']] = cat
-            status = 'Created' if created else 'Updated'
-            self.stdout.write(f'  {status}: {cat.code} – {cat.name}')
+            if created:
+                self.stdout.write(self.style.SUCCESS(f'  [OK] Category "{name}" created'))
 
-        # Create License Types
-        self.stdout.write('Creating license types...')
-        for lt_data in LICENSE_TYPES:
-            cat_code = lt_data.pop('category_code')
-            category = category_map.get(cat_code)
-            if not category:
-                self.stdout.write(self.style.WARNING(f'  Skipping – category {cat_code} not found'))
-                continue
-            lt, created = LicenseType.objects.update_or_create(
-                code=lt_data['code'],
-                defaults={**{k: v for k, v in lt_data.items() if k != 'code'}, 'category': category},
-            )
-            status = 'Created' if created else 'Updated'
-            self.stdout.write(f'  {status}: {lt.code}')
+        # 4. License Types (Sampling 17 as per README)
+        # Mapping: Category Code -> [ (Type Name, Type Code, Risk, Fee, Days) ]
+        types_data = {
+            'EIA': [
+                ('Category A - Major Environmental Impact', 'EIA-A', 'very_high', 1500, 180),
+                ('Category B - Moderate Environmental Impact', 'EIA-B', 'high', 750, 90),
+                ('Category C - Minor Environmental Impact', 'EIA-C', 'medium', 250, 45),
+            ],
+            'CON': [
+                ('Standard Construction Permit', 'CON-STD', 'medium', 100, 30),
+                ('Large-scale Infrastructure License', 'CON-LGS', 'high', 500, 60),
+            ],
+            'IND': [
+                ('Manufacturing Operational License', 'IND-OP', 'medium', 300, 45),
+                ('Chemical Processing Permit', 'IND-CHEM', 'very_high', 1000, 120),
+            ],
+            'MIN': [
+                ('Artisanal Mining License', 'MIN-ART', 'medium', 50, 30),
+                ('Industrial Extraction License', 'MIN-IND', 'very_high', 2000, 180),
+            ],
+            'AGR': [
+                ('Commercial Farming License', 'AGR-COM', 'medium', 150, 45),
+                ('Timber Extraction Permit', 'AGR-TIM', 'high', 400, 60),
+            ],
+            'TOU': [
+                ('Hotel & Resort Environmental License', 'TOU-HOT', 'medium', 500, 45),
+                ('Eco-Tourism Activity Permit', 'TOU-ECO', 'low', 100, 15),
+            ],
+            'WAS': [
+                ('Industrial Waste Disposal', 'WAS-IND', 'high', 800, 60),
+                ('Recycling Center Operational License', 'WAS-REC', 'low', 200, 30),
+            ],
+            'WAT': [
+                ('Groundwater Extraction Permit', 'WAT-GRN', 'medium', 300, 45),
+                ('Marine Activity Environmental Authorization', 'WAT-MAR', 'high', 600, 60),
+            ],
+        }
 
-        # Create demo users
-        if not options['no_users']:
-            self.stdout.write('Creating demo users...')
-
-            users = [
-                {
-                    'username': 'admin',
-                    'email': 'admin@anla.gov.tl',
-                    'first_name': 'System',
-                    'last_name': 'Administrator',
-                    'user_type': 'admin',
-                    'is_staff': True,
-                    'is_superuser': True,
-                },
-                {
-                    'username': 'staff01',
-                    'email': 'staff01@anla.gov.tl',
-                    'first_name': 'Maria',
-                    'last_name': 'da Silva',
-                    'user_type': 'staff',
-                    'is_staff': False,
-                },
-                {
-                    'username': 'inspector01',
-                    'email': 'inspector01@anla.gov.tl',
-                    'first_name': 'Jose',
-                    'last_name': 'Guterres',
-                    'user_type': 'inspector',
-                    'is_staff': False,
-                },
-                {
-                    'username': 'applicant01',
-                    'email': 'applicant01@example.com',
-                    'first_name': 'João',
-                    'last_name': 'Carvalho',
-                    'user_type': 'applicant',
-                    'organization': 'Carvalho Construction Lda',
-                    'phone': '+670 7712 3456',
-                    'district': 'dili',
-                    'is_staff': False,
-                },
-            ]
-
-            for user_data in users:
-                extra = {k: v for k, v in user_data.items() if k not in ['username', 'email', 'is_staff', 'is_superuser']}
-                user, created = User.objects.get_or_create(
-                    username=user_data['username'],
+        for cat_code, types in types_data.items():
+            category = LicenseCategory.objects.get(code=cat_code)
+            for name, code, risk, fee, days in types:
+                lt, created = LicenseType.objects.get_or_create(
+                    code=code,
                     defaults={
-                        'email': user_data['email'],
-                        'is_staff': user_data.get('is_staff', False),
-                        'is_superuser': user_data.get('is_superuser', False),
-                        **extra,
-                    },
+                        'category': category,
+                        'name': name,
+                        'risk_level': risk,
+                        'fee_amount': fee,
+                        'processing_days': days,
+                        'is_active': True
+                    }
                 )
                 if created:
-                    user.set_password('anla2024!')
-                    user.save()
-                    self.stdout.write(f'  Created user: {user.username} (password: anla2024!)')
-                else:
-                    self.stdout.write(f'  Already exists: {user.username}')
+                    self.stdout.write(self.style.SUCCESS(f'    [+] Type: {name}'))
 
-        self.stdout.write(self.style.SUCCESS(
-            '\n✓ Seeding complete!\n'
-            f'  - {LicenseCategory.objects.count()} license categories\n'
-            f'  - {LicenseType.objects.count()} license types\n'
-            f'  - Demo users: admin / staff01 / inspector01 / applicant01 (password: anla2024!)\n'
-        ))
+        # 5. Geography (Dependent data)
+        self.stdout.write(self.style.HTTP_INFO('Calling seed_geography...'))
+        call_command('seed_geography')
+
+        self.stdout.write(self.style.SUCCESS('\nSystem seeding completed successfully.'))
+        self.stdout.write(self.style.HTTP_INFO(f'Demo Admin Account: admin / {password}'))

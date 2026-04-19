@@ -1,17 +1,16 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% trans "Applications Map" %}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 <style>
   #map { height: calc(100vh - 200px); min-height: 500px; border-radius: 12px; z-index: 1; }
   .map-sidebar { max-height: calc(100vh - 200px); overflow-y: auto; }
   .map-legend-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
   .app-list-item { cursor: pointer; border-left: 3px solid transparent; transition: .15s; }
-  .app-list-item:hover { background: #f8f8f8; border-left-color: var(--anla-green-mid); }
-  .leaflet-popup-content { min-width: 220px; }
+  .app-list-item:hover { background: #f8f8f8; border-left-color: var(--els-green-mid); }
 </style>
 {% endblock %}
 
@@ -85,6 +84,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="{% static 'js/map.js' %}"></script>
 {% endblock %}

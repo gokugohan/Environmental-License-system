@@ -9,7 +9,8 @@
         <div class="col-lg-8">
             <nav aria-label="breadcrumb" class="mb-4">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{% url 'licenses:dashboard' %}">{% trans "Dashboard" %}</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'licenses:dashboard' %}">{% trans "Dashboard" %}</a>
+                    </li>
                     <li class="breadcrumb-item active">{% trans "License" %} {{ license.license_number }}</li>
                 </ol>
             </nav>
@@ -17,13 +18,15 @@
             <!-- License Certificate -->
             <div class="card border-0 shadow-sm" id="license-certificate">
                 <!-- Header -->
-                <div class="card-header text-center py-4" style="background: linear-gradient(135deg, #1b5e20, #2e7d32);">
+                <div class="card-header text-center py-4"
+                    style="background: linear-gradient(135deg, #1b5e20, #2e7d32);">
                     <div class="text-white mb-2">
                         <i class="bi bi-leaf-fill fs-1"></i>
                     </div>
                     <h4 class="fw-bold text-white mb-1">{% trans "REPUBLIC OF TIMOR-LESTE" %}</h4>
-                    <h5 class="text-white opacity-90 mb-1">{% trans "Autoridade Nacional de Licenciamento Ambiental" %}</h5>
-                    <p class="text-white opacity-75 small mb-0">{% trans "National Environmental Licensing Authority" %}</p>
+                    <h5 class="text-white opacity-90 mb-1">{{ site_settings.institution }}</h5>
+                    <p class="text-white opacity-75 small mb-0">{% trans "National Environmental Licensing Authority" %}
+                    </p>
                 </div>
 
                 <div class="card-body p-5">
@@ -44,7 +47,9 @@
                                 <tbody>
                                     <tr>
                                         <td class="text-muted py-1">{% trans "License Holder:" %}</td>
-                                        <td class="fw-semibold py-1">{{ application.company_name|default:application.applicant.get_full_name_or_username }}</td>
+                                        <td class="fw-semibold py-1">{{
+                                            application.company_name|default:application.applicant.get_full_name_or_username
+                                            }}</td>
                                     </tr>
                                     <tr>
                                         <td class="text-muted py-1">{% trans "License Type:" %}</td>
@@ -55,8 +60,8 @@
                                         <td class="fw-semibold py-1">{{ application.project_name }}</td>
                                     </tr>
                                     <tr>
-                                        <td class="text-muted py-1">{% trans "District:" %}</td>
-                                        <td class="fw-semibold py-1">{{ application.get_district_display|default:application.district }}</td>
+                                        <td class="text-muted py-1">{% trans "Municipality:" %}</td>
+                                        <td class="fw-semibold py-1">{{ application.municipality.name }}</td>
                                     </tr>
                                     <tr>
                                         <td class="text-muted py-1">{% trans "Location:" %}</td>
@@ -79,7 +84,8 @@
                                     <tr>
                                         <td class="text-muted py-1">{% trans "Expiry Date:" %}</td>
                                         <td class="py-1">
-                                            <span class="fw-semibold {% if license.is_expired %}text-danger{% elif license.days_until_expiry <= 30 %}text-warning{% else %}text-success{% endif %}">
+                                            <span
+                                                class="fw-semibold {% if license.is_expired %}text-danger{% elif license.days_until_expiry <= 30 %}text-warning{% else %}text-success{% endif %}">
                                                 {{ license.expiry_date|date:"d F Y" }}
                                             </span>
                                         </td>
@@ -91,11 +97,11 @@
                                             <span class="badge bg-danger">{% trans "Expired" %}</span>
                                             {% elif not license.is_active %}
                                             <span class="badge bg-dark">{% trans "Revoked" %}</span>
-                                            {% elif license.days_until_expiry <= 30 %}
-                                            <span class="badge bg-warning text-dark">{% trans "Expiring Soon" %}</span>
-                                            {% else %}
-                                            <span class="badge bg-success">{% trans "Active" %}</span>
-                                            {% endif %}
+                                            {% elif license.days_until_expiry <= 30 %} <span
+                                                class="badge bg-warning text-dark">{% trans "Expiring Soon" %}</span>
+                                                {% else %}
+                                                <span class="badge bg-success">{% trans "Active" %}</span>
+                                                {% endif %}
                                         </td>
                                     </tr>
                                     <tr>
@@ -115,41 +121,42 @@
                     {% endif %}
 
                     <!-- Validity Warning -->
-                    {% if license.days_until_expiry <= 60 and not license.is_expired %}
-                    <div class="alert alert-warning border-0 mb-4">
+                    {% if license.days_until_expiry <= 60 and not license.is_expired %} <div
+                        class="alert alert-warning border-0 mb-4">
                         <i class="bi bi-clock-history me-2"></i>
-                        {% blocktrans with days=license.days_until_expiry %}
-                        This license expires in {{ days }} days. Please contact ANLA to renew.
+                        {% blocktrans with days=license.days_until_expiry short_name=site_settings.short_name %}
+                        This license expires in {{ days }} days. Please contact {{ short_name }} to renew.
                         {% endblocktrans %}
-                    </div>
-                    {% endif %}
+                </div>
+                {% endif %}
 
-                    <!-- Footer Signature -->
-                    <div class="text-center border-top pt-4 mt-2">
-                        <p class="text-muted small mb-1">
-                            {% trans "This license is issued by the Autoridade Nacional de Licenciamento Ambiental (ANLA) of the Democratic Republic of Timor-Leste." %}
-                        </p>
-                        <p class="text-muted small mb-0">
-                            <i class="bi bi-shield-check text-success me-1"></i>
-                            {% trans "Verify this license at:" %} <strong>anla.gov.tl/verify/{{ license.license_number }}</strong>
-                        </p>
-                    </div>
+                <!-- Footer Signature -->
+                <div class="text-center border-top pt-4 mt-2">
+                    <p class="text-muted small mb-1">
+                        {% blocktrans with site_name=site_settings.name institution=site_settings.institution %}This license is issued by the {{ site_name }} of the {{ institution }}.{% endblocktrans %}
+                    </p>
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-shield-check text-success me-1"></i>
+                        {% trans "Verify this license at:" %} <strong>anla.gov.tl/verify/{{ license.license_number
+                            }}</strong>
+                    </p>
                 </div>
             </div>
+        </div>
 
-            <!-- Actions -->
-            <div class="d-flex flex-wrap gap-2 mt-3 justify-content-center">
-                <a href="{% url 'licenses:license_pdf' license.pk %}" class="btn btn-success">
-                    <i class="bi bi-file-earmark-pdf me-2"></i>{% trans "Download PDF" %}
-                </a>
-                <button onclick="window.print()" class="btn btn-outline-success">
-                    <i class="bi bi-printer me-2"></i>{% trans "Print" %}
-                </button>
-                <a href="{% url 'licenses:application_detail' application.pk %}" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left me-2"></i>{% trans "Back to Application" %}
-                </a>
-            </div>
+        <!-- Actions -->
+        <div class="d-flex flex-wrap gap-2 mt-3 justify-content-center">
+            <a href="{% url 'licenses:license_pdf' license.pk %}" class="btn btn-success">
+                <i class="bi bi-file-earmark-pdf me-2"></i>{% trans "Download PDF" %}
+            </a>
+            <button onclick="window.print()" class="btn btn-outline-success">
+                <i class="bi bi-printer me-2"></i>{% trans "Print" %}
+            </button>
+            <a href="{% url 'licenses:application_detail' application.pk %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>{% trans "Back to Application" %}
+            </a>
         </div>
     </div>
+</div>
 </div>
 {% endblock %}

@@ -13,9 +13,25 @@ env_file = BASE_DIR / '.env'
 if env_file.exists():
     environ.Env.read_env(env_file)
 
-SECRET_KEY = env('SECRET_KEY', default='django-insecure-anla-timor-leste-change-in-production-2024')
+SECRET_KEY = env('SECRET_KEY', default='django-insecure-els-timor-leste-change-in-production-2024')
 DEBUG = env('DEBUG')
 ALLOWED_HOSTS = env('ALLOWED_HOSTS')
+
+import django.conf.locale
+from django.conf import global_settings
+
+# Force Register Tetum (Tetun) for Timor-Leste
+# This must happen as early as possible for the i18n_patterns resolver
+LANG_INFO = dict(django.conf.locale.LANG_INFO)
+if 'tet' not in LANG_INFO:
+    LANG_INFO['tet'] = {
+        'bidi': False,
+        'code': 'tet',
+        'name': 'Tetum',
+        'name_local': 'Tetun',
+    }
+django.conf.locale.LANG_INFO = LANG_INFO
+
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -69,7 +85,10 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 DATABASES = {
-    'default': env.db('DATABASE_URL', default=f'sqlite:///{BASE_DIR}/db.sqlite3')
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db_els_fixed.sqlite3',
+    }
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -124,4 +143,7 @@ EMAIL_PORT = env.int('EMAIL_PORT', default=25)
 EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=False)
 EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
-DEFAULT_FROM_EMAIL = 'ANLA Timor-Leste <noreply@anla.gov.tl>'
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='Environmental License System <noreply@els.gov.tl>')
+
+# Google Maps API
+GOOGLE_MAPS_API_KEY = env('GOOGLE_MAPS_API_KEY', default='')

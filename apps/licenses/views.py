@@ -66,7 +66,7 @@ def staff_dashboard(request):
     if search_form.is_valid():
         q = search_form.cleaned_data.get('query')
         status = search_form.cleaned_data.get('status')
-        district = search_form.cleaned_data.get('district')
+        municipality = search_form.cleaned_data.get('municipality')
         license_type = search_form.cleaned_data.get('license_type')
 
         if q:
@@ -79,8 +79,8 @@ def staff_dashboard(request):
             )
         if status:
             applications = applications.filter(status=status)
-        if district:
-            applications = applications.filter(district=district)
+        if municipality:
+            applications = applications.filter(municipality=municipality)
         if license_type:
             applications = applications.filter(license_type=license_type)
 
@@ -541,7 +541,7 @@ def map_view(request):
             'status_label': app.get_status_display(),
             'status_color': _status_to_color(app.status),
             'type': app.license_type.name,
-            'district': app.district,
+            'district': app.municipality.name if app.municipality else '',
             'url': f'/licenses/applications/{app.pk}/',
         })
 
@@ -592,7 +592,7 @@ def applications_geojson(request):
         'status_label': app.get_status_display(),
         'color': _status_to_color(app.status),
         'type': app.license_type.name,
-        'district': app.district,
+        'district': app.municipality.name if app.municipality else '',
         'pk': app.pk,
     } for app in qs]
 

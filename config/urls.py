@@ -4,10 +4,12 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.conf.urls.i18n import i18n_patterns
 
+# Non-prefixed URLs
 urlpatterns = [
     path('i18n/', include('django.conf.urls.i18n')),
 ]
 
+# Prefixed URLs (English default has no prefix)
 urlpatterns += i18n_patterns(
     path('admin/', admin.site.urls),
     path('', include('apps.core.urls', namespace='core')),
@@ -21,6 +23,6 @@ if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 
 # Admin site customization
-admin.site.site_header = 'ANLA - Autoridade Nacional de Licenciamento Ambiental'
-admin.site.site_title = 'ANLA Admin'
+admin.site.site_header = 'Environmental License System'
+admin.site.site_title = 'ELS Admin'
 admin.site.index_title = 'Environmental Licensing Administration'

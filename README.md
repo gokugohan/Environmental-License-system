@@ -1,118 +1,81 @@
-# ANLA – Environmental Licensing System
-## Autoridade Nacional de Licenciamento Ambiental – Timor-Leste
+# Environmental License System (ELS)
+## Institutional Command Center – Timor-Leste
 
-A full-featured web application for managing environmental licenses in Timor-Leste.
-
----
-
-## Features
-
-- **Multilingual UI**: English, Portuguese (Português), and Tetum
-- **8 License Categories** covering all major environmental sectors:
-  - Environmental Impact Assessment (EIA)
-  - Building & Construction
-  - Industrial & Manufacturing
-  - Mining & Extraction
-  - Agriculture & Forestry
-  - Tourism & Hospitality
-  - Waste Management
-  - Water & Aquatic Resources
-- **17 License Types** with risk levels, fees, and processing timelines
-- **Full Application Workflow**: Draft → Submit → Review → Inspection → Approve/Reject → Issue License
-- **Document Management**: Upload and manage application documents
-- **Site Inspection Management**: Schedule and report on field inspections
-- **Digital License Certificates**: Printable license certificates
-- **Role-based access**: Applicants, Staff, Inspectors, Administrators
-- **Admin Panel**: Full Django admin interface
+A premium, institutional-grade web portal designed for the centralized management of environmental licenses. Built with the **FluxUI v4** design system, the system provides a high-density, authoritative framework for environmental risk assessment, site inspection, and secure certification.
 
 ---
 
-## Tech Stack
-
-- **Backend**: Django 4.2 (Python)
-- **Database**: SQLite (development) / PostgreSQL (production)
-- **Frontend**: Bootstrap 5, Bootstrap Icons
-- **i18n**: Django i18n with .po translation files
+## 🏛️ Institutional Design
+The system features a **Premium High-Contrast Design**:
+- **Institutional Hero**: A deep forest-green gradient surface with data-grid overlays for an authoritative presence, now featuring **localized multi-language introductions**.
+- **Taxonomy Grid**: Refined, accent-bordered cards for categorizing environmental risks and licensing types.
+- **Workflow Pipeline**: A connected, step-by-step visual tracker for the regulatory compliance lifecycle.
+- **Advanced SEO & Discovery**: System-wide metadata optimization avec localized meta tags and Open Graph connectivity for professional social visibility.
 
 ---
 
-## Setup
+## ✨ Features
+
+- **FluxUI v4 Core**: Professional dark-mode accents, glassmorphism navigation, and **Inter** refined typography.
+- **Institutional Localization**: Fully dynamically localized in **English**, **Portuguese (Português)**, and **Tetum (Tetun)**, including site branding and tagline.
+- **High-Accuracy GIS Seeding**: Comprehensive geography hierarchy (**Municipality → Post → Suku**) with pinpoint coordinate accuracy for regulatory site verification.
+- **Project Dossier Maps**: Integrated Leaflet.js visualization on detail pages for immediate spatial review of application sites.
+- **8 Environmental Sectors**: Categorized taxonomy covering Agriculture, Construction, Mining, Waste, and more.
+- **Operational Dashboards**: Specialized "Control Center" views optimized for high-density administrative workflows.
+- **Automated Certification**: Secure, dynamic generation of official Environmental Licenses upon approval.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Backend**: Django (Python)
+- **Database**: SQLite (Development) / PostgreSQL (Production)
+- **Frontend**: Custom Flux v4 Design System (Bootstrap 5 based)
+- **Mapping**: Leaflet.js with high-accuracy spatial coordinates
+- **SEO/Social**: Dynamic Open Graph & Twitter Card localized metadata
+- **i18n**: Full Gettext-based localization with binary MO logic
+
+---
+
+## 🚀 Rapid Setup
 
 ```bash
-# 1. Clone and navigate
-cd Environmental-License-system
-
-# 2. Install dependencies
+# 1. Environment Preparation
 pip install -r requirements.txt
 
-# 3. Copy and configure environment
-cp .env.example .env
-# Edit .env with your settings
-
-# 4. Run migrations
+# 2. Database Initialization
 python manage.py migrate
 
-# 5. Seed initial data (license categories, types, demo users)
+# 3. System Seeding (Taxonomy, Hierarchy Geography, and Demo Users)
 python manage.py seed_data
 
-# 6. Run the server
+# 4. Proponent Seeding (15 High-Accuracy Projects with GIS Pins)
+python manage.py seed_applications
+
+# 5. Launch Portal
 python manage.py runserver
 ```
 
-## Demo Accounts
+---
 
-After running `seed_data`:
+## 🔑 Demo Access
+Default password for all accounts: `anla2024!`
 
-| Username | Password | Role |
+| Identity | Role | Purpose |
 |---|---|---|
-| `admin` | `anla2024!` | Administrator (full access) |
-| `staff01` | `anla2024!` | ANLA Staff (review applications) |
-| `inspector01` | `anla2024!` | Inspector (site inspections) |
-| `applicant01` | `anla2024!` | Applicant (submit applications) |
+| `admin` | **Administrator** | Full system oversight and **SEO/Branding** configuration |
+| `staff01` | **ANLA Staff** | Technical review and GIS dossier validation |
+| `inspector01` | **Inspector** | Field verification and site reports |
+| `applicant01` | **Proponent** | Project submission and GIS data management |
 
 ---
 
-## Application Workflow
+## 📊 Governance Workflow
 
-```
-Applicant                      ANLA Staff / Inspector
-─────────────────────────────────────────────────────
-1. Register account
-2. Submit application →        3. Review application
-4. Upload documents →          5. Request more info (if needed)
-                               6. Schedule site inspection
-                               7. Submit inspection report
-                               8. Approve / Reject
-9. Download license ←          9. Issue license
-```
+1. **Identification**: Proponent identifies project scope and environmental risk category.
+2. **Submission**: Dossier is uploaded with **precise GPS coordinates** and administrative hierarchy.
+3. **Review & Inspection**: Technical staff and site inspectors verify compliance via **integrated GIS maps**.
+4. **Certification**: Upon approval, a secure digital Environmental License is issued.
 
 ---
-
-## License Status Flow
-
-`Draft` → `Submitted` → `Under Review` → `Additional Info Required` → `Inspection Scheduled` → `Inspection Completed` → `Approved` → `License Issued`
-
----
-
-## Environment Variables
-
-See `.env.example` for all configuration options.
-
----
-
-## Project Structure
-
-```
-├── config/              # Django project settings and URLs
-├── apps/
-│   ├── accounts/        # User authentication and profiles
-│   ├── licenses/        # License applications, reviews, inspections
-│   └── core/            # Home page, about, contact
-├── templates/           # HTML templates (Bootstrap 5)
-├── static/              # CSS, JavaScript
-└── locale/              # Translation files (en, pt, tet)
-```
-
----
-
-*Developed for the Autoridade Nacional de Licenciamento Ambiental (ANLA), Timor-Leste*
+*Modernized by Antigravity for the Environmental License System Portal — v4.1*

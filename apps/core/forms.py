@@ -16,6 +16,11 @@ class SiteSettingsForm(forms.ModelForm):
             'about_text':          forms.Textarea(attrs={'rows': 6}),
             'footer_text':         forms.Textarea(attrs={'rows': 2}),
             'homepage_intro':      forms.Textarea(attrs={'rows': 3}),
+            'homepage_intro_pt':   forms.Textarea(attrs={'rows': 3}),
+            'homepage_intro_tet':  forms.Textarea(attrs={'rows': 3}),
+            'meta_description':    forms.Textarea(attrs={'rows': 3}),
+            'meta_description_pt': forms.Textarea(attrs={'rows': 3}),
+            'meta_description_tet':forms.Textarea(attrs={'rows': 3}),
             'terms_and_conditions':forms.Textarea(attrs={'rows': 8}),
             'license_footer_text': forms.Textarea(attrs={'rows': 3}),
         }

@@ -2,7 +2,7 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 from .models import (
     LicenseApplication, ApplicationDocument, ApplicationReview,
-    Inspection, IssuedLicense, LicenseType, DISTRICT_CHOICES,
+    Inspection, IssuedLicense, LicenseType,
 )
 
 
@@ -12,7 +12,7 @@ class LicenseApplicationForm(forms.ModelForm):
         fields = [
             'license_type',
             'project_name', 'project_description',
-            'project_location', 'district', 'municipality',
+            'project_location', 'municipality', 'administrative_post', 'suku',
             'latitude', 'longitude',
             'project_area_hectares', 'estimated_investment_usd',
             'expected_workers', 'project_start_date', 'project_end_date',
@@ -36,7 +36,8 @@ class LicenseApplicationForm(forms.ModelForm):
         self.fields['license_type'].label_from_instance = lambda obj: f'{obj.code} – {obj.name} ({obj.category.name})'
         # Mark optional fields
         optional_fields = [
-            'municipality', 'latitude', 'longitude',
+            'municipality', 'administrative_post', 'suku',
+            'latitude', 'longitude',
             'project_area_hectares', 'estimated_investment_usd',
             'expected_workers', 'project_start_date', 'project_end_date',
             'company_name', 'company_registration_no',
@@ -44,6 +45,11 @@ class LicenseApplicationForm(forms.ModelForm):
         ]
         for field in optional_fields:
             self.fields[field].required = False
+            
+        # Customize geography labels
+        self.fields['municipality'].empty_label = _('Select Municipality')
+        self.fields['administrative_post'].empty_label = _('Select Administrative Post')
+        self.fields['suku'].empty_label = _('Select Suku')
 
 
 class ApplicationDocumentForm(forms.ModelForm):
@@ -115,14 +121,23 @@ class ApplicationSearchForm(forms.Form):
         choices=[('', _('All Statuses'))] + list(LicenseApplication.STATUS_CHOICES),
         label=_('Status'),
     )
-    district = forms.ChoiceField(
+    municipality = forms.ModelChoiceField(
         required=False,
-        choices=[('', _('All Districts'))] + list(DISTRICT_CHOICES),
-        label=_('District'),
+        queryset=None, # Will be set in __init__
+        empty_label=_('All Municipalities'),
+        label=_('Municipality'),
     )
+
     license_type = forms.ModelChoiceField(
         required=False,
-        queryset=LicenseType.objects.filter(is_active=True),
+        queryset=LicenseType.objects.none(),
         empty_label=_('All License Types'),
         label=_('License Type'),
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from apps.core.models import Municipality
+        from apps.licenses.models import LicenseType
+        self.fields['municipality'].queryset = Municipality.objects.all()
+        self.fields['license_type'].queryset = LicenseType.objects.filter(is_active=True)

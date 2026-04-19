@@ -26,7 +26,7 @@
                     <p class="text-muted mb-0">
                         <code>{{ application.application_number }}</code> &bull;
                         {{ application.license_type.name }} &bull;
-                        {{ application.get_district_display|default:application.district }}
+                        {{ application.municipality.name }}
                     </p>
                 </div>
                 <div class="col-md-4 text-md-end mt-3 mt-md-0">
@@ -108,11 +108,17 @@
                             <label class="text-muted small">{% trans "Location" %}</label>
                             <p class="mb-0">{{ application.project_location }}</p>
                         </div>
-                        <div class="col-md-6">
-                            <label class="text-muted small">{% trans "District" %}</label>
-                            <p class="mb-0">{{ application.get_district_display|default:application.district }}
-                                {% if application.municipality %} / {{ application.municipality }}{% endif %}
-                            </p>
+                        <div class="col-md-4">
+                            <label class="text-muted small">{% trans "Municipality" %}</label>
+                            <p class="mb-0">{{ application.municipality.name }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted small">{% trans "Administrative Post" %}</label>
+                            <p class="mb-0">{{ application.administrative_post.name }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted small">{% trans "Suku / Village" %}</label>
+                            <p class="mb-0">{{ application.suku.name }}</p>
                         </div>
                         {% if application.project_area_hectares %}
                         <div class="col-md-4">
@@ -128,7 +134,7 @@
                         {% endif %}
                         {% if application.expected_workers %}
                         <div class="col-md-4">
-                            <label class="text-muted small">{% trans "Workers" %}</label>
+                            <label class="text-muted small">{% trans "Workforce" %}</label>
                             <p class="mb-0">{{ application.expected_workers }}</p>
                         </div>
                         {% endif %}
@@ -285,6 +291,21 @@
 
         <!-- Sidebar -->
         <div class="col-lg-4">
+            <!-- Map Location -->
+            {% if application.latitude and application.longitude %}
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body p-0 overflow-hidden" style="border-radius: 0.5rem;">
+                    <div id="detail-map" style="height: 240px; width: 100%;"></div>
+                    <div class="p-3 bg-light border-top">
+                        <h6 class="fw-bold mb-1 small"><i class="bi bi-geo-alt-fill text-success me-1"></i>{% trans "Geographic Site" %}</h6>
+                        <div class="text-muted font-monospace" style="font-size: 0.75rem;">
+                            {{ application.latitude }}, {{ application.longitude }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
             <!-- Applicant Info -->
             <div class="card border-0 shadow-sm mb-3">
                 <div class="card-body p-4">
@@ -353,4 +374,29 @@
         </div>
     </div>
 </div>
+
+{% if application.latitude and application.longitude %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var lat = {{ application.latitude }};
+        var lng = {{ application.longitude }};
+        var map = L.map('detail-map', {
+            center: [lat, lng],
+            zoom: 15,
+            layers: [
+                L.tileLayer('http://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
+                    maxZoom: 20,
+                    subdomains:['mt0','mt1','mt2','mt3'],
+                    attribution: '© Google'
+                })
+            ]
+        });
+
+        L.marker([lat, lng]).addTo(map)
+            .bindPopup("{{ application.project_name|escapejs }}")
+            .openPopup();
+    });
+</script>
+{% endif %}
 {% endblock %}
+

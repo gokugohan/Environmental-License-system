@@ -39,7 +39,8 @@
                         </div>
                         <div class="mb-4">
                             <label class="form-label fw-semibold">{% trans "Location / Access Notes" %}</label>
-                            {% render_field form.location_notes class="form-control" rows="3" placeholder=_("Directions, access requirements, contact person on site...") %}
+                            {% trans "Directions, access requirements, contact person on site..." as ph_notes %}
+                            {% render_field form.location_notes class="form-control" rows="3" placeholder=ph_notes %}
                         </div>
                         <div class="d-flex gap-2">
                             <button type="submit" class="btn btn-success px-4">

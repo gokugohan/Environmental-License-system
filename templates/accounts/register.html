@@ -10,7 +10,7 @@
             <div class="card border-0 shadow-sm mt-3">
                 <div class="card-body p-4 p-lg-5">
                     <div class="text-center mb-4">
-                        <div class="anla-icon-circle mx-auto mb-3" style="width:60px;height:60px;">
+                        <div class="els-icon-circle mx-auto mb-3" style="width:60px;height:60px;">
                             <i class="bi bi-person-plus fs-3"></i>
                         </div>
                         <h3 class="fw-bold">{% trans "Create Account" %}</h3>
@@ -50,7 +50,8 @@
                             </div>
                             <div class="col-12">
                                 <label class="form-label fw-semibold">{% trans "Organization / Company" %}</label>
-                                {% render_field form.organization class="form-control" placeholder=_("Optional – if applying on behalf of a company") %}
+                                {% trans "Optional – if applying on behalf of a company" as ph_org %}
+                                {% render_field form.organization class="form-control" placeholder=ph_org %}
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">{% trans "District" %}</label>

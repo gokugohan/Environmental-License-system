@@ -23,7 +23,7 @@
                 <div class="card-body p-4">
                     <div class="alert alert-success border-0 mb-4">
                         <i class="bi bi-check-circle me-2"></i>
-                        {% trans "This application has been approved. You are now issuing an official ANLA Environmental License." %}
+                        {% trans "This application has been approved. You are now issuing an official els Environmental License." %}
                     </div>
                     <form method="post" novalidate>
                         {% csrf_token %}
@@ -39,7 +39,8 @@
                             </div>
                             <div class="col-12">
                                 <label class="form-label fw-semibold">{% trans "License Conditions" %}</label>
-                                {% render_field form.conditions class="form-control" rows="6" placeholder=_("List any conditions, restrictions or requirements attached to this license...") %}
+                                {% trans "List any conditions, restrictions or requirements attached to this license..." as ph_cond %}
+                                {% render_field form.conditions class="form-control" rows="6" placeholder=ph_cond %}
                             </div>
                         </div>
                         <div class="d-flex gap-2 mt-4">

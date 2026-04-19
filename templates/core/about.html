@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
-{% block title %}{% trans "About ANLA" %}{% endblock %}
+{% block title %}{% trans "About els" %}{% endblock %}
 
 {% block content %}
 <div class="container-fluid px-4">
@@ -16,14 +16,12 @@
 
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4 p-lg-5">
-                    <h1 class="fw-bold text-success mb-1">{% trans "About ANLA" %}</h1>
-                    <p class="text-muted mb-4">{% trans "Autoridade Nacional de Licenciamento Ambiental" %}</p>
+                    <h1 class="fw-bold text-success mb-1">{% trans "About els" %}</h1>
+                    <p class="text-muted mb-4">{{ site_settings.institution }}</p>
 
-                    <p>{% blocktrans %}
-                        ANLA (Autoridade Nacional de Licenciamento Ambiental) is the national authority in Timor-Leste responsible for
-                        environmental licensing. We regulate activities that may have an impact on the environment, ensuring that development
-                        projects comply with national environmental laws and standards.
-                    {% endblocktrans %}</p>
+                    <p>
+                        {{ site_settings.short_name|default:"ELS" }} ({{ site_settings.institution }}) {% trans "is the national authority in Timor-Leste responsible for environmental licensing. We regulate activities that may have an impact on the environment, ensuring that development projects comply with national environmental laws and standards." %}
+                    </p>
 
                     <h4 class="fw-bold mt-4 mb-3">{% trans "Our Mission" %}</h4>
                     <p>{% blocktrans %}

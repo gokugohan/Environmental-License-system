@@ -28,16 +28,24 @@ class SiteSettings(models.Model):
         default='Environmental Protection for Sustainable Development',
         verbose_name=_('Tagline (English)'),
     )
-    tagline_pt = models.CharField(max_length=300, blank=True, verbose_name=_('Tagline (Portuguese)'))
-    tagline_tet = models.CharField(max_length=300, blank=True, verbose_name=_('Tagline (Tetum)'))
+    tagline_pt = models.CharField(max_length=300, blank=True, verbose_name=_('Tagline (Portuguese)'), default='')
+    tagline_tet = models.CharField(max_length=300, blank=True, verbose_name=_('Tagline (Tetum)'), default='')
 
     country_name = models.CharField(
         max_length=100, default='Timor-Leste',
         verbose_name=_('Country Name'),
     )
-    government_name = models.CharField(
-        max_length=200, blank=True, default='Government of Timor-Leste',
-        verbose_name=_('Government / Ministry Name'),
+    institution_name = models.CharField(
+        max_length=200, blank=True, default='',
+        verbose_name=_('Institution Name (English)'),
+    )
+    institution_name_pt = models.CharField(
+        max_length=200, blank=True, default='',
+        verbose_name=_('Institution Name (Portuguese)'),
+    )
+    institution_name_tet = models.CharField(
+        max_length=200, blank=True, default='',
+        verbose_name=_('Institution Name (Tetum)'),
     )
 
     # ── Branding ─────────────────────────────────────────────────────────────
@@ -129,8 +137,26 @@ class SiteSettings(models.Model):
     homepage_intro = models.TextField(
         blank=True,
         default='Apply for environmental licenses online, track your application status, and receive your license digitally.',
-        verbose_name=_('Homepage Introduction Text'),
+        verbose_name=_('Homepage Introduction Text (English)'),
     )
+    homepage_intro_pt = models.TextField(blank=True, verbose_name=_('Homepage Introduction Text (Portuguese)'), default='')
+    homepage_intro_tet = models.TextField(blank=True, verbose_name=_('Homepage Introduction Text (Tetum)'), default='')
+
+    meta_description = models.TextField(
+        blank=True,
+        verbose_name=_('Meta Description (English)'),
+        help_text=_('Summarize the portal for search engines.')
+    )
+    meta_description_pt = models.TextField(blank=True, verbose_name=_('Meta Description (Portuguese)'))
+    meta_description_tet = models.TextField(blank=True, verbose_name=_('Meta Description (Tetum)'))
+
+    meta_keywords = models.CharField(
+        max_length=500, blank=True,
+        verbose_name=_('Meta Keywords (English)'),
+        help_text=_('Comma-separated keywords.')
+    )
+    meta_keywords_pt = models.CharField(max_length=500, blank=True, verbose_name=_('Meta Keywords (Portuguese)'))
+    meta_keywords_tet = models.CharField(max_length=500, blank=True, verbose_name=_('Meta Keywords (Tetum)'))
     terms_and_conditions = models.TextField(blank=True, verbose_name=_('Terms and Conditions'))
 
     # ── PDF / License ─────────────────────────────────────────────────────────
@@ -150,15 +176,44 @@ class SiteSettings(models.Model):
 
     def save(self, *args, **kwargs):
         self.pk = 1  # Singleton: always save as record 1
-        super().save(*args, **kwargs)
+        super(SiteSettings, self).save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
         pass  # Prevent deletion of the singleton
 
     @classmethod
     def get(cls):
-        obj, _ = cls.objects.get_or_create(pk=1)
+        """Safer singleton access."""
+        obj = cls.objects.filter(pk=1).first()
+        if not obj:
+            # Create a default instance if it doesn't exist
+            obj = cls(pk=1)
+            obj.save()
         return obj
+
+    @property
+    def name(self):
+        from django.utils.translation import get_language
+        return self.get_site_name(get_language())
+
+    @property
+    def short_name(self):
+        return self.site_short_name
+
+    @property
+    def slogan(self):
+        from django.utils.translation import get_language
+        return self.get_tagline(get_language())
+
+    @property
+    def institution(self):
+        from django.utils.translation import get_language
+        lang = get_language()
+        if lang == 'pt' and self.institution_name_pt:
+            return self.institution_name_pt
+        if lang == 'tet' and self.institution_name_tet:
+            return self.institution_name_tet
+        return self.institution_name
 
     def get_site_name(self, lang='en'):
         if lang == 'pt' and self.site_name_pt:
@@ -173,3 +228,74 @@ class SiteSettings(models.Model):
         if lang == 'tet' and self.tagline_tet:
             return self.tagline_tet
         return self.tagline
+
+    @property
+    def localized_intro(self):
+        from django.utils.translation import get_language
+        lang = get_language()
+        if lang == 'pt' and self.homepage_intro_pt:
+            return self.homepage_intro_pt
+        if lang == 'tet' and self.homepage_intro_tet:
+            return self.homepage_intro_tet
+        return self.homepage_intro
+
+    @property
+    def localized_meta_description(self):
+        from django.utils.translation import get_language
+        lang = get_language()
+        if lang == 'pt' and self.meta_description_pt:
+            return self.meta_description_pt
+        if lang == 'tet' and self.meta_description_tet:
+            return self.meta_description_tet
+        return self.meta_description
+
+    @property
+    def localized_meta_keywords(self):
+        from django.utils.translation import get_language
+        lang = get_language()
+        if lang == 'pt' and self.meta_keywords_pt:
+            return self.meta_keywords_pt
+        if lang == 'tet' and self.meta_keywords_tet:
+            return self.meta_keywords_tet
+        return self.meta_keywords
+
+
+class Municipality(models.Model):
+    name = models.CharField(max_length=100, verbose_name=_('Name'))
+    code = models.CharField(max_length=20, unique=True, verbose_name=_('Code'))
+
+    class Meta:
+        verbose_name = _('Municipality')
+        verbose_name_plural = _('Municipalities')
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
+class AdministrativePost(models.Model):
+    municipality = models.ForeignKey(Municipality, on_delete=models.CASCADE, related_name='posts', verbose_name=_('Municipality'))
+    name = models.CharField(max_length=100, verbose_name=_('Name'))
+    code = models.CharField(max_length=20, unique=True, verbose_name=_('Code'))
+
+    class Meta:
+        verbose_name = _('Administrative Post')
+        verbose_name_plural = _('Administrative Posts')
+        ordering = ['municipality', 'name']
+
+    def __str__(self):
+        return f'{self.name} ({self.municipality.name})'
+
+
+class Suku(models.Model):
+    administrative_post = models.ForeignKey(AdministrativePost, on_delete=models.CASCADE, related_name='sukus', verbose_name=_('Administrative Post'))
+    name = models.CharField(max_length=100, verbose_name=_('Name'))
+    code = models.CharField(max_length=20, unique=True, verbose_name=_('Code'))
+
+    class Meta:
+        verbose_name = _('Suku')
+        verbose_name_plural = _('Sukus')
+        ordering = ['administrative_post', 'name']
+
+    def __str__(self):
+        return f'{self.name} ({self.administrative_post.name})'

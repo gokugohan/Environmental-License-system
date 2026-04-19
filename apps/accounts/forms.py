@@ -3,23 +3,6 @@ from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.utils.translation import gettext_lazy as _
 from .models import User
 
-DISTRICT_CHOICES = [
-    ('', _('Select District')),
-    ('aileu', 'Aileu'),
-    ('ainaro', 'Ainaro'),
-    ('baucau', 'Baucau'),
-    ('bobonaro', 'Bobonaro'),
-    ('covalima', 'Covalima'),
-    ('dili', 'Dili'),
-    ('ermera', 'Ermera'),
-    ('lautem', 'Lautem'),
-    ('liquica', 'Liquiçá'),
-    ('manatuto', 'Manatuto'),
-    ('manufahi', 'Manufahi'),
-    ('oecusse', 'Oecusse-Ambeno'),
-    ('viqueque', 'Viqueque'),
-]
-
 
 class UserRegistrationForm(UserCreationForm):
     email = forms.EmailField(required=True, label=_('Email Address'))
@@ -28,15 +11,14 @@ class UserRegistrationForm(UserCreationForm):
     phone = forms.CharField(max_length=20, required=False, label=_('Phone Number'))
     organization = forms.CharField(max_length=200, required=False, label=_('Organization / Company'))
     national_id = forms.CharField(max_length=50, required=False, label=_('National ID / Passport'))
-    district = forms.ChoiceField(choices=DISTRICT_CHOICES, required=False, label=_('District'))
     address = forms.CharField(widget=forms.Textarea(attrs={'rows': 3}), required=False, label=_('Address'))
 
     class Meta:
         model = User
         fields = [
             'username', 'email', 'first_name', 'last_name',
-            'phone', 'organization', 'national_id', 'district', 'address',
-            'password1', 'password2',
+            'phone', 'organization', 'national_id', 'municipality', 
+            'administrative_post', 'suku', 'address',
         ]
 
     def clean_email(self):
@@ -64,15 +46,17 @@ class UserLoginForm(AuthenticationForm):
 
 
 class UserProfileForm(forms.ModelForm):
-    district = forms.ChoiceField(choices=DISTRICT_CHOICES, required=False, label=_('District'))
-
     class Meta:
         model = User
         fields = [
             'first_name', 'last_name', 'email', 'phone',
-            'organization', 'national_id', 'district', 'address',
+            'organization', 'national_id', 'municipality', 
+            'administrative_post', 'suku', 'address',
             'profile_picture',
         ]
         widgets = {
             'address': forms.Textarea(attrs={'rows': 3}),
+            'municipality': forms.Select(attrs={'class': 'form-select'}),
+            'administrative_post': forms.Select(attrs={'class': 'form-select'}),
+            'suku': forms.Select(attrs={'class': 'form-select'}),
         }
