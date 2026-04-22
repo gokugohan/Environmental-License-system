@@ -3,7 +3,7 @@ from django.utils.translation import gettext_lazy as _
 from .models import (
     LicenseCategory, LicenseType, LicenseApplication,
     ApplicationDocument, ApplicationReview, Inspection, IssuedLicense,
-    EmailLog,
+    EmailLog, ApplicantResponse, ApplicationAuditLog,
 )
 
 
@@ -85,3 +85,23 @@ class EmailLogAdmin(admin.ModelAdmin):
     readonly_fields = ['subject', 'recipients', 'template', 'status', 'error', 'created_at', 'sent_at']
     date_hierarchy = 'created_at'
     ordering = ['-created_at']
+
+
+@admin.register(ApplicantResponse)
+class ApplicantResponseAdmin(admin.ModelAdmin):
+    list_display = ['application', 'author', 'review', 'created_at']
+    list_filter = ['created_at']
+    search_fields = ['application__application_number', 'message']
+    readonly_fields = ['application', 'review', 'author', 'message', 'created_at']
+    list_select_related = ['application', 'author', 'review']
+
+
+@admin.register(ApplicationAuditLog)
+class ApplicationAuditLogAdmin(admin.ModelAdmin):
+    list_display = ['timestamp', 'application', 'action', 'actor', 'old_status', 'new_status']
+    list_filter = ['action', 'timestamp']
+    search_fields = ['application__application_number', 'details']
+    readonly_fields = ['application', 'action', 'actor', 'timestamp', 'details', 'old_status', 'new_status']
+    date_hierarchy = 'timestamp'
+    list_select_related = ['application', 'actor']
+    ordering = ['-timestamp']

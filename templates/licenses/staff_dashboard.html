@@ -114,10 +114,10 @@
                 </div>
                 <div class="col-md-2">
                     <label class="form-label tiny-text text-uppercase opacity-50">{% trans "Jurisdiction" %}</label>
-                    <select name="district" class="form-select form-select-sm">
+                    <select name="municipality" class="form-select form-select-sm">
                         <option value="">{% trans "All Regions" %}</option>
-                        {% for val, label in search_form.fields.district.choices %}
-                        {% if val %}<option value="{{ val }}" {% if search_form.district.value == val %}selected{% endif %}>{{ label }}</option>{% endif %}
+                        {% for val, label in search_form.fields.municipality.choices %}
+                        {% if val %}<option value="{{ val }}" {% if search_form.municipality.value|stringformat:"s" == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>{% endif %}
                         {% endfor %}
                     </select>
                 </div>

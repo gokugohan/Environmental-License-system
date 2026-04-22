@@ -55,7 +55,7 @@
                             <th class="px-4 py-3">{% trans "Application #" %}</th>
                             <th>{% trans "Project Name" %}</th>
                             <th>{% trans "License Type" %}</th>
-                            <th>{% trans "District" %}</th>
+                            <th>{% trans "Municipality" %}</th>
                             <th>{% trans "Status" %}</th>
                             <th>{% trans "Submitted" %}</th>
                             <th>{% trans "Actions" %}</th>
@@ -77,7 +77,7 @@
                                 <span class="badge bg-secondary">{{ app.license_type.code }}</span>
                                 <br><small class="text-muted">{{ app.license_type.name|truncatechars:25 }}</small>
                             </td>
-                            <td><small>{{ app.get_district_display|default:app.district }}</small></td>
+                            <td><small>{{ app.municipality.name|default:"—" }}</small></td>
                             <td>
                                 <span class="badge bg-{{ app.get_status_badge_color }}">
                                     {{ app.get_status_display }}

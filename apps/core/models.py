@@ -115,6 +115,23 @@ class SiteSettings(models.Model):
         verbose_name=_('Notify Applicant when License is Issued'),
     )
 
+    # ── Registration Window ───────────────────────────────────────────────────
+    registration_enabled = models.BooleanField(
+        default=True,
+        verbose_name=_('Registration Enabled'),
+        help_text=_('Global toggle to enable/disable new user registration.'),
+    )
+    registration_start_date = models.DateTimeField(
+        blank=True, null=True,
+        verbose_name=_('Registration Start Date'),
+        help_text=_('Optional: If set, registration will only be available on or after this date.'),
+    )
+    registration_end_date = models.DateTimeField(
+        blank=True, null=True,
+        verbose_name=_('Registration End Date'),
+        help_text=_('Optional: If set, registration will only be available on or before this date.'),
+    )
+
     # ── Map Defaults ──────────────────────────────────────────────────────────
     default_map_lat = models.DecimalField(
         max_digits=9, decimal_places=6, default=-8.874217,

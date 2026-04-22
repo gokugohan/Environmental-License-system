@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load i18n widget_tweaks %}
+
+{% block title %}{% trans "Renew License" %} - {{ license.license_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card border-primary shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-arrow-repeat me-2"></i>{% trans "Renew License" %}</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="bg-light p-3 rounded mb-4 border-start border-primary border-4">
+                        <div class="mb-2"><strong>{% trans "License Number:" %}</strong> {{ license.license_number }}</div>
+                        <div class="mb-2"><strong>{% trans "Project:" %}</strong> {{ license.application.project_name }}</div>
+                        <div class="mb-0"><strong>{% trans "Current Expiry:" %}</strong> 
+                            <span class="{% if license.is_expired %}text-danger fw-bold{% endif %}">
+                                {{ license.expiry_date|date:"d F Y" }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-dark">{% trans "New Expiration Date" %} <span class="text-danger">*</span></label>
+                            {% render_field form.expiry_date class="form-control" %}
+                            {% if form.expiry_date.errors %}
+                                <div class="invalid-feedback d-block">{{ form.expiry_date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark">{{ form.renewal_notes.label }}</label>
+                            {% render_field form.renewal_notes class="form-control" placeholder="Provide any internal notes or justification for this renewal..." %}
+                            {% if form.renewal_notes.errors %}
+                                <div class="invalid-feedback d-block">{{ form.renewal_notes.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'licenses:view_license' license.pk %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+                            <button type="submit" class="btn btn-primary fw-bold">
+                                <i class="bi bi-check-circle me-1"></i>{% trans "Confirm Renewal" %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

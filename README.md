@@ -79,3 +79,16 @@ Default password for all accounts: `anla2024!`
 
 ---
 *Modernized by Antigravity for the Environmental License System Portal — v4.1*
+
+---
+
+## 📝 Review Decisions Explained
+
+When an application is "In Review", staff have several decision options available. Environmental licensing is a complex workflow, and these options reflect that:
+
+1. **Request Additional Information**: Changes the status to "Additional Information Required" and opens a feedback loop. Used when documents are missing or clarification is needed.
+2. **Schedule Inspection (Kalendariza Inspeksaun)**: Transitions the application into the inspection phase for physical site verification.
+3. **Approve Application**: Formally approves the application in principle (may await fee payment or final sign-off before issuance).
+4. **Reject Application**: Explicitly denies the application for failing to meet environmental or legal requirements.
+5. **Issue License (Emite Lisensa)**: Directly bypasses intermediate approval steps to generate the official, active License immediately.
+6. **Internal Comment**: A way for staff, inspectors, and admins to leave notes on the dossier without changing its status. While the comment itself can optionally be made visible to the applicant, the resulting discussion thread remains strictly internal.

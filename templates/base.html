@@ -60,10 +60,10 @@
 <body>
 
     <!-- Unified Sticky Header Wrapper -->
-    <div class="sticky-top w-100" style="z-index: 1045; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+    <div class="sticky-top w-100" style="top: 0; z-index: 1045; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
         
         <!-- Status Bar (Flux Topbar) -->
-        <div class="els-topbar" style="position: relative; z-index: 10;">
+        <div class="els-topbar" style="position: relative; z-index: 1050;">
             <div class="container-fluid px-4">
                 <div class="d-flex justify-content-between align-items-center">
                     <div class="d-flex align-items-center gap-3">
@@ -109,7 +109,7 @@
         </div>
 
         <!-- Main Navigation (Flux Navbar) -->
-        <nav class="navbar navbar-expand-lg els-navbar" style="position: relative; z-index: 5; box-shadow: none;">
+        <nav class="navbar navbar-expand-lg els-navbar">
             <div class="container-fluid px-4">
             <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
                 {% if site_settings.logo %}
@@ -136,6 +136,9 @@
                     {% if user.is_authenticated %}
                     <li class="nav-item">
                         <a class="nav-link {% if 'dashboard' in request.path %}active{% endif %}" href="{% url 'licenses:dashboard' %}">{% trans "Dashboard" %}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'documents/my' in request.path %}active{% endif %}" href="{% url 'licenses:my_documents' %}">{% trans "My Documents" %}</a>
                     </li>
                     {% if user.user_type == 'applicant' %}
                     <li class="nav-item">
@@ -171,6 +174,9 @@
                             {% if user.user_type == 'admin' or user.is_superuser %}
                             <li><a class="dropdown-item py-2" href="{% url 'core:settings' %}">
                                 <i class="bi bi-gear me-2"></i>{% trans "Site Settings" %}
+                            </a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'licenses:license_number_formats' %}">
+                                <i class="bi bi-hash me-2"></i>{% trans "License Formats" %}
                             </a></li>
                             <li><a class="dropdown-item py-2" href="{% url 'admin:index' %}">
                                 <i class="bi bi-shield-lock me-2"></i>{% trans "Admin Panel" %}

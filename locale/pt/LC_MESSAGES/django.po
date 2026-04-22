@@ -1327,3 +1327,118 @@ msgstr "6. Suporte e FAQ"
 
 msgid "6. Support & Technical Assistance"
 msgstr "6. Suporte e Assistência Técnica"
+
+
+msgid "Account created successfully. Your account is currently inactive and must be activated by an administrator before you can log in."
+msgstr "Conta criada com sucesso. A sua conta está atualmente inativa e deve ser ativada por um administrador antes de poder iniciar sessão."
+
+msgid "Configuration Pillars"
+msgstr "Pilares de Configuração"
+
+msgid "Identity & Branding"
+msgstr "Identidade e Marca"
+
+msgid "General Info"
+msgstr "Informação Geral"
+
+msgid "Appearance"
+msgstr "Aparência"
+
+msgid "Contact & Support"
+msgstr "Contactos e Apoio"
+
+msgid "System Operations"
+msgstr "Operações do Sistema"
+
+msgid "Registration Window"
+msgstr "Janela de Registo"
+
+msgid "Email Triggers"
+msgstr "Gatilhos de Email"
+
+msgid "Geospatial Policy"
+msgstr "Política Geoespacial"
+
+msgid "Resources & Content"
+msgstr "Recursos e Conteúdo"
+
+msgid "Legal Content"
+msgstr "Conteúdo Legal"
+
+msgid "PDF Layouts"
+msgstr "Layouts de PDF"
+
+msgid "SEO Discovery"
+msgstr "Descoberta SEO"
+
+msgid "Administrative Data"
+msgstr "Dados Administrativos"
+
+msgid "Portal Naming (Multilingual)"
+msgstr "Nomeação do Portal (Multilingue)"
+
+msgid "Institutional Framework"
+msgstr "Enquadramento Institucional"
+
+msgid "System-Wide Messaging"
+msgstr "Mensagens Globais do Sistema"
+
+msgid "Temporal Access Control"
+msgstr "Controlo de Acesso Temporal"
+
+msgid "Global Registration Toggle"
+msgstr "Alternar Registo Global"
+
+msgid "Scheduled Registration Period (Optional)"
+msgstr "Período de Registo Agendado (Opcional)"
+
+msgid "Registration is Currently Closed"
+msgstr "O registo está atualmente fechado"
+
+msgid "Scheduled Window"
+msgstr "Janela Agendada"
+
+msgid "Opens"
+msgstr "Abre"
+
+msgid "Closes"
+msgstr "Fecha"
+
+msgid "Registration Enabled"
+msgstr "Registo Ativado"
+
+msgid "Global toggle to enable/disable new user registration."
+msgstr "Alternância global para ativar/desativar o novo registo de utilizador."
+
+msgid "Registration Start Date"
+msgstr "Data de Início do Registo"
+
+msgid "Optional: If set, registration will only be available on or after this date."
+msgstr "Opcional: Se definido, o registo só estará disponível nesta data ou após esta data."
+
+msgid "Registration End Date"
+msgstr "Data de Término do Registo"
+
+msgid "Optional: If set, registration will only be available on or before this date."
+msgstr "Opcional: Se definido, o registo só estará disponível nesta data ou antes desta data."
+
+msgid "Use these settings to control when the public can register for new accounts. If disabled or outside the scheduled window, the registration form will be hidden from visitors."
+msgstr "Use estas definições para controlar quando o público se pode registar para novas contas. Se desativado ou fora da janela agendada, o formulário de registo ficará oculto para os visitantes."
+
+msgid "Instantly enable or disable registration across the entire portal."
+msgstr "Ative ou desative instantaneamente o registo em todo o portal."
+
+msgid "Registration will only open at this exact moment (Local Time)."
+msgstr "O registo só abrirá neste momento exato (Hora Local)."
+
+msgid "Registration will automatically close at this exact moment."
+msgstr "O registo fechará automaticamente neste momento exato."
+
+msgid "The portal is not currently accepting new registrations. Please check back later or contact the administrator for assistance."
+msgstr "O portal não está a aceitar novos registos de momento. Por favor, volte mais tarde ou contacte o administrador para assistência."
+
+msgid "Leave dates empty to keep registration open indefinitely (as long as the toggle is ON)."
+msgstr "Deixe as datas vazias para manter o registo aberto indefinidamente (desde que a alternância esteja LIGADA)."
+
+msgid "Registration is currently closed."
+msgstr "O registo está atualmente fechado."

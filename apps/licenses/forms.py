@@ -2,7 +2,8 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 from .models import (
     LicenseApplication, ApplicationDocument, ApplicationReview,
-    Inspection, IssuedLicense, LicenseType,
+    Inspection, IssuedLicense, LicenseType, ApplicantResponse,
+    LicenseNumberTemplate,
 )
 
 
@@ -105,6 +106,18 @@ class ApplicationReviewForm(forms.ModelForm):
             'comments': forms.Textarea(attrs={'rows': 4}),
         }
 
+    def __init__(self, *args, **kwargs):
+        self.application = kwargs.pop('application', None)
+        super().__init__(*args, **kwargs)
+        if self.application:
+            from apps.licenses.workflow import get_allowed_decisions
+            allowed = get_allowed_decisions(self.application.status)
+            # Filter choices to only those allowed by workflow
+            original_choices = ApplicationReview.DECISION_CHOICES
+            self.fields['decision'].choices = [
+                choice for choice in original_choices if choice[0] in allowed
+            ]
+
 
 class InspectionForm(forms.ModelForm):
     class Meta:
@@ -184,3 +197,60 @@ class ApplicationSearchForm(forms.Form):
         from apps.licenses.models import LicenseType
         self.fields['municipality'].queryset = Municipality.objects.all()
         self.fields['license_type'].queryset = LicenseType.objects.filter(is_active=True)
+
+
+class ApplicantResponseForm(forms.ModelForm):
+    class Meta:
+        model = ApplicantResponse
+        fields = ['message']
+        widgets = {
+            'message': forms.Textarea(attrs={'rows': 3, 'placeholder': _('Write your response to this feedback...')}),
+        }
+
+
+class RevokeLicenseForm(forms.ModelForm):
+    class Meta:
+        model = IssuedLicense
+        fields = ['revocation_reason']
+        widgets = {
+            'revocation_reason': forms.Textarea(attrs={'rows': 4}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['revocation_reason'].required = True
+
+
+class RenewLicenseForm(forms.ModelForm):
+    renewal_notes = forms.CharField(
+        widget=forms.Textarea(attrs={'rows': 3}),
+        required=False,
+        label=_('Renewal Notes / Justification')
+    )
+
+    class Meta:
+        model = IssuedLicense
+        fields = ['expiry_date']
+        widgets = {
+            'expiry_date': forms.DateInput(attrs={'type': 'date'}),
+        }
+
+
+class LicenseNumberTemplateForm(forms.ModelForm):
+    class Meta:
+        model = LicenseNumberTemplate
+        fields = ['license_type', 'name', 'template', 'prefix', 'seq_padding', 'is_active', 'description']
+        widgets = {
+            'template': forms.TextInput(attrs={
+                'class': 'form-control font-monospace',
+                'placeholder': '{PREFIX}-{TYPE_CODE}-{YEAR}-{SEQ}',
+            }),
+            'description': forms.Textarea(attrs={'rows': 3}),
+        }
+        help_texts = {
+            'template': _(
+                'Tokens: {PREFIX}, {YEAR}, {YY}, {MONTH}, '
+                '{TYPE_CODE}, {CATEGORY_CODE}, {MUN_CODE}, {SEQ}, {SEQ:N}'
+            ),
+        }
+

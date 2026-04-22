@@ -16,13 +16,23 @@ urlpatterns = [
     path('inspections/<int:inspection_pk>/reschedule/', views.reschedule_inspection, name='reschedule_inspection'),
     path('applications/<int:pk>/issue-license/', views.issue_license, name='issue_license'),
     path('applications/<int:pk>/documents/<int:doc_pk>/delete/', views.delete_document, name='delete_document'),
+    path('applications/<int:pk>/respond/<int:review_pk>/', views.respond_to_review, name='respond_to_review'),
+    path('applications/<int:pk>/resubmit/', views.resubmit_application, name='resubmit_application'),
     path('inspections/<int:inspection_pk>/report/', views.submit_inspection_report, name='inspection_report'),
     path('licenses/my/', views.my_licenses, name='my_licenses'),
     path('licenses/<int:pk>/', views.view_license, name='view_license'),
+    path('licenses/<int:pk>/revoke/', views.revoke_license, name='revoke_license'),
+    path('licenses/<int:pk>/renew/', views.renew_license, name='renew_license'),
+    path('documents/my/', views.my_documents, name='my_documents'),
     # PDF exports
     path('licenses/<int:pk>/pdf/', views.download_license_pdf, name='license_pdf'),
     path('applications/<int:pk>/pdf/', views.download_application_pdf, name='application_pdf'),
     # GIS map
     path('map/', views.map_view, name='map'),
     path('map/data.json', views.applications_geojson, name='map_geojson'),
+    # License Number Format Templates (admin)
+    path('admin/number-formats/', views.license_number_formats, name='license_number_formats'),
+    path('admin/number-formats/new/', views.save_license_number_format, name='license_number_format_new'),
+    path('admin/number-formats/<int:pk>/edit/', views.save_license_number_format, name='license_number_format_edit'),
+    path('admin/number-formats/preview/', views.preview_license_number_format, name='license_number_format_preview'),
 ]

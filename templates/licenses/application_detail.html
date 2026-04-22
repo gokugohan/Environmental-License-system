@@ -13,61 +13,82 @@
     </nav>
 
     <!-- Application Header -->
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body p-4">
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <div class="mb-2">
-                        <span class="badge bg-{{ application.get_status_badge_color }} fs-6 px-3 py-2">
-                            {{ application.get_status_display }}
+    <div class="card border-0 shadow-sm mb-4 border-top border-4 border-{{ application.get_status_badge_color }}">
+        <div class="card-body p-4 p-md-5">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                        <span class="badge bg-{{ application.get_status_badge_color }} text-white px-3 py-2 rounded-pill fw-bold shadow-sm" style="letter-spacing: 0.5px;">
+                            <i class="bi bi-circle-fill me-2" style="font-size: 0.5rem; vertical-align: middle;"></i>{{ application.get_status_display|upper }}
+                        </span>
+                        <span class="font-monospace fw-bold text-secondary bg-light px-2 py-1 rounded border">
+                            <i class="bi bi-upc-scan me-1"></i>{{ application.application_number }}
                         </span>
                     </div>
-                    <h3 class="fw-bold mb-1">{{ application.project_name }}</h3>
-                    <p class="text-muted mb-0">
-                        <code>{{ application.application_number }}</code> &bull;
-                        {{ application.license_type.name }} &bull;
-                        {{ application.municipality.name }}
-                    </p>
+                    
+                    <h2 class="fw-bolder mb-4 text-dark" style="letter-spacing: -0.02em;">{{ application.project_name }}</h2>
+                    
+                    <div class="d-flex flex-wrap gap-2 gap-md-3">
+                        <div class="d-inline-flex align-items-center bg-light text-secondary rounded py-2 px-3 small fw-medium border">
+                            <i class="bi bi-journal-text text-primary me-2"></i>
+                            {{ application.license_type.name }}
+                        </div>
+                        <div class="d-inline-flex align-items-center bg-light text-secondary rounded py-2 px-3 small fw-medium border">
+                            <i class="bi bi-pin-map-fill text-danger me-2"></i>
+                            {{ application.municipality.name }}
+                        </div>
+                        <div class="d-inline-flex align-items-center bg-light text-secondary rounded py-2 px-3 small fw-medium border">
+                            <i class="bi bi-calendar3 me-2"></i>
+                            {{ application.created_at|date:"d M Y" }}
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                    <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+                
+                <div class="col-lg-4 d-flex flex-column justify-content-start align-items-lg-end mt-4 mt-lg-0">
+                    <div class="d-flex flex-wrap gap-2 justify-content-lg-end width-100">
                         {% if application.can_be_edited %}
-                        <a href="{% url 'licenses:application_edit' application.pk %}" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-pencil me-1"></i>{% trans "Edit" %}
+                        <a href="{% url 'licenses:application_edit' application.pk %}" class="btn btn-outline-primary btn-sm flex-grow-1 flex-md-grow-0 fw-bold">
+                            <i class="bi bi-pencil me-1"></i>{% trans "Edit Dossier" %}
                         </a>
                         {% endif %}
+                        
                         {% if application.status == 'draft' %}
-                        <button type="button" class="btn btn-success btn-sm" id="btn-submit-app"
+                        <button type="button" class="btn btn-success btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm" id="btn-submit-app"
                                 data-url="{% url 'licenses:submit_application' application.pk %}"
                                 data-csrf="{{ csrf_token }}">
-                            <i class="bi bi-send me-1"></i>{% trans "Submit Application" %}
+                            <i class="bi bi-send-check-fill me-1"></i>{% trans "Submit Application" %}
                         </button>
                         {% endif %}
+                        
                         {% if is_staff %}
-                        <a href="{% url 'licenses:staff_review' application.pk %}" class="btn btn-warning btn-sm">
-                            <i class="bi bi-clipboard-check me-1"></i>{% trans "Review" %}
+                        {% if application.status not in 'rejected,license_issued' %}
+                        <a href="{% url 'licenses:staff_review' application.pk %}" class="btn btn-warning btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
+                            <i class="bi bi-clipboard2-check-fill me-1"></i>{% trans "Review" %}
                         </a>
-                        {% if application.status in 'submitted,under_review,inspection_completed' %}
-                        <a href="{% url 'licenses:schedule_inspection' application.pk %}" class="btn btn-info btn-sm text-white">
-                            <i class="bi bi-calendar-plus me-1"></i>{% trans "Schedule Inspection" %}
+                        {% endif %}
+                        {% if application.status in 'submitted,under_review,inspection_completed,inspection_scheduled' %}
+                        <a href="{% url 'licenses:schedule_inspection' application.pk %}" class="btn btn-info btn-sm text-white flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
+                            <i class="bi bi-calendar-plus-fill me-1"></i>{% trans "Schedule Inspection" %}
                         </a>
                         {% endif %}
                         {% if application.status == 'approved' %}
-                        <a href="{% url 'licenses:issue_license' application.pk %}" class="btn btn-success btn-sm">
-                            <i class="bi bi-award me-1"></i>{% trans "Issue License" %}
+                        <a href="{% url 'licenses:issue_license' application.pk %}" class="btn btn-success btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
+                            <i class="bi bi-award-fill me-1"></i>{% trans "Issue License" %}
                         </a>
                         {% endif %}
                         {% endif %}
+                        
                         {% if issued_license %}
-                        <a href="{% url 'licenses:view_license' issued_license.pk %}" class="btn btn-success btn-sm">
-                            <i class="bi bi-award me-1"></i>{% trans "View License" %}
+                        <a href="{% url 'licenses:view_license' issued_license.pk %}" class="btn btn-success btn-sm flex-grow-1 flex-md-grow-0 fw-bold">
+                            <i class="bi bi-award-fill me-1"></i>{% trans "View License" %}
                         </a>
-                        <a href="{% url 'licenses:license_pdf' issued_license.pk %}" class="btn btn-success btn-sm">
-                            <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+                        <a href="{% url 'licenses:license_pdf' issued_license.pk %}" class="btn btn-outline-success btn-sm flex-grow-1 flex-md-grow-0 fw-bold">
+                            <i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF
                         </a>
                         {% endif %}
-                        <a href="{% url 'licenses:application_pdf' application.pk %}" class="btn btn-outline-secondary btn-sm">
-                            <i class="bi bi-file-earmark-text me-1"></i>{% trans "Export Summary" %}
+                        
+                        <a href="{% url 'licenses:application_pdf' application.pk %}" class="btn btn-outline-secondary btn-sm flex-grow-1 flex-md-grow-0 fw-bold">
+                            <i class="bi bi-file-earmark-arrow-down-fill me-1"></i>{% trans "Export Summary" %}
                         </a>
                     </div>
                 </div>
@@ -224,7 +245,7 @@
                 </div>
             </div>
 
-            <!-- Reviews & Comments -->
+            <!-- Reviews & Feedback Thread -->
             {% if reviews %}
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
@@ -234,14 +255,78 @@
                     {% for review in reviews %}
                     <div class="border-start border-3 border-{% if review.decision == 'approve' or review.decision == 'issue_license' %}success{% elif review.decision == 'reject' %}danger{% elif review.decision == 'request_info' %}warning{% else %}info{% endif %} ps-3 mb-4">
                         <div class="d-flex justify-content-between align-items-start mb-1">
-                            <strong class="small">{{ review.get_decision_display }}</strong>
+                            <div>
+                                <span class="badge bg-{% if review.decision == 'approve' or review.decision == 'issue_license' %}success{% elif review.decision == 'reject' %}danger{% elif review.decision == 'request_info' %}warning text-dark{% else %}info{% endif %} me-2">
+                                    {{ review.get_decision_display }}
+                                </span>
+                                <small class="text-muted fw-semibold">{{ review.reviewer.get_full_name_or_username }}</small>
+                            </div>
                             <small class="text-muted">{{ review.reviewed_at|date:"d M Y H:i" }}</small>
                         </div>
-                        <p class="mb-1 small">{{ review.comments }}</p>
-                        <small class="text-muted">— {{ review.reviewer.get_full_name_or_username }}</small>
+                        <p class="mb-2 small mt-2">{{ review.comments }}</p>
+
+                        <!-- Thread Responses -->
+                        {% for resp in review.responses.all %}
+                        {% if is_staff or review.decision != 'comment' %}
+                        {% if resp.author.user_type != 'applicant' %}
+                        <div class="bg-light rounded p-3 ms-4 mb-2 border-start border-2 border-secondary">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <small class="fw-bold text-secondary">
+                                    <i class="bi bi-person-badge me-1"></i>{{ resp.author.get_full_name_or_username }}
+                                    <span class="badge bg-secondary ms-1">{% trans "Staff" %}</span>
+                                </small>
+                                <small class="text-muted">{{ resp.created_at|date:"d M Y H:i" }}</small>
+                            </div>
+                            <p class="mb-0 small text-dark">{{ resp.message }}</p>
+                        </div>
+                        {% else %}
+                        <div class="bg-primary bg-opacity-10 rounded p-3 ms-3 mb-2 border-start border-2 border-primary">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <small class="fw-bold text-primary">
+                                    <i class="bi bi-reply-fill me-1"></i>{{ resp.author.get_full_name_or_username }}
+                                </small>
+                                <small class="text-muted">{{ resp.created_at|date:"d M Y H:i" }}</small>
+                            </div>
+                            <p class="mb-0 small text-dark">{{ resp.message }}</p>
+                        </div>
+                        {% endif %}
+                        {% endif %}
+                        {% endfor %}
+                        <!-- Inline Reply Form -->
+                        {% if response_form and review == global_latest_review %}
+                        {% if review.decision == 'request_info' or review.decision == 'comment' and is_staff %}
+                        <div class="ms-3 mt-2">
+                            <form method="post" action="{% url 'licenses:respond_to_review' application.pk review.pk %}" class="d-flex gap-2 align-items-start">
+                                {% csrf_token %}
+                                <textarea name="message" class="form-control form-control-sm" rows="2" placeholder="{% trans 'Write your response to this feedback...' %}" required></textarea>
+                                <button type="submit" class="btn btn-{% if is_staff %}outline-secondary{% else %}primary{% endif %} btn-sm flex-shrink-0">
+                                    <i class="bi bi-reply-fill me-1"></i>{% trans "Reply" %}
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                        {% endif %}
                     </div>
                     {% endfor %}
                 </div>
+
+                <!-- Resubmit Button -->
+                {% if application.status == 'additional_info_required' and not is_staff %}
+                <div class="card-footer bg-warning bg-opacity-10 border-warning border-top px-4 py-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="small text-warning-emphasis">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            {% trans "Additional information has been requested. Please respond to feedback, update your application if needed, and resubmit." %}
+                        </div>
+                        <form method="post" action="{% url 'licenses:resubmit_application' application.pk %}" class="ms-3">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-sm fw-bold shadow-sm" id="btn-resubmit-app">
+                                <i class="bi bi-send-check-fill me-1"></i>{% trans "Resubmit Application" %}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
             </div>
             {% endif %}
 
@@ -377,10 +462,40 @@
             </div>
 
             {% if is_staff and application.assigned_reviewer %}
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm mb-3">
                 <div class="card-body p-4">
                     <h6 class="fw-bold mb-2"><i class="bi bi-person-check text-success me-2"></i>{% trans "Assigned Reviewer" %}</h6>
                     <p class="mb-0">{{ application.assigned_reviewer.get_full_name_or_username }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Audit Trail -->
+            {% if audit_logs %}
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-journal-text text-success me-2"></i>{% trans "Audit Trail" %}
+                        <span class="badge bg-secondary ms-2">{{ audit_logs|length }}</span>
+                    </h6>
+                    <div class="small" style="max-height: 400px; overflow-y: auto;">
+                        {% for log in audit_logs %}
+                        <div class="d-flex gap-2 mb-3 {% if not forloop.last %}pb-3 border-bottom{% endif %}">
+                            <div class="flex-shrink-0 mt-1">
+                                <i class="bi bi-{% if log.action == 'created' %}plus-circle text-success{% elif log.action == 'edited' %}pencil text-primary{% elif log.action == 'submitted' or log.action == 'resubmitted' %}send text-primary{% elif log.action == 'review_added' %}clipboard-check text-warning{% elif log.action == 'document_uploaded' %}cloud-upload text-info{% elif log.action == 'document_deleted' %}trash text-danger{% elif log.action == 'response_added' %}reply text-primary{% elif log.action == 'inspection_scheduled' %}calendar-event text-info{% elif log.action == 'inspection_completed' %}geo text-info{% elif log.action == 'license_issued' %}award text-success{% else %}circle text-secondary{% endif %}" style="font-size: 0.85rem;"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">{{ log.get_action_display }}</div>
+                                {% if log.details %}
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ log.details }}</div>
+                                {% endif %}
+                                <div class="text-muted" style="font-size: 0.7rem;">
+                                    {{ log.actor.get_full_name_or_username }} · {{ log.timestamp|date:"d M Y H:i" }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
             {% endif %}
@@ -411,5 +526,66 @@
     });
 </script>
 {% endif %}
-{% endblock %}
 
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Helper function to programmatically submit a POST request
+    function postToUrl(url, csrfToken) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = url;
+        
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrfmiddlewaretoken';
+        csrfInput.value = csrfToken;
+        
+        form.appendChild(csrfInput);
+        document.body.appendChild(form);
+        form.submit();
+    }
+
+    // Submit Application Button
+    const btnSubmit = document.getElementById('btn-submit-app');
+    if (btnSubmit) {
+        btnSubmit.addEventListener('click', function() {
+            const url = this.getAttribute('data-url');
+            const csrf = this.getAttribute('data-csrf');
+            
+            anlaConfirm({
+                title: "{% trans 'Submit Application?' %}",
+                text: "{% trans 'Once submitted, you will no longer be able to edit the application or add documents until it is reviewed.' %}",
+                confirmButtonText: "{% trans 'Yes, Submit' %}"
+            }).then(confirmed => {
+                if (confirmed) {
+                    postToUrl(url, csrf);
+                }
+            });
+        });
+    }
+
+    // Delete Document Buttons
+    const deleteBtns = document.querySelectorAll('.btn-doc-delete');
+    deleteBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const url = this.getAttribute('data-url');
+            const csrf = this.getAttribute('data-csrf');
+            
+            anlaConfirm({
+                title: "{% trans 'Delete Document?' %}",
+                text: "{% trans 'This action cannot be undone. Are you sure?' %}",
+                icon: 'error',
+                confirmButtonColor: '#dc3545',
+                confirmButtonText: "{% trans 'Yes, delete it' %}"
+            }).then(confirmed => {
+                if (confirmed) {
+                    postToUrl(url, csrf);
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

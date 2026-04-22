@@ -117,6 +117,18 @@ class LicenseType(models.Model):
             return self.description_tet
         return self.description
 
+    @property
+    def localized_risk(self):
+        return self.get_risk_level_display()
+
+    @property
+    def adaptive_description(self):
+        """Returns the license type description or falls back to category description."""
+        desc = self.localized_description
+        if not desc or len(desc.strip()) < 5:
+            return self.category.localized_description
+        return desc
+
     def get_risk_badge(self):
         colors = {
             'low': 'success',
@@ -396,6 +408,88 @@ class ApplicationReview(models.Model):
         return f'Review of {self.application.application_number} by {self.reviewer}'
 
 
+class ApplicantResponse(models.Model):
+    """Allows an applicant to reply to a specific staff review/feedback."""
+
+    review = models.ForeignKey(
+        ApplicationReview, on_delete=models.CASCADE,
+        related_name='responses', verbose_name=_('Review'),
+    )
+    application = models.ForeignKey(
+        LicenseApplication, on_delete=models.CASCADE,
+        related_name='applicant_responses', verbose_name=_('Application'),
+    )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        verbose_name=_('Author'),
+    )
+    message = models.TextField(verbose_name=_('Response Message'))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Created At'))
+
+    class Meta:
+        verbose_name = _('Applicant Response')
+        verbose_name_plural = _('Applicant Responses')
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f'Response by {self.author} on {self.application.application_number}'
+
+
+class ApplicationAuditLog(models.Model):
+    """Immutable audit trail for every significant action on an application."""
+
+    ACTION_CHOICES = [
+        ('created', _('Application Created')),
+        ('edited', _('Application Edited')),
+        ('submitted', _('Application Submitted')),
+        ('status_changed', _('Status Changed')),
+        ('review_added', _('Review Added')),
+        ('document_uploaded', _('Document Uploaded')),
+        ('document_deleted', _('Document Deleted')),
+        ('response_added', _('Applicant Response Added')),
+        ('inspection_scheduled', _('Inspection Scheduled')),
+        ('inspection_completed', _('Inspection Completed')),
+        ('license_issued', _('License Issued')),
+        ('resubmitted', _('Application Resubmitted')),
+    ]
+
+    application = models.ForeignKey(
+        LicenseApplication, on_delete=models.CASCADE,
+        related_name='audit_logs', verbose_name=_('Application'),
+    )
+    action = models.CharField(
+        max_length=30, choices=ACTION_CHOICES,
+        verbose_name=_('Action'),
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, verbose_name=_('Actor'),
+    )
+    timestamp = models.DateTimeField(auto_now_add=True, verbose_name=_('Timestamp'), db_index=True)
+    details = models.TextField(blank=True, verbose_name=_('Details'))
+    old_status = models.CharField(max_length=30, blank=True, verbose_name=_('Previous Status'))
+    new_status = models.CharField(max_length=30, blank=True, verbose_name=_('New Status'))
+
+    class Meta:
+        verbose_name = _('Application Audit Log')
+        verbose_name_plural = _('Application Audit Logs')
+        ordering = ['-timestamp']
+
+    def __str__(self):
+        return f'[{self.get_action_display()}] {self.application.application_number} by {self.actor}'
+
+    @classmethod
+    def log(cls, application, action, actor, details='', old_status='', new_status=''):
+        """Convenience factory method to create an audit entry."""
+        return cls.objects.create(
+            application=application,
+            action=action,
+            actor=actor,
+            details=details,
+            old_status=old_status,
+            new_status=new_status,
+        )
+
 class Inspection(models.Model):
     STATUS_CHOICES = [
         ('scheduled', _('Scheduled')),
@@ -455,6 +549,70 @@ class Inspection(models.Model):
         return self.status == 'scheduled' and timezone.now().date() > self.scheduled_date
 
 
+class LicenseNumberTemplate(models.Model):
+    """
+    Configurable license number format per license type.
+    Supports placeholder tokens: {PREFIX}, {YEAR}, {YY}, {MONTH},
+    {TYPE_CODE}, {CATEGORY_CODE}, {MUN_CODE}, {SEQ}, {SEQ:N}.
+    """
+    license_type = models.OneToOneField(
+        'LicenseType', on_delete=models.CASCADE,
+        related_name='number_template',
+        verbose_name=_('License Type'),
+        help_text=_('Each license type can have its own format template.'),
+    )
+    name = models.CharField(
+        max_length=100, verbose_name=_('Template Name'),
+        help_text=_('A descriptive name, e.g. "Agricultural Standard Format"'),
+    )
+    template = models.CharField(
+        max_length=200,
+        default='{PREFIX}-{TYPE_CODE}-{YEAR}-{SEQ}',
+        verbose_name=_('Format Template'),
+        help_text=_(
+            'Use placeholders: {PREFIX}, {YEAR}, {YY}, {MONTH}, '
+            '{TYPE_CODE}, {CATEGORY_CODE}, {MUN_CODE}, {SEQ}, {SEQ:4}'
+        ),
+    )
+    prefix = models.CharField(
+        max_length=20, default='ELS',
+        verbose_name=_('Prefix'),
+        help_text=_('Substituted for {PREFIX} in the template.'),
+    )
+    seq_padding = models.PositiveIntegerField(
+        default=4,
+        verbose_name=_('Sequence Padding'),
+        help_text=_('Number of digits to pad the sequence number, e.g. 4 → 0001.'),
+    )
+    is_active = models.BooleanField(
+        default=True, verbose_name=_('Active'),
+        help_text=_('If disabled, the system default format is used for this license type.'),
+    )
+    description = models.TextField(
+        blank=True, verbose_name=_('Description / Notes'),
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Created At'))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_('Updated At'))
+
+    class Meta:
+        verbose_name = _('License Number Template')
+        verbose_name_plural = _('License Number Templates')
+        ordering = ['license_type']
+
+    def __str__(self):
+        return f'{self.license_type.name} – {self.name}'
+
+    def get_preview(self, sample_seq=1):
+        """Return a rendered preview of this template with sample data."""
+        from apps.licenses.numbering import render_template
+        return render_template(
+            self, seq=sample_seq,
+            type_code=self.license_type.code,
+            category_code=self.license_type.category.code if self.license_type.category_id else 'CAT',
+            mun_code='DIL',
+        )
+
+
 class IssuedLicense(models.Model):
     application = models.OneToOneField(
         LicenseApplication, on_delete=models.CASCADE,
@@ -485,27 +643,8 @@ class IssuedLicense(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.license_number:
-            with transaction.atomic():
-                year = timezone.now().year
-                code = self.application.license_type.code
-                prefix = f'ELS-{code}-{year}-'
-                last = (
-                    IssuedLicense.objects
-                    .select_for_update()
-                    .filter(license_number__startswith=prefix)
-                    .order_by('license_number')
-                    .last()
-                )
-                if last:
-                    try:
-                        seq = int(last.license_number.split('-')[-1]) + 1
-                    except (ValueError, IndexError):
-                        seq = IssuedLicense.objects.filter(
-                            license_number__startswith=prefix
-                        ).count() + 1
-                else:
-                    seq = 1
-                self.license_number = f'{prefix}{str(seq).zfill(4)}'
+            from apps.licenses.numbering import generate_license_number
+            self.license_number = generate_license_number(self.application)
         super().save(*args, **kwargs)
 
     def is_expired(self):

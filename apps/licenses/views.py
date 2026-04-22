@@ -6,13 +6,17 @@ from django.utils import timezone
 from django.db.models import Q, Count, Case, When, IntegerField
 from django.http import HttpResponse, JsonResponse
 from django.core.paginator import Paginator
+from django.views.decorators.http import require_POST
 from .models import (
     LicenseApplication, ApplicationDocument, ApplicationReview,
     Inspection, IssuedLicense, LicenseType, LicenseCategory,
+    ApplicantResponse, ApplicationAuditLog, LicenseNumberTemplate,
 )
 from .forms import (
     LicenseApplicationForm, ApplicationDocumentForm, ApplicationReviewForm,
     InspectionForm, InspectionReportForm, IssuedLicenseForm, ApplicationSearchForm,
+    ApplicantResponseForm, RevokeLicenseForm, RenewLicenseForm,
+    LicenseNumberTemplateForm,
 )
 from .notifications import (
     notify_application_submitted, notify_status_changed,
@@ -138,6 +142,11 @@ def apply(request):
             if not application.contact_phone:
                 application.contact_phone = request.user.phone
             application.save()
+            ApplicationAuditLog.log(
+                application, 'created', request.user,
+                details=_('Application created with license type: %(type)s') % {'type': application.license_type.name},
+                new_status='draft',
+            )
             messages.success(request, _(
                 'Application %(num)s created. Please upload required documents and submit.'
             ) % {'num': application.application_number})
@@ -148,6 +157,16 @@ def apply(request):
             'contact_email': request.user.email,
             'contact_phone': request.user.phone,
         }
+        
+        # Pre-select License Type if provided via URL pattern from Triage List
+        license_type_id = request.GET.get('license_type')
+        if license_type_id:
+            try:
+                # Add to initial so the dropdown renders with the correct option pre-selected
+                initial['license_type'] = int(license_type_id)
+            except ValueError:
+                pass
+                
         form = LicenseApplicationForm(initial=initial)
 
     categories = LicenseCategory.objects.filter(is_active=True).prefetch_related('types')
@@ -169,9 +188,9 @@ def application_detail(request, pk):
         messages.error(request, _('You do not have permission to view this application.'))
         return redirect('licenses:dashboard')
 
-    reviews = application.reviews.select_related('reviewer').filter(is_visible_to_applicant=True)
+    reviews = application.reviews.select_related('reviewer').prefetch_related('responses__author').filter(is_visible_to_applicant=True)
     if is_staff_member(request.user):
-        reviews = application.reviews.select_related('reviewer').all()
+        reviews = application.reviews.select_related('reviewer').prefetch_related('responses__author').all()
 
     inspections = application.inspections.select_related('inspector').all()
     issued_license = getattr(application, 'issued_license', None)
@@ -186,18 +205,33 @@ def application_detail(request, pk):
                 doc.application = application
                 doc.uploaded_by = request.user
                 doc.save()
+                ApplicationAuditLog.log(
+                    application, 'document_uploaded', request.user,
+                    details=_('Document uploaded: %(title)s') % {'title': doc.title},
+                )
                 messages.success(request, _('Document uploaded successfully.'))
                 return redirect('licenses:application_detail', pk=pk)
         else:
             doc_form = ApplicationDocumentForm()
 
+    # Audit trail
+    audit_logs = application.audit_logs.select_related('actor').all()
+
+    # Response form for applicant and staff
+    response_form = None
+    if application.status == 'additional_info_required' or is_staff_member(request.user):
+        response_form = ApplicantResponseForm()
+
     context = {
         'application': application,
         'reviews': reviews,
+        'global_latest_review': application.reviews.first(),
         'inspections': inspections,
         'issued_license': issued_license,
         'doc_form': doc_form,
         'is_staff': is_staff_member(request.user),
+        'audit_logs': audit_logs,
+        'response_form': response_form,
     }
     return render(request, 'licenses/application_detail.html', context)
 
@@ -217,7 +251,14 @@ def application_edit(request, pk):
     if request.method == 'POST':
         form = LicenseApplicationForm(request.POST, instance=application)
         if form.is_valid():
+            # Track which fields changed for audit
+            changed = form.changed_data
             form.save()
+            if changed:
+                ApplicationAuditLog.log(
+                    application, 'edited', request.user,
+                    details=_('Fields updated: %(fields)s') % {'fields': ', '.join(changed)},
+                )
             messages.success(request, _('Application updated successfully.'))
             return redirect('licenses:application_detail', pk=pk)
     else:
@@ -246,9 +287,14 @@ def submit_application(request, pk):
         messages.error(request, _('Please upload at least one document before submitting.'))
         return redirect('licenses:application_detail', pk=pk)
 
+    old_status = application.status
     application.status = 'submitted'
     application.submitted_at = timezone.now()
     application.save()
+    ApplicationAuditLog.log(
+        application, 'submitted', request.user,
+        old_status=old_status, new_status='submitted',
+    )
     notify_application_submitted(application)
     messages.success(request, _(
         'Application %(num)s submitted successfully. ANLA will review your application.'
@@ -269,8 +315,13 @@ def delete_document(request, pk, doc_pk):
         messages.warning(request, _('Cannot delete documents from submitted applications.'))
         return redirect('licenses:application_detail', pk=pk)
 
+    doc_title = doc.title
     doc.file.delete(save=False)
     doc.delete()
+    ApplicationAuditLog.log(
+        application, 'document_deleted', request.user,
+        details=_('Document deleted: %(title)s') % {'title': doc_title},
+    )
     messages.success(request, _('Document deleted.'))
     return redirect('licenses:application_detail', pk=pk)
 
@@ -286,7 +337,7 @@ def staff_review(request, pk):
     application = get_object_or_404(LicenseApplication, pk=pk)
 
     if request.method == 'POST':
-        form = ApplicationReviewForm(request.POST)
+        form = ApplicationReviewForm(request.POST, application=application)
         if form.is_valid():
             decision = form.cleaned_data['decision']
 
@@ -306,6 +357,7 @@ def staff_review(request, pk):
             review.save()
 
             # Update application status based on decision
+            old_status = application.status
             new_status = ApplicationReview.STATUS_AFTER_DECISION.get(review.decision)
             if new_status:
                 application.status = new_status
@@ -314,10 +366,17 @@ def staff_review(request, pk):
                 application.save()
                 notify_status_changed(application, review)
 
+            ApplicationAuditLog.log(
+                application, 'review_added', request.user,
+                details=_('Review decision: %(decision)s') % {'decision': review.get_decision_display()},
+                old_status=old_status,
+                new_status=new_status or old_status,
+            )
+
             messages.success(request, _('Review submitted and application status updated.'))
             return redirect('licenses:application_detail', pk=pk)
     else:
-        form = ApplicationReviewForm()
+        form = ApplicationReviewForm(application=application)
 
     # Assign reviewer if just submitted
     if application.status == 'submitted':
@@ -346,8 +405,14 @@ def schedule_inspection(request, pk):
             inspection = form.save(commit=False)
             inspection.application = application
             inspection.save()
+            old_status = application.status
             application.status = 'inspection_scheduled'
             application.save()
+            ApplicationAuditLog.log(
+                application, 'inspection_scheduled', request.user,
+                details=_('Inspection scheduled for %(date)s') % {'date': inspection.scheduled_date},
+                old_status=old_status, new_status='inspection_scheduled',
+            )
             notify_inspection_scheduled(inspection)
             messages.success(request, _('Inspection scheduled successfully.'))
             return redirect('licenses:application_detail', pk=pk)
@@ -413,8 +478,14 @@ def submit_inspection_report(request, inspection_pk):
             inspection.save()
 
             application = inspection.application
+            old_status = application.status
             application.status = 'inspection_completed'
             application.save()
+            ApplicationAuditLog.log(
+                application, 'inspection_completed', request.user,
+                details=_('Inspection outcome: %(outcome)s') % {'outcome': inspection.get_outcome_display()},
+                old_status=old_status, new_status='inspection_completed',
+            )
             messages.success(request, _('Inspection report submitted.'))
             return redirect('licenses:application_detail', pk=application.pk)
     else:
@@ -452,8 +523,17 @@ def issue_license(request, pk):
             license_obj.application = application
             license_obj.issued_by = request.user
             license_obj.save()
+            old_status = application.status
             application.status = 'license_issued'
             application.save()
+            ApplicationAuditLog.log(
+                application, 'license_issued', request.user,
+                details=_('License %(num)s issued, valid until %(exp)s') % {
+                    'num': license_obj.license_number,
+                    'exp': license_obj.expiry_date,
+                },
+                old_status=old_status, new_status='license_issued',
+            )
             notify_license_issued(license_obj)
             messages.success(request, _(
                 'License %(num)s issued successfully.'
@@ -477,6 +557,86 @@ def issue_license(request, pk):
         'form': form,
         'application': application,
     })
+
+
+# ===== REVIEW THREAD RESPONSES =====
+
+@login_required
+@require_POST
+def respond_to_review(request, pk, review_pk):
+    """Applicant, staff, or inspector responds to a review thread."""
+    application = get_object_or_404(LicenseApplication, pk=pk)
+
+    # Allow applicant or staff
+    if application.applicant != request.user and not is_staff_member(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    # Staff can see all reviews; applicant only visible ones
+    if is_staff_member(request.user):
+        review = get_object_or_404(ApplicationReview, pk=review_pk, application=application)
+    else:
+        review = get_object_or_404(
+            ApplicationReview, pk=review_pk, application=application, is_visible_to_applicant=True,
+        )
+
+    if application.status != 'additional_info_required' and review.decision != 'comment':
+        messages.warning(request, _('Review threads are closed because the application is no longer awaiting additional information.'))
+        return redirect('licenses:application_detail', pk=pk)
+
+    latest_review = application.reviews.first()
+    if review != latest_review:
+        messages.warning(request, _('You can only reply to the most recent review. Previous threads are closed.'))
+        return redirect('licenses:application_detail', pk=pk)
+
+    form = ApplicantResponseForm(request.POST)
+    if form.is_valid():
+        response = form.save(commit=False)
+        response.review = review
+        response.application = application
+        response.author = request.user
+        response.save()
+        ApplicationAuditLog.log(
+            application, 'response_added', request.user,
+            details=_('%(user)s replied to review thread') % {
+                'user': request.user.get_full_name_or_username(),
+            },
+        )
+        messages.success(request, _('Your response has been submitted.'))
+    else:
+        messages.error(request, _('Please provide a valid response.'))
+
+    return redirect('licenses:application_detail', pk=pk)
+
+
+@login_required
+@require_POST
+def resubmit_application(request, pk):
+    """Applicant resubmits application after addressing feedback."""
+    application = get_object_or_404(LicenseApplication, pk=pk)
+
+    if application.applicant != request.user:
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    if application.status != 'additional_info_required':
+        messages.warning(request, _('This application is not awaiting additional information.'))
+        return redirect('licenses:application_detail', pk=pk)
+
+    old_status = application.status
+    application.status = 'submitted'
+    application.submitted_at = timezone.now()
+    application.save()
+    ApplicationAuditLog.log(
+        application, 'resubmitted', request.user,
+        details=_('Application resubmitted after addressing reviewer feedback.'),
+        old_status=old_status, new_status='submitted',
+    )
+    notify_application_submitted(application)
+    messages.success(request, _(
+        'Application %(num)s has been resubmitted for review.'
+    ) % {'num': application.application_number})
+    return redirect('licenses:application_detail', pk=pk)
 
 
 @login_required
@@ -656,3 +816,136 @@ def applications_geojson(request):
     } for app in qs]
 
     return JsonResponse({'features': features})
+
+
+@login_required
+def revoke_license(request, pk):
+    if not is_staff_member(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+        
+    license = get_object_or_404(IssuedLicense, pk=pk)
+    if not license.is_active:
+        messages.warning(request, _('License is already revoked.'))
+        return redirect('licenses:view_license', pk=pk)
+
+    if request.method == 'POST':
+        form = RevokeLicenseForm(request.POST, instance=license)
+        if form.is_valid():
+            license = form.save(commit=False)
+            license.is_active = False
+            license.revoked_at = timezone.now()
+            license.save()
+            ApplicationAuditLog.log(
+                license.application, 'license_revoked', request.user,
+                details=_('License revoked. Reason: %(reason)s') % {'reason': license.revocation_reason},
+            )
+            messages.success(request, _('License has been revoked.'))
+            return redirect('licenses:view_license', pk=pk)
+    else:
+        form = RevokeLicenseForm(instance=license)
+
+    return render(request, 'licenses/revoke_license.html', {
+        'form': form,
+        'license': license,
+    })
+
+
+@login_required
+def renew_license(request, pk):
+    if not is_staff_member(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+        
+    license = get_object_or_404(IssuedLicense, pk=pk)
+    if not license.is_active:
+        messages.warning(request, _('Cannot renew a revoked license.'))
+        return redirect('licenses:view_license', pk=pk)
+
+    if request.method == 'POST':
+        form = RenewLicenseForm(request.POST, instance=license)
+        if form.is_valid():
+            notes = form.cleaned_data.get('renewal_notes', '')
+            license = form.save()
+            ApplicationAuditLog.log(
+                license.application, 'license_renewed', request.user,
+                details=_('License renewed until %(date)s. Notes: %(notes)s') % {
+                    'date': license.expiry_date,
+                    'notes': notes
+                },
+            )
+            messages.success(request, _('License has been renewed.'))
+            return redirect('licenses:view_license', pk=pk)
+    else:
+        # Default to +1 year
+        import datetime
+        from django.utils.timezone import timedelta
+        default_expiry = license.expiry_date + timedelta(days=365)
+        form = RenewLicenseForm(initial={'expiry_date': default_expiry}, instance=license)
+
+    return render(request, 'licenses/renew_license.html', {
+        'form': form,
+        'license': license,
+    })
+
+
+@login_required
+def my_documents(request):
+    """View all documents submitted by the applicant."""
+    if is_staff_member(request.user):
+        documents = ApplicationDocument.objects.all().order_by('-uploaded_at')
+    else:
+        documents = ApplicationDocument.objects.filter(
+            application__applicant=request.user
+        ).order_by('-uploaded_at')
+
+    return render(request, 'licenses/my_documents.html', {
+        'documents': documents,
+    })
+
+
+# ===== LICENSE NUMBER FORMAT MANAGEMENT =====
+
+@login_required
+def license_number_formats(request):
+    if not is_staff_member(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+    templates = LicenseNumberTemplate.objects.select_related('license_type', 'license_type__category').all()
+    license_types_without_template = LicenseType.objects.filter(is_active=True).exclude(pk__in=templates.values_list('license_type_id', flat=True))
+    return render(request, 'licenses/license_number_formats.html', {'templates': templates, 'license_types_without_template': license_types_without_template})
+
+
+@login_required
+def save_license_number_format(request, pk=None):
+    if not is_staff_member(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+    instance = get_object_or_404(LicenseNumberTemplate, pk=pk) if pk else None
+    if request.method == 'POST':
+        form = LicenseNumberTemplateForm(request.POST, instance=instance)
+        if form.is_valid():
+            form.save()
+            action = _('updated') if instance else _('created')
+            messages.success(request, _('Template %(action)s successfully.') % {'action': action})
+            return redirect('licenses:license_number_formats')
+    else:
+        form = LicenseNumberTemplateForm(instance=instance)
+    return render(request, 'licenses/license_number_format_form.html', {'form': form, 'instance': instance})
+
+
+@login_required
+def preview_license_number_format(request):
+    if not is_staff_member(request.user):
+        return JsonResponse({'error': 'forbidden'}, status=403)
+    from apps.licenses.numbering import render_template
+    class _FakeTemplate: pass
+    fake = _FakeTemplate()
+    fake.template = request.GET.get('template', '')
+    fake.prefix = request.GET.get('prefix', 'ELS')
+    fake.seq_padding = int(request.GET.get('seq_padding', 4))
+    try:
+        preview = render_template(fake, seq=1, type_code=request.GET.get('type_code','TYPE'), category_code=request.GET.get('category_code','CAT'), mun_code=request.GET.get('mun_code','DIL'))
+        return JsonResponse({'preview': preview})
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=400)

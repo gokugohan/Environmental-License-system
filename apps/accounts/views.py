@@ -7,19 +7,41 @@ from .forms import UserRegistrationForm, UserLoginForm, UserProfileForm
 from .models import User
 
 
+from django.utils import timezone
+from apps.core.models import SiteSettings
+
 def register(request):
     if request.user.is_authenticated:
         return redirect('licenses:dashboard')
+    
+    settings = SiteSettings.get()
+    now = timezone.now()
+    registration_open = settings.registration_enabled
+    
+    if settings.registration_start_date and now < settings.registration_start_date:
+        registration_open = False
+    if settings.registration_end_date and now > settings.registration_end_date:
+        registration_open = False
+
     if request.method == 'POST':
+        if not registration_open:
+            messages.error(request, _('Registration is currently closed.'))
+            return redirect('accounts:register')
+            
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
-            messages.success(request, _('Account created successfully. Welcome to ANLA!'))
-            return redirect('licenses:dashboard')
+            # Stop auto-login since account is inactive
+            messages.success(request, _('Account created successfully. Your account is currently inactive and must be activated by an administrator before you can log in.'))
+            return redirect('accounts:login')
     else:
         form = UserRegistrationForm()
-    return render(request, 'accounts/register.html', {'form': form})
+    
+    return render(request, 'accounts/register.html', {
+        'form': form,
+        'registration_open': registration_open,
+        'settings': settings,
+    })
 
 
 def user_login(request):

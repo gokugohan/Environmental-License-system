@@ -1327,3 +1327,234 @@ msgstr "6. Suporte no FAQ"
 
 msgid "6. Support & Technical Assistance"
 msgstr "6. Suporte no Asisténsia Téknika"
+
+
+msgid "Account created successfully. Your account is currently inactive and must be activated by an administrator before you can log in."
+msgstr "Konta kria ona ho susesu. Ita-nia konta foin kria daudaun inativu hela no tenke hetan ativasaun husi administradór antes bele tama."
+
+msgid "Configuration Pillars"
+msgstr "Pilares Konfigurasaun"
+
+msgid "Identity & Branding"
+msgstr "Identidade no Marka"
+
+msgid "General Info"
+msgstr "Informasaun Jerál"
+
+msgid "Appearance"
+msgstr "Aparénsia"
+
+msgid "Contact & Support"
+msgstr "Kontaktu no Apoiu"
+
+msgid "System Operations"
+msgstr "Operasaun Sistema"
+
+msgid "Registration Window"
+msgstr "Janela Rejistu"
+
+msgid "Email Triggers"
+msgstr "Gatillus Email"
+
+msgid "Geospatial Policy"
+msgstr "Polítika Jeospasiál"
+
+msgid "Resources & Content"
+msgstr "Rekursu no Conteúdu"
+
+msgid "Legal Content"
+msgstr "Conteúdu Legál"
+
+msgid "PDF Layouts"
+msgstr "Layout PDF nian"
+
+msgid "SEO Discovery"
+msgstr "Deskoberta SEO"
+
+msgid "Administrative Data"
+msgstr "Dadus Administrativu"
+
+msgid "Portal Naming (Multilingual)"
+msgstr "Naran Portál (Multilingue)"
+
+msgid "Institutional Framework"
+msgstr "Enkuadramentu Institusionál"
+
+msgid "System-Wide Messaging"
+msgstr "Mensajen Globál Sistema nian"
+
+msgid "Temporal Access Control"
+msgstr "Kontrole Asesu Temporál"
+
+msgid "Global Registration Toggle"
+msgstr "Alterna Rejistu Globál"
+
+msgid "Scheduled Registration Period (Optional)"
+msgstr "Períodu Rejistu Agendadu (Opsiunál)"
+
+msgid "Registration is Currently Closed"
+msgstr "Rejistu taka hela agora"
+
+msgid "Scheduled Window"
+msgstr "Janela Agendadu"
+
+msgid "Opens"
+msgstr "Loke"
+
+msgid "Closes"
+msgstr "Taka"
+
+msgid "Registration Enabled"
+msgstr "Rejistu Ativu"
+
+msgid "Global toggle to enable/disable new user registration."
+msgstr "Alterna globál atu lere/desativa rejistu foun ba utilizadór."
+
+msgid "Registration Start Date"
+msgstr "Data Hahú Rejistu"
+
+msgid "Optional: If set, registration will only be available on or after this date."
+msgstr "Opsiunál: Se define, rejistu sei disponivél de'it iha data ne'e ka depois."
+
+msgid "Registration End Date"
+msgstr "Data Remata Rejistu"
+
+msgid "Optional: If set, registration will only be available on or before this date."
+msgstr "Opsiunál: Se define, rejistu sei disponivél de'it iha data ne'e ka antes."
+
+msgid "Use these settings to control when the public can register for new accounts. If disabled or outside the scheduled window, the registration form will be hidden from visitors."
+msgstr "Uza konfigurasaun sira-ne'e atu kontrola bainhira públiku bele rejista konta foun. Se desativadu ka iha li'ur hosi jendela agendadu, formuláriu rejistu sei subar hosi vizitante sira."
+
+msgid "Instantly enable or disable registration across the entire portal."
+msgstr "Loke ka taka rejistu foun kedas iha portál tomak."
+
+msgid "Registration will only open at this exact moment (Local Time)."
+msgstr "Rejistu sei loke de'it iha momentu ida-ne'e (Oras Lokál)."
+
+msgid "Registration will automatically close at this exact moment."
+msgstr "Rejistu sei taka automátiku iha momentu ida-ne'e."
+
+msgid "The portal is not currently accepting new registrations. Please check back later or contact the administrator for assistance."
+msgstr "Portál ne'e la simu rejistu foun iha momentu ne'e. Favór fali mai fali ka kontaktu ba administratór atu husu asisténsia."
+
+msgid "Leave dates empty to keep registration open indefinitely (as long as the toggle is ON)."
+msgstr "Husik mamuk data sira-ne'e atu rejistu nafatin loke (bainhira tógulu nian LOKE)."
+
+msgid "Registration is currently closed."
+msgstr "Rejistu taka hela agora."
+
+msgid "Please upload at least one document before submitting."
+msgstr "Seidauk karega dokumentu. Favor karega dokumentu presiza sira molok submete."
+
+msgid "No documents uploaded yet. Please upload required documents before submitting."
+msgstr "Seidauk karega dokumentu. Favor karega dokumentu presiza sira molok submete."
+
+msgid "Submit Application?"
+msgstr "Submete Pedidu?"
+
+msgid "Once submitted, you will no longer be able to edit the application or add documents until it is reviewed."
+msgstr "Bainhira submete ona, Ita labele ona halo alterasaun ka aumenta dokumentu ba pedidu ne'e to'o ekipa halo revizaun."
+
+msgid "Yes, Submit"
+msgstr "Sim, Submete"
+
+msgid "Delete Document?"
+msgstr "Hamoos Dokumentu?"
+
+msgid "This action cannot be undone. Are you sure?"
+msgstr "Asaun ne'e labele revoga. Ita mak loos hakarak hamoos?"
+
+msgid "Yes, delete it"
+msgstr "Sim, hamoos"
+
+# ──────────────────────────────────────────────────────────
+# APPLICANT RESPONSE & AUDIT TRAIL
+# ──────────────────────────────────────────────────────────
+
+msgid "Reply"
+msgstr "Responde"
+
+msgid "Write your response to this feedback..."
+msgstr "Hakerek ita-nia resposta ba feedback ne'e..."
+
+msgid "Your response has been submitted."
+msgstr "Ita-nia resposta submete ona ho susesu."
+
+msgid "Please provide a valid response."
+msgstr "Favor fó resposta ida ne'ebé válidu."
+
+msgid "Resubmit Application"
+msgstr "Submete Fali Pedidu"
+
+msgid "Additional information has been requested. Please respond to feedback, update your application if needed, and resubmit."
+msgstr "Informasaun adisionál mak presiza. Favor responde ba feedback, atualiza ita-nia pedidu se presiza, no submete fali."
+
+msgid "This application is not awaiting additional information."
+msgstr "Pedidu ne'e la hein informasaun adisionál."
+
+msgid "Application %(num)s has been resubmitted for review."
+msgstr "Pedidu %(num)s submete fali ona ba revizaun."
+
+msgid "Application resubmitted after addressing reviewer feedback."
+msgstr "Pedidu submete fali depois hatan feedback husi revizór."
+
+msgid "Audit Trail"
+msgstr "Rejistu Auditoria"
+
+msgid "Applicant Response"
+msgstr "Resposta Aplkante"
+
+msgid "Applicant Responses"
+msgstr "Resposta Aplikante sira"
+
+msgid "Response Message"
+msgstr "Mensajen Resposta"
+
+msgid "Application Audit Log"
+msgstr "Rejistu Auditoria Pedidu"
+
+msgid "Application Audit Logs"
+msgstr "Rejistu Auditoria Pedidu sira"
+
+msgid "Application Created"
+msgstr "Pedidu Kriadu"
+
+msgid "Application Edited"
+msgstr "Pedidu Editadu"
+
+msgid "Application Submitted"
+msgstr "Pedidu Submete"
+
+msgid "Status Changed"
+msgstr "Estadu Muda"
+
+msgid "Review Added"
+msgstr "Revizaun Aumenta"
+
+msgid "Document Uploaded"
+msgstr "Dokumentu Karega"
+
+msgid "Document Deleted"
+msgstr "Dokumentu Hamoos"
+
+msgid "Applicant Response Added"
+msgstr "Resposta Aplikante Aumenta"
+
+msgid "Inspection Scheduled"
+msgstr "Inspesaun Agendadu"
+
+msgid "Inspection Completed"
+msgstr "Inspesaun Kompletu"
+
+msgid "License Issued"
+msgstr "Lisensa Emitidu"
+
+msgid "Application Resubmitted"
+msgstr "Pedidu Submete Fali"
+
+msgid "Edit Dossier"
+msgstr "Edita Dossier"
+
+msgid "Review threads are closed because the application is no longer awaiting additional information."
+msgstr "Tópiku revizaun taka ona tanba pedidu la hein ona informasaun adisionál."
+

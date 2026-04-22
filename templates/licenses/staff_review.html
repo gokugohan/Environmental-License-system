@@ -25,7 +25,8 @@
                         {% csrf_token %}
                         <div class="mb-3">
                             <label class="form-label fw-semibold">{% trans "Decision / Action" %} <span class="text-danger">*</span></label>
-                            {% render_field form.decision class="form-select" %}
+                            {% render_field form.decision class="form-select" id="id_decision" %}
+                            <div id="decision-nb" class="form-text text-info fw-semibold mt-2" style="display: none;"></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-semibold">{% trans "Comments / Remarks" %} <span class="text-danger">*</span></label>
@@ -75,4 +76,36 @@
         </div>
     </div>
 </div>
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const decisionSelect = document.getElementById('id_decision');
+    const nbDiv = document.getElementById('decision-nb');
+    
+    const decisionExplanations = {
+        'request_info': '{% trans "N.B.: Changes status to Additional Information Required and opens a feedback loop with the applicant." %}',
+        'schedule_inspection': '{% trans "N.B.: Transitions the application into the inspection phase requiring a physical site visit." %}',
+        'approve': '{% trans "N.B.: Formally approves the application in principle (may await fee payment or final sign-off)." %}',
+        'reject': '{% trans "N.B.: Explicitly denies the application for failing to meet requirements." %}',
+        'issue_license': '{% trans "N.B.: Directly issues the license, bypassing intermediate steps." %}',
+        'comment': '{% trans "N.B.: Leaves an internal note. The comment itself may be visible to the applicant if selected, but the resulting thread is strictly internal." %}'
+    };
+
+    function updateNB() {
+        const val = decisionSelect.value;
+        if (val && decisionExplanations[val]) {
+            nbDiv.textContent = decisionExplanations[val];
+            nbDiv.style.display = 'block';
+        } else {
+            nbDiv.style.display = 'none';
+        }
+    }
+
+    if (decisionSelect) {
+        decisionSelect.addEventListener('change', updateNB);
+        updateNB(); // Initialize on page load
+    }
+});
+</script>
+{% endblock %}
 {% endblock %}

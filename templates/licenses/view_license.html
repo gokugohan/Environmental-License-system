@@ -154,6 +154,15 @@
             <a href="{% url 'licenses:application_detail' application.pk %}" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-2"></i>{% trans "Back to Application" %}
             </a>
+            
+            {% if request.user.user_type in 'staff,inspector,admin' and license.is_active %}
+            <a href="{% url 'licenses:renew_license' license.pk %}" class="btn btn-primary">
+                <i class="bi bi-arrow-repeat me-2"></i>{% trans "Renew License" %}
+            </a>
+            <a href="{% url 'licenses:revoke_license' license.pk %}" class="btn btn-danger">
+                <i class="bi bi-slash-circle me-2"></i>{% trans "Revoke License" %}
+            </a>
+            {% endif %}
         </div>
     </div>
 </div>

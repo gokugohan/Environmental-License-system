@@ -23,4 +23,6 @@ class SiteSettingsForm(forms.ModelForm):
             'meta_description_tet':forms.Textarea(attrs={'rows': 3}),
             'terms_and_conditions':forms.Textarea(attrs={'rows': 8}),
             'license_footer_text': forms.Textarea(attrs={'rows': 3}),
+            'registration_start_date': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control'}),
+            'registration_end_date':   forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control'}),
         }

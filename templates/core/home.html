@@ -85,66 +85,275 @@
     </div>
 </section>
 
-<!-- ======= TAXONOMY CARDS ======= -->
-<section class="py-5">
+<!-- ======= REGULATORY LEDGER v2 (Interactive) ======= -->
+<section class="py-5 bg-white">
     <div class="container-fluid px-4">
-        <div class="mb-4">
-            <h3 class="els-section-title">{% trans "Environmental Taxonomy" %}</h3>
-            <!-- prettier-ignore -->
-            <p class="els-section-subtitle mb-0">{% blocktrans %}Categorization of environmental risks and licensing requirements{% endblocktrans %}</p>
-        </div>
+        <!-- ======= OFFICIAL LICENSE NAVIGATOR (Production) ======= -->
+        <div class="els-navigator-panel">
+            <div class="els-navigator-title">
+                <i class="bi bi-compass-fill text-primary"></i>
+                {% trans "Official Regulatory Pathway Finder" %}
+            </div>
+            
+            <p class="text-muted small mb-4">
+                {% trans "To begin your official environmental licensing process, please identify your project industry and activity scale below." %}
+            </p>
 
-        <div class="row g-4">
-            {% for category in categories %}
-            <div class="col-sm-6 col-lg-4">
-                <div class="els-card">
-                    <div class="els-card-body">
-                        <!-- Header -->
-                        <div class="d-flex align-items-center gap-3 mb-3">
-                            <div class="els-card-icon">
-                                <i class="bi {{ category.icon }}"></i>
-                            </div>
-                            <div>
-                                <h6 class="els-card-title">{{ category.localized_name }}</h6>
-                                <!-- prettier-ignore -->
-                                <p class="els-card-subtitle">{{ category.name }}</p>
-                            </div>
+            <div class="row g-4 align-items-center">
+                <!-- Sector Picker -->
+                <div class="col-lg-8">
+                    <div class="els-sector-picker" id="sectorPicker">
+                        {% for category in categories %}
+                        <div class="els-sector-item" data-sector-id="{{ category.id }}" title="{{ category.localized_name }}">
+                            <i class="bi {{ category.icon }}"></i>
+                            <span>{{ category.localized_name }}</span>
                         </div>
-
-                        <!-- Description -->
-                        <p class="els-card-desc">{{ category.localized_description|truncatewords:22 }}</p>
-
-                        <!-- License Types -->
-                        <div>
-                            {% for lt in category.types.all|slice:":3" %}
-                            {% if lt.is_active %}
-                            <div class="els-license-item">
-                                <span class="els-pill els-pill-{{ lt.risk_level }}">{{ lt.get_risk_level_display }}</span>
-                                
-                                <span class="truncate-1">{{ lt.localized_name }}</span>
-                            </div>
-                            {% endif %}
-                            {% endfor %}
-                        </div>
+                        {% endfor %}
                     </div>
+                </div>
 
-                    <div class="els-card-footer">
-                        <a href="{% url 'licenses:apply' %}" class="btn btn-outline-success btn-sm w-100 d-flex justify-content-between align-items-center">
-                            {% trans "Start Application" %}
-                            <i class="bi bi-arrow-right"></i>
-                        </a>
+                <!-- Scale Toggle -->
+                <div class="col-lg-4 text-lg-end">
+                    <div class="els-scale-selector" id="scaleSelector">
+                        <div class="els-scale-option active" data-scale="standard">{% trans "Standard Operation" %}</div>
+                        <div class="els-scale-option" data-scale="major">{% trans "Major Project" %}</div>
                     </div>
                 </div>
             </div>
-            {% empty %}
-            <div class="col-12 text-center py-5">
-                <i class="bi bi-folder-x fs-1 mb-2 d-block" style="opacity: 0.15;"></i>
-                <p class="text-muted">{% trans "No active license taxonomies found." %}</p>
-            </div>
-            {% endfor %}
         </div>
+
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end mb-4 gap-3">
+            <div>
+                <h3 class="els-section-title mb-1">{% trans "Regulatory Ledger" %}</h3>
+                <!-- prettier-ignore -->
+                <p class="els-section-subtitle mb-0">{% blocktrans %}Official categorization of environmental risks and licensing pathways{% endblocktrans %}</p>
+            </div>
+            
+            <!-- Live Search Wrapper (Secondary Discovery) -->
+            <div class="els-ledger-search-wrapper mb-0">
+                <i class="bi bi-search"></i>
+                <input type="text" id="ledgerSearch" class="form-control" 
+                       placeholder="{% trans 'Search specific keyword...' %}" 
+                       aria-label="Search Taxonomy">
+            </div>
+        </div>
+
+        <div class="els-ledger-card border-0">
+            <table class="table els-ledger-table align-middle" id="regulatoryTable">
+                <thead>
+                        <tr>
+                            <th style="width: 25%;">{% trans "Regulatory Sector" %}</th>
+                            <th style="width: 45%;">{% trans "License Identification" %}</th>
+                            <th style="width: 15%;">{% trans "Risk Classification" %}</th>
+                            <th style="width: 15%; text-align: right;">{% trans "Engagement" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category in categories %}
+                        <!-- Sector Group Header (Accordion Toggle) -->
+                        <tr class="els-ledger-group sector-header" data-sector-id="{{ category.id }}">
+                            <td colspan="4">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi {{ category.icon }} sector-icon"></i>
+                                        <span class="text-uppercase tracking-wider tiny-text opacity-50 me-2">{% trans "Sector" %}:</span>
+                                        <span class="sector-name">{{ category.localized_name }}</span>
+                                    </div>
+                                    <i class="bi bi-chevron-down toggle-icon"></i>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        {% for lt in category.types.all %}
+                        {% if lt.is_active %}
+                        <tr class="els-ledger-row sector-row-{{ category.id }}" 
+                            data-risk-level="{{ lt.risk_level }}"
+                            data-search-content="{{ category.localized_name }} {{ lt.localized_name }} {{ lt.name }} {{ lt.localized_description }}">
+                            <td class="ps-5 opacity-50 tiny-text fw-bold">
+                                {{ category.localized_name|default:category.name }}
+                            </td>
+                            <td>
+                                <div class="fw-bold text-slate-900 license-name">{{ lt.localized_name }}</div>
+                                
+                                {% if lt.name != lt.localized_name %}
+                                <div class="text-muted tiny-text mb-1">{{ lt.name }}</div>
+                                {% endif %}
+
+                                {% with desc=lt.adaptive_description %}
+                                {% if desc %}
+                                <div class="text-muted small opacity-75 border-start border-2 ps-2 mt-1" style="font-size: 0.75rem; line-height: 1.4;">
+                                    {{ desc|truncatewords:25 }}
+                                </div>
+                                {% endif %}
+                                {% endwith %}
+                            </td>
+                            <td>
+                                <span class="els-risk-pill badge bg-{{ lt.get_risk_badge }}">
+                                    {{ lt.localized_risk }}
+                                </span>
+                            </td>
+                            <td style="text-align: right;">
+                                <a href="{% url 'licenses:apply' %}?license_type={{ lt.id }}" class="btn btn-outline-success btn-sm px-3 rounded-pill fw-bold">
+                                    {% trans "Proceed" %} <i class="bi bi-arrow-right-short ms-1"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                        
+                        {% empty %}
+                        <tr id="emptyState">
+                            <td colspan="4" class="text-center py-5">
+                                <i class="bi bi-folder-x fs-1 mb-2 d-block opacity-10"></i>
+                                <p class="text-muted small">{% trans "No active license taxonomies found." %}</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+        </table>
     </div>
 </section>
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('ledgerSearch');
+    const table = document.getElementById('regulatoryTable');
+    const sectorHeaders = document.querySelectorAll('.sector-header');
+    const allRows = document.querySelectorAll('.els-ledger-row');
+    const sectorItems = document.querySelectorAll('.els-sector-item');
+    const scaleOptions = document.querySelectorAll('.els-scale-option');
+
+    let currentSectorFilter = null;
+    let currentScaleFilter = 'standard'; // Default scale
+
+    // ── TRIAGE ENGINE: SECTOR SELECTION ──────────────────
+    sectorItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const sectorId = this.getAttribute('data-sector-id');
+            
+            // Toggle active state
+            if (this.classList.contains('active')) {
+                this.classList.remove('active');
+                currentSectorFilter = null;
+            } else {
+                sectorItems.forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                currentSectorFilter = sectorId;
+            }
+
+            applyTriage();
+
+            // Smooth scroll to the sector header if selected
+            if (currentSectorFilter) {
+                const targetHeader = document.querySelector(`.sector-header[data-sector-id="${sectorId}"]`);
+                if (targetHeader) {
+                    targetHeader.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    // Briefly highlight the header
+                    targetHeader.style.background = '#f1f5f9';
+                    setTimeout(() => targetHeader.style.background = '', 1000);
+                }
+            }
+        });
+    });
+
+    // ── TRIAGE ENGINE: SCALE SELECTION ───────────────────
+    scaleOptions.forEach(opt => {
+        opt.addEventListener('click', function() {
+            scaleOptions.forEach(o => o.classList.remove('active'));
+            this.classList.add('active');
+            currentScaleFilter = this.getAttribute('data-scale');
+            applyTriage();
+        });
+    });
+
+    // ── SEARCH LOGIC (SECONDARY) ─────────────────────────
+    searchInput.addEventListener('input', function(e) {
+        // When searching manually, we clear the triage items
+        if (e.target.value.trim() !== '') {
+            sectorItems.forEach(i => i.classList.remove('active'));
+            currentSectorFilter = null;
+        }
+        applyTriage();
+    });
+
+    // ── MASTER FILTER LOGIC ─────────────────────────────
+    function applyTriage() {
+        const query = searchInput.value.toLowerCase().trim();
+        const activeSectors = new Set();
+        
+        allRows.forEach(row => {
+            const rowSectorId = row.className.match(/sector-row-(\d+)/)[1];
+            const riskLevel = row.getAttribute('data-risk-level');
+            const searchContent = row.getAttribute('data-search-content').toLowerCase();
+            
+            let isVisible = true;
+
+            // 1. Sector Filter
+            if (currentSectorFilter && rowSectorId !== currentSectorFilter) {
+                isVisible = false;
+            }
+
+            // 2. Scale Filter (Map Scale to Risk Level)
+            if (currentScaleFilter === 'major') {
+                // Major projects only see high risk
+                if (riskLevel !== 'high' && riskLevel !== 'very_high') isVisible = false;
+            } else if (currentScaleFilter === 'standard') {
+                // Standard projects see low/medium
+                if (riskLevel !== 'low' && riskLevel !== 'medium') isVisible = false;
+            }
+
+            // 3. Search Filter
+            if (query !== '' && !searchContent.includes(query)) {
+                isVisible = false;
+            }
+
+            // Apply visibility and highlighting
+            if (isVisible) {
+                row.classList.remove('is-hidden');
+                activeSectors.add(rowSectorId);
+                
+                // Add highlight if triage is active
+                if (currentSectorFilter || query !== '') row.classList.add('els-highlight-row');
+                else row.classList.remove('els-highlight-row');
+            } else {
+                row.classList.add('is-hidden');
+                row.classList.remove('els-highlight-row');
+            }
+        });
+
+        // Sync Headers
+        sectorHeaders.forEach(header => {
+            const id = header.getAttribute('data-sector-id');
+            if (activeSectors.has(id)) {
+                header.style.display = '';
+                header.classList.remove('is-collapsed');
+            } else {
+                header.style.display = 'none';
+            }
+        });
+    }
+
+    // ── ACCORDION LOGIC (MANUAL TOGGLE) ──────────────────
+    sectorHeaders.forEach(header => {
+        header.addEventListener('click', function() {
+            // Don't toggle manually if a filter is active
+            if (currentSectorFilter || searchInput.value.trim() !== '') return;
+
+            const sectorId = this.getAttribute('data-sector-id');
+            const rows = document.querySelectorAll(`.sector-row-${sectorId}`);
+            const isCollapsed = this.classList.toggle('is-collapsed');
+
+            rows.forEach(row => {
+                if (isCollapsed) row.classList.add('is-hidden');
+                else row.classList.remove('is-hidden');
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
 
 <!-- ======= WORKFLOW PIPELINE ======= -->
 <section class="els-workflow">
