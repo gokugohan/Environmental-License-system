@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "User Manual & Handbook" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-5">
+    <!-- Header Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8">
+            <h1 class="display-5 fw-bold text-dark mb-3">{% trans "User Manual & System Handbook" %}</h1>
+            <p class="lead text-muted">
+                {% trans "Welcome to the Environmental Licensing System (ELS) Handbook. This guide provides comprehensive instructions for proponents and authorized staff on navigating the environmental compliance pipeline in Timor-Leste." %}
+            </p>
+        </div>
+        <div class="col-lg-4 d-flex align-items-center justify-content-lg-end">
+            <div class="badge bg-primary-subtle text-primary p-3 rounded-pill">
+                <i class="bi bi-journal-text me-2"></i> {% trans "Current Version: v2.1.0" %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Sticky Sidebar Navigation -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 100px;">
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush rounded-3">
+                        <a href="#overview" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
+                            <i class="bi bi-info-circle text-primary"></i> {% trans "1. System Overview" %}
+                        </a>
+                        <a href="#getting-started" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
+                            <i class="bi bi-door-open text-primary"></i> {% trans "2. Getting Started" %}
+                        </a>
+                        <a href="#licensing-process" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
+                            <i class="bi bi-diagram-3 text-primary"></i> {% trans "3. The Licensing Process" %}
+                        </a>
+                        <a href="#dashboard" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
+                            <i class="bi bi-speedometer2 text-primary"></i> {% trans "4. Managing Dashboard" %}
+                        </a>
+                        <a href="#spatial-data" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
+                            <i class="bi bi-geo-alt text-primary"></i> {% trans "5. Spatial & GIS Data" %}
+                        </a>
+                        <a href="#proponent-guide" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
+                            <i class="bi bi-person-walking text-primary"></i> {% trans "7. Proponent Walkthrough" %}
+                        </a>
+                        <a href="#staff-guide" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
+                            <i class="bi bi-person-badge text-primary"></i> {% trans "8. Staff & Inspector Guide" %}
+                        </a>
+                        <a href="#support" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
+                            <i class="bi bi-headset text-primary"></i> {% trans "9. Support & FAQ" %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Section -->
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-5">
+                    
+                    <!-- 1. Overview -->
+                    <section id="overview" class="mb-5">
+                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-info-circle"></i></span>
+                            {% trans "1. System Overview" %}
+                        </h3>
+                        <p>{% trans "The Environmental Licensing System (ELS) is the official digital portal for the administration of environmental compliance in Timor-Leste. It centralizes project registration, risk categorization, site inspections, and the issuance of formal environmental licenses." %}</p>
+                        <div class="alert alert-info border-0 shadow-sm d-flex gap-3 mt-4">
+                            <i class="bi bi-shield-check fs-4"></i>
+                            <div>
+                                <h6 class="fw-bold mb-1">{% trans "Institutional Integrity" %}</h6>
+                                <p class="mb-0 small">{% trans "ELS ensures all dossiers are processed according to national environmental legislation, maintaining a transparent audit trail for every application." %}</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="my-5 opacity-10">
+
+                    <!-- 2. Getting Started -->
+                    <section id="getting-started" class="mb-5">
+                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-door-open"></i></span>
+                            {% trans "2. Getting Started" %}
+                        </h3>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="p-4 bg-light rounded-4 h-100">
+                                    <h6 class="fw-bold text-uppercase tiny-text tracking-wider opacity-50 mb-3">{% trans "Registration" %}</h6>
+                                    <p class="small">{% trans "Applicants must register using their official identity details. For proponents representing companies, ensure the organization field is correctly populated to enable institutional tracking." %}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-4 bg-light rounded-4 h-100">
+                                    <h6 class="fw-bold text-uppercase tiny-text tracking-wider opacity-50 mb-3">{% trans "Authentication" %}</h6>
+                                    <p class="small">{% trans "Access is secured via individual credentials. Staff and Inspectors will be assigned roles and jurisdictions by the System Administrator." %}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="my-5 opacity-10">
+
+                    <!-- 3. Licensing Process -->
+                    <section id="licensing-process" class="mb-5">
+                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-diagram-3"></i></span>
+                            {% trans "3. The Licensing Process" %}
+                        </h3>
+                        
+                        <div class="els-pipeline-vertical">
+                            <!-- Step 1 -->
+                            <div class="d-flex gap-4 mb-5">
+                                <div class="els-step-circle">1</div>
+                                <div>
+                                    <h5 class="fw-bold mb-2">{% trans "Risk Categorization" %}</h5>
+                                    <p class="text-muted">{% trans "Select the category that best matches your project scope. The system will automatically determine the initial risk level (Low, Medium, High, or Very High) which dictates the required documentation and fees." %}</p>
+                                </div>
+                            </div>
+                            <!-- Step 2 -->
+                            <div class="d-flex gap-4 mb-5">
+                                <div class="els-step-circle">2</div>
+                                <div>
+                                    <h5 class="fw-bold mb-2">{% trans "Dossier Submission" %}</h5>
+                                    <p class="text-muted">{% trans "Complete the digital application form. You must provide precise geographic coordinates (Latitude/Longitude) and upload mandatory documents such as the Project Proposal and Environmental Impact Reports." %}</p>
+                                </div>
+                            </div>
+                            <!-- Step 3 -->
+                            <div class="d-flex gap-4 mb-5">
+                                <div class="els-step-circle">3</div>
+                                <div>
+                                    <h5 class="fw-bold mb-2">{% trans "Review & Field Verification" %}</h5>
+                                    <p class="text-muted">{% trans "Technical staff will review your documentation. If compliant, an official inspection will be scheduled. Inspectors will verify site conditions and proponent information against the submitted dossier." %}</p>
+                                </div>
+                            </div>
+                            <!-- Step 4 -->
+                            <div class="d-flex gap-4">
+                                <div class="els-step-circle">4</div>
+                                <div>
+                                    <h5 class="fw-bold mb-2">{% trans "Final Certification" %}</h5>
+                                    <p class="text-muted">{% trans "Upon a successful inspection outcome and director approval, the system will generate your secure Environmental License, which can be downloaded and printed directly from your portal." %}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="my-5 opacity-10">
+
+                    <!-- 4. Dashboard -->
+                    <section id="dashboard" class="mb-5">
+                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-speedometer2"></i></span>
+                            {% trans "4. Managing Your Dashboard" %}
+                        </h3>
+                        <p>{% trans "Your Control Center provides a real-time ledger of all your applications. You can track status badges such as:" %}</p>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <span class="badge bg-primary w-100 p-2 mb-2">{% trans "Submitted" %}</span>
+                                <p class="tiny-text opacity-70 px-2">{% trans "The dossier is awaiting technical screening." %}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <span class="badge bg-warning text-dark w-100 p-2 mb-2">{% trans "Add. Info Required" %}</span>
+                                <p class="tiny-text opacity-70 px-2">{% trans "You must revise your data or upload more documents." %}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <span class="badge bg-info text-dark w-100 p-2 mb-2">{% trans "Inspection Scheduled" %}</span>
+                                <p class="tiny-text opacity-70 px-2">{% trans "Prepare for the field verification team." %}</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="my-5 opacity-10">
+
+                    <!-- 5. Spatial Data -->
+                    <section id="spatial-data" class="mb-5">
+                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-geo-alt"></i></span>
+                            {% trans "5. Spatial & GIS Data" %}
+                        </h3>
+                        <p>{% trans "Accurate geographic data is mandatory. The integrated Spatial Map allows staff to visualize projects in their regional context, ensuring no overlaps with protected areas or other administrative boundaries." %}</p>
+                        <div class="p-4 border border-dashed rounded-4 text-center mt-4">
+                            <div class="mb-3"><i class="bi bi-pin-map fs-1 opacity-20"></i></div>
+                            <p class="mb-0 text-muted">{% trans "Ensure your GPS coordinates are in Decimal Degrees format (e.g., -8.556, 125.578)." %}</p>
+                        </div>
+                    </section>
+
+                    <hr class="my-5 opacity-10">
+
+                    <!-- 7. Proponent Walkthrough -->
+                    <section id="proponent-guide" class="mb-5">
+                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-person-walking"></i></span>
+                            {% trans "7. Proponent Walkthrough" %}
+                        </h3>
+                        <div class="accordion border-0 shadow-sm" id="proponentSteps">
+                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#propStep1">
+                                        {% trans "Step 1: Initiation & Project Classification" %}
+                                    </button>
+                                </h2>
+                                <div id="propStep1" class="accordion-collapse collapse" data-bs-parent="#proponentSteps">
+                                    <div class="accordion-body text-muted small">
+                                        <p>{% trans "Navigate to 'New Application'. Select the license category (e.g., Building & Construction). The system will show the initial risk level and mandatory dossier requirements." %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#propStep2">
+                                        {% trans "Step 2: Geographic Pinning" %}
+                                    </button>
+                                </h2>
+                                <div id="propStep2" class="accordion-collapse collapse" data-bs-parent="#proponentSteps">
+                                    <div class="accordion-body text-muted small">
+                                        <p>{% trans "On the map, click the exact location of your project. The system will capture the Latitude and Longitude. Ensure the Municipality, Administrative Post, and Suku dropdowns match the location accurately." %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#propStep3">
+                                        {% trans "Step 3: Dossier Upload" %}
+                                    </button>
+                                </h2>
+                                <div id="propStep3" class="accordion-collapse collapse" data-bs-parent="#proponentSteps">
+                                    <div class="accordion-body text-muted small">
+                                        <p>{% trans "Upload high-quality PDF scans of all required documents (Environmental Impact Assessment, Land Titles, Company registration). Incomplete dossiers will be returned by the review team." %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#propStep4">
+                                        {% trans "Step 4: Formal Submission & Fees" %}
+                                    </button>
+                                </h2>
+                                <div id="propStep4" class="accordion-collapse collapse" data-bs-parent="#proponentSteps">
+                                    <div class="accordion-body text-muted small">
+                                        <p>{% trans "Click 'Submit Dossier'. You will receive a unique Reference Number (e.g., ELS-2024-0042). Track the status on your Dashboard for updates on when to proceed with fee payments." %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="my-5 opacity-10">
+
+                    <!-- 8. Staff Guide -->
+                    <section id="staff-guide" class="mb-5">
+                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-person-badge"></i></span>
+                            {% trans "8. Staff & Inspector Guide" %}
+                        </h3>
+                        <div class="accordion border-0 shadow-sm" id="staffSteps">
+                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#staffStep1">
+                                        {% trans "Stage 1: Technical Screening" %}
+                                    </button>
+                                </h2>
+                                <div id="staffStep1" class="accordion-collapse collapse" data-bs-parent="#staffSteps">
+                                    <div class="accordion-body text-muted small">
+                                        <p>{% trans "Access the 'Institutional Dashboard'. Open dossiers with 'Submitted' status. Review project classification and verify that all uploaded documents meet institutional standards." %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#staffStep2">
+                                        {% trans "Stage 2: Feedback & Scheduling" %}
+                                    </button>
+                                </h2>
+                                <div id="staffStep2" class="accordion-collapse collapse" data-bs-parent="#staffSteps">
+                                    <div class="accordion-body text-muted small">
+                                        <p>{% trans "Use 'Request Info' to return dossiers with errors. If compliant, use 'Schedule Inspection' to assign an official date for the field verification team." %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#staffStep3">
+                                        {% trans "Stage 3: Inspection Reporting" %}
+                                    </button>
+                                </h2>
+                                <div id="staffStep3" class="accordion-collapse collapse" data-bs-parent="#staffSteps">
+                                    <div class="accordion-body text-muted small">
+                                        <p>{% trans "After the site visit, inspectors must log their report within the system, including Key Findings and Final Recommendation (Pass/Fail/Conditional)." %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#staffStep4">
+                                        {% trans "Stage 4: License Issuance" %}
+                                    </button>
+                                </h2>
+                                <div id="staffStep4" class="accordion-collapse collapse" data-bs-parent="#staffSteps">
+                                    <div class="accordion-body text-muted small">
+                                        <p>{% trans "Senior staff verify the inspection report and finalize the approval. Clicking 'Issue License' triggers the generation of the official cryptographic certificate." %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="my-5 opacity-10">
+
+                    <!-- 9. Support -->
+                    <section id="support" class="mb-4">
+                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-headset"></i></span>
+                            {% trans "9. Support & Technical Assistance" %}
+                        </h3>
+                        <p>{% trans "If you encounter technical issues or have legal questions regarding your categorization, please use the contact channels below:" %}</p>
+                        <div class="list-group list-group-flush mt-4">
+                            <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center py-3">
+                                <div>
+                                    <h6 class="mb-0 fw-bold">{% trans "Technical Helpdesk" %}</h6>
+                                    <span class="tiny-text opacity-60">{% trans "Portal errors and access issues" %}</span>
+                                </div>
+                                <span class="text-primary fw-medium">helpdesk@els.gov.tl</span>
+                            </div>
+                            <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center py-3">
+                                <div>
+                                    <h6 class="mb-0 fw-bold">{% trans "Legal Compliance" %}</h6>
+                                    <span class="tiny-text opacity-60">{% trans "Clarifications on Categorization" %}</span>
+                                </div>
+                                <span class="text-primary fw-medium">legal@anla.gov.tl</span>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+            
+            <div class="text-center mt-5 mb-4">
+                <p class="text-muted small">{% trans "© 2024 Environmental Licensing System | Integrated Management Portal" %}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .els-step-circle {
+        width: 32px;
+        height: 32px;
+        background: var(--els-primary);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        flex-shrink: 0;
+        margin-top: 4px;
+        box-shadow: 0 4px 6px -1px var(--els-primary)40;
+    }
+    .els-pipeline-vertical {
+        position: relative;
+        padding-left: 16px;
+    }
+    .els-pipeline-vertical::before {
+        content: '';
+        position: absolute;
+        left: 16px;
+        top: 32px;
+        bottom: 0;
+        width: 2px;
+        background: #eee;
+        z-index: 0;
+    }
+    .els-pipeline-vertical > div {
+        position: relative;
+        z-index: 1;
+    }
+    .border-dashed {
+        border-style: dashed !important;
+    }
+    .ls-1 { letter-spacing: 1px; }
+    .tiny-text { font-size: 0.7rem; }
+    .tracking-wider { letter-spacing: 0.1em; }
+</style>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'emails/base.html' %}
+{% block subject %}License Expiry Notice – {{ days_remaining }} Days Remaining{% endblock %}
+{% block content %}
+<h2>⚠️ Your Environmental License is Expiring Soon</h2>
+<p>Dear <strong>{{ application.contact_person }}</strong>,</p>
+<p>This is an automated reminder that your environmental license will expire in <strong>{{ days_remaining }} day{{ days_remaining|pluralize }}</strong>.
+Please begin the renewal process as soon as possible to avoid any lapse in authorization.</p>
+
+<div style="background:#fff8e1;border:2px solid #f9a825;border-radius:8px;padding:20px;text-align:center;margin:20px 0;">
+  <p style="margin:0 0 4px;color:#555;font-size:.85rem;">LICENSE NUMBER</p>
+  <p style="margin:0;font-size:1.6rem;font-weight:800;color:#1b5e20;font-family:monospace;letter-spacing:2px;">{{ license.license_number }}</p>
+  <p style="margin:8px 0 0;color:#e65100;font-size:.9rem;font-weight:600;">Expires: {{ license.expiry_date|date:"d F Y" }}</p>
+</div>
+
+<table class="info-table">
+  <tr><td>Application #</td><td>{{ application.application_number }}</td></tr>
+  <tr><td>Project</td><td>{{ application.project_name }}</td></tr>
+  <tr><td>License Type</td><td>{{ application.license_type.name }}</td></tr>
+  <tr><td>Issue Date</td><td>{{ license.issued_date|date:"d F Y" }}</td></tr>
+  <tr><td>Expiry Date</td><td><strong style="color:#c62828;">{{ license.expiry_date|date:"d F Y" }}</strong></td></tr>
+  <tr><td>Days Remaining</td><td><strong style="color:#c62828;">{{ days_remaining }}</strong></td></tr>
+</table>
+
+<p>To apply for renewal, please log in to the licensing portal and submit a renewal application before the expiry date.
+Operating without a valid environmental license may result in penalties and project suspension.</p>
+
+<div style="background:#ffebee;border-left:4px solid #c62828;padding:12px 18px;border-radius:4px;margin:18px 0;font-size:.85rem;">
+  ⚠️ <strong>Action Required:</strong> Contact {{ site_settings.contact_email }} or call {{ site_settings.contact_phone }}
+  if you have questions about the renewal process.
+</div>
+{% endblock %}

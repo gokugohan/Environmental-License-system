@@ -47,9 +47,7 @@
                                 <tbody>
                                     <tr>
                                         <td class="text-muted py-1">{% trans "License Holder:" %}</td>
-                                        <td class="fw-semibold py-1">{{
-                                            application.company_name|default:application.applicant.get_full_name_or_username
-                                            }}</td>
+                                        <td class="fw-semibold py-1">{{ application.company_name|default:application.applicant.get_full_name_or_username}}</td>
                                     </tr>
                                     <tr>
                                         <td class="text-muted py-1">{% trans "License Type:" %}</td>
@@ -133,12 +131,13 @@
                 <!-- Footer Signature -->
                 <div class="text-center border-top pt-4 mt-2">
                     <p class="text-muted small mb-1">
-                        {% blocktrans with site_name=site_settings.name institution=site_settings.institution %}This license is issued by the {{ site_name }} of the {{ institution }}.{% endblocktrans %}
+                        {% blocktrans with site_name=site_settings.name institution=site_settings.institution %}This
+                        license is issued by the {{ site_name }} of the {{ institution }}.{% endblocktrans %}
                     </p>
                     <p class="text-muted small mb-0">
                         <i class="bi bi-shield-check text-success me-1"></i>
-                        {% trans "Verify this license at:" %} <strong>anla.gov.tl/verify/{{ license.license_number
-                            }}</strong>
+                        {% trans "Verify this license at:" %}
+                        <strong>anla.gov.tl/verify/{{license.license_number}}</strong>
                     </p>
                 </div>
             </div>

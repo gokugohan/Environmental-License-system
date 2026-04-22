@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 from django.db.models import Q, Count, Case, When, IntegerField
 from django.http import HttpResponse, JsonResponse
+from django.core.paginator import Paginator
 from .models import (
     LicenseApplication, ApplicationDocument, ApplicationReview,
     Inspection, IssuedLicense, LicenseType, LicenseCategory,
@@ -18,16 +19,22 @@ from .notifications import (
     notify_inspection_scheduled, notify_license_issued,
 )
 from .pdf import generate_license_pdf, generate_application_pdf
+from .workflow import can_transition, get_blocked_message
 
 
-def is_staff(user):
+def is_staff_member(user):
+    """Return True if the user has any staff-level role.
+
+    NOTE: Named is_staff_member (not is_staff) to avoid shadowing Django's
+    built-in AbstractUser.is_staff boolean field.
+    """
     return user.user_type in ['staff', 'inspector', 'admin']
 
 
 @login_required
 def dashboard(request):
     user = request.user
-    if is_staff(user):
+    if is_staff_member(user):
         return redirect('licenses:staff_dashboard')
 
     # Applicant dashboard
@@ -55,7 +62,7 @@ def dashboard(request):
 
 @login_required
 def staff_dashboard(request):
-    if not is_staff(request.user):
+    if not is_staff_member(request.user):
         return redirect('licenses:dashboard')
 
     search_form = ApplicationSearchForm(request.GET)
@@ -100,8 +107,15 @@ def staff_dashboard(request):
         status='scheduled'
     ).select_related('application', 'inspector')
 
+    # Paginate results – 25 per page
+    paginator = Paginator(applications, 25)
+    page_number = request.GET.get('page', 1)
+    page_obj = paginator.get_page(page_number)
+
     context = {
-        'applications': applications[:50],
+        'applications': page_obj,
+        'page_obj': page_obj,
+        'is_paginated': paginator.num_pages > 1,
         'search_form': search_form,
         'stats': stats,
         'today_inspections': today_inspections,
@@ -151,20 +165,20 @@ def application_detail(request, pk):
     )
 
     # Access control
-    if not is_staff(request.user) and application.applicant != request.user:
+    if not is_staff_member(request.user) and application.applicant != request.user:
         messages.error(request, _('You do not have permission to view this application.'))
         return redirect('licenses:dashboard')
 
     reviews = application.reviews.select_related('reviewer').filter(is_visible_to_applicant=True)
-    if is_staff(request.user):
+    if is_staff_member(request.user):
         reviews = application.reviews.select_related('reviewer').all()
 
     inspections = application.inspections.select_related('inspector').all()
     issued_license = getattr(application, 'issued_license', None)
 
-    # Document upload for applicant
+    # Document upload for applicant and staff when editable
     doc_form = None
-    if application.can_be_edited() or is_staff(request.user):
+    if application.can_be_edited():
         if request.method == 'POST' and 'upload_document' in request.POST:
             doc_form = ApplicationDocumentForm(request.POST, request.FILES)
             if doc_form.is_valid():
@@ -183,7 +197,7 @@ def application_detail(request, pk):
         'inspections': inspections,
         'issued_license': issued_license,
         'doc_form': doc_form,
-        'is_staff': is_staff(request.user),
+        'is_staff': is_staff_member(request.user),
     }
     return render(request, 'licenses/application_detail.html', context)
 
@@ -192,7 +206,7 @@ def application_detail(request, pk):
 def application_edit(request, pk):
     application = get_object_or_404(LicenseApplication, pk=pk)
 
-    if application.applicant != request.user and not is_staff(request.user):
+    if application.applicant != request.user and not is_staff_member(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -220,7 +234,7 @@ def application_edit(request, pk):
 def submit_application(request, pk):
     application = get_object_or_404(LicenseApplication, pk=pk)
 
-    if application.applicant != request.user:
+    if application.applicant != request.user and not is_staff_member(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -247,11 +261,11 @@ def delete_document(request, pk, doc_pk):
     application = get_object_or_404(LicenseApplication, pk=pk)
     doc = get_object_or_404(ApplicationDocument, pk=doc_pk, application=application)
 
-    if application.applicant != request.user and not is_staff(request.user):
+    if application.applicant != request.user and not is_staff_member(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:application_detail', pk=pk)
 
-    if not application.can_be_edited() and not is_staff(request.user):
+    if not application.can_be_edited() and not is_staff_member(request.user):
         messages.warning(request, _('Cannot delete documents from submitted applications.'))
         return redirect('licenses:application_detail', pk=pk)
 
@@ -265,7 +279,7 @@ def delete_document(request, pk, doc_pk):
 
 @login_required
 def staff_review(request, pk):
-    if not is_staff(request.user):
+    if not is_staff_member(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -274,6 +288,18 @@ def staff_review(request, pk):
     if request.method == 'POST':
         form = ApplicationReviewForm(request.POST)
         if form.is_valid():
+            decision = form.cleaned_data['decision']
+
+            # ── Workflow guard: block illegal transitions ──────────────────────
+            if not can_transition(application.status, decision):
+                messages.error(
+                    request,
+                    _('Action not allowed: %(reason)s') % {
+                        'reason': get_blocked_message(application.status)
+                    },
+                )
+                return redirect('licenses:application_detail', pk=pk)
+
             review = form.save(commit=False)
             review.application = application
             review.reviewer = request.user
@@ -308,7 +334,7 @@ def staff_review(request, pk):
 
 @login_required
 def schedule_inspection(request, pk):
-    if not is_staff(request.user):
+    if not is_staff_member(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -335,15 +361,48 @@ def schedule_inspection(request, pk):
 
 
 @login_required
+def reschedule_inspection(request, inspection_pk):
+    if not is_staff_member(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    inspection = get_object_or_404(Inspection.objects.select_related('application'), pk=inspection_pk)
+    application = inspection.application
+
+    if inspection.status != 'scheduled':
+        messages.error(request, _('Only scheduled inspections can be rescheduled.'))
+        return redirect('licenses:application_detail', pk=application.pk)
+
+    if request.method == 'POST':
+        form = InspectionForm(request.POST, instance=inspection)
+        if form.is_valid():
+            form.save()
+            messages.success(request, _('Inspection rescheduled successfully.'))
+            return redirect('licenses:application_detail', pk=application.pk)
+    else:
+        form = InspectionForm(instance=inspection)
+
+    return render(request, 'licenses/schedule_inspection.html', {
+        'form': form,
+        'application': application,
+        'is_reschedule': True,
+    })
+
+
+@login_required
 def submit_inspection_report(request, inspection_pk):
     inspection = get_object_or_404(
         Inspection.objects.select_related('application', 'inspector'),
         pk=inspection_pk,
     )
 
-    if not is_staff(request.user) and request.user != inspection.inspector:
+    if not is_staff_member(request.user) and request.user != inspection.inspector:
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
+
+    if not inspection.can_submit_report:
+        messages.error(request, _('Inspection report cannot be submitted before the scheduled date.'))
+        return redirect('licenses:application_detail', pk=inspection.application.pk)
 
     if request.method == 'POST':
         form = InspectionReportForm(request.POST, instance=inspection)
@@ -369,7 +428,7 @@ def submit_inspection_report(request, inspection_pk):
 
 @login_required
 def issue_license(request, pk):
-    if not is_staff(request.user):
+    if not is_staff_member(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -428,7 +487,7 @@ def view_license(request, pk):
     )
     application = license_obj.application
 
-    if not is_staff(request.user) and application.applicant != request.user:
+    if not is_staff_member(request.user) and application.applicant != request.user:
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -448,7 +507,7 @@ def my_licenses(request):
 
 @login_required
 def application_list(request):
-    if is_staff(request.user):
+    if is_staff_member(request.user):
         return redirect('licenses:staff_dashboard')
     applications = LicenseApplication.objects.filter(
         applicant=request.user
@@ -481,7 +540,7 @@ def download_license_pdf(request, pk):
     )
     application = license_obj.application
 
-    if not is_staff(request.user) and application.applicant != request.user:
+    if not is_staff_member(request.user) and application.applicant != request.user:
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -500,7 +559,7 @@ def download_application_pdf(request, pk):
         pk=pk,
     )
 
-    if not is_staff(request.user) and application.applicant != request.user:
+    if not is_staff_member(request.user) and application.applicant != request.user:
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -519,7 +578,7 @@ def map_view(request):
     from apps.core.models import SiteSettings
     ss = SiteSettings.get()
 
-    if is_staff(request.user):
+    if is_staff_member(request.user):
         applications = LicenseApplication.objects.select_related(
             'license_type', 'license_type__category', 'applicant',
         ).exclude(latitude=None).exclude(longitude=None)

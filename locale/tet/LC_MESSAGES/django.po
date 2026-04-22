@@ -10,8 +10,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# ──────────────────────────────────────────────────────────
+# NAVIGATION & BASE
+# ──────────────────────────────────────────────────────────
+
 msgid "Home"
-msgstr "Uma-laran"
+msgstr "Baranda"
 
 msgid "Dashboard"
 msgstr "Painel"
@@ -52,8 +56,42 @@ msgstr "Kona-ba ANLA"
 msgid "Contact Us"
 msgstr "Kontaktu Ho Ami"
 
+msgid "Language"
+msgstr "Lian"
+
+msgid "Select Language"
+msgstr "Hili Lian"
+
+msgid "Portal"
+msgstr "Portal"
+
+msgid "Information"
+msgstr "Informasaun"
+
+msgid "Support"
+msgstr "Apoiu"
+
+msgid "Get Started"
+msgstr "Hahú Agora"
+
+msgid "Site Settings"
+msgstr "Konfigurasaun Site"
+
+msgid "Admin Panel"
+msgstr "Painel Administrasaun"
+
+msgid "All rights reserved."
+msgstr "Direitu hotu-hotu rezervadu."
+
+msgid "Spatial Map"
+msgstr "Mapa Espasial"
+
+# ──────────────────────────────────────────────────────────
+# INSTITUTIONAL & BRANDING
+# ──────────────────────────────────────────────────────────
+
 msgid "ANLA – Environmental Licensing"
-msgstr "ANLA – Lisensamentu Ambiental"
+msgstr "ANLA – Lisensiamentu Ambiental"
 
 msgid "Timor-Leste"
 msgstr "Timor-Leste"
@@ -62,13 +100,75 @@ msgid "Republic of Timor-Leste – Repúblika Demokrátika Timor-Leste"
 msgstr "Repúblika Demokrátika Timor-Leste"
 
 msgid "Autoridade Nacional de Licenciamento Ambiental"
-msgstr "Autoridade Nasional ba Lisensamentu Ambiental"
+msgstr "Autoridade Nasional ba Lisensiamentu Ambiental"
 
 msgid "National Environmental Licensing Authority"
-msgstr "Autoridade Nasional ba Lisensamentu Ambiental"
+msgstr "Autoridade Nasional ba Lisensiamentu Ambiental"
 
 msgid "Environmental Protection"
 msgstr "Proteksaun Ambiental"
+
+msgid "REPUBLIC OF TIMOR-LESTE"
+msgstr "REPÚBLIKA TIMOR-LESTE"
+
+msgid "ENVIRONMENTAL LICENSE"
+msgstr "LISENSA AMBIENTAL"
+
+msgid "Lisensa Ambiental | Licença Ambiental"
+msgstr "Lisensa Ambiental | Licença Ambiental"
+
+# ──────────────────────────────────────────────────────────
+# HOME PAGE
+# ──────────────────────────────────────────────────────────
+
+msgid "Official Portal"
+msgstr "Portal Ofisiál"
+
+msgid "Apply for environmental licenses online, track your application status, and receive your license digitally."
+msgstr "Hato'o pedidu ba lisensa ambiental online, akompanya estadu pedidu nian, no simu ita nia lisensa dijitalmente."
+
+msgid "New License Application"
+msgstr "Pedidu Lisensa Foun"
+
+msgid "My Control Center"
+msgstr "Ha'u nia Sentru Kontrolu"
+
+msgid "Start New Application"
+msgstr "Hahú Pedidu Foun"
+
+msgid "Check Status"
+msgstr "Verifika Estadu"
+
+msgid "Submissions"
+msgstr "Submisaun sira"
+
+msgid "Categories"
+msgstr "Kategorias"
+
+msgid "System Operational"
+msgstr "Sistema Operasional"
+
+msgid "Environmental Taxonomy"
+msgstr "Taxonomia Ambiental"
+
+msgid "Start Application"
+msgstr "Hahú Pedidu"
+
+msgid "No active license taxonomies found."
+msgstr "La hetan taxonomia lisensa ativa."
+
+msgid "Regulatory Workflow"
+msgstr "Fluxu Regulamentar"
+
+msgid "Identification"
+msgstr "Identifikasaun"
+
+msgid "Certification"
+msgstr "Sertifikasaun"
+
+# ──────────────────────────────────────────────────────────
+# APPLICATION FORM
+# ──────────────────────────────────────────────────────────
 
 msgid "Apply for License"
 msgstr "Hato'o Pedidu ba Lisensa"
@@ -76,17 +176,153 @@ msgstr "Hato'o Pedidu ba Lisensa"
 msgid "Apply Now"
 msgstr "Hato'o Agora"
 
-msgid "New Application"
-msgstr "Pedidu Foun"
-
-msgid "My Dashboard"
-msgstr "Ha'u nia Painel"
-
 msgid "Submit Application"
 msgstr "Hato'o Pedidu"
 
 msgid "Submit Your First Application"
 msgstr "Hato'o Ita nia Pedidu Primeiru"
+
+msgid "Edit Application"
+msgstr "Edita Pedidu"
+
+msgid "New Dossier"
+msgstr "Dossiê Foun"
+
+msgid "Control Center"
+msgstr "Sentru Kontrolu"
+
+msgid "Modify Record"
+msgstr "Modifika Rejistu"
+
+msgid "New Environmental Dossier"
+msgstr "Dossiê Ambiental Foun"
+
+msgid "Dossier Modification"
+msgstr "Modifikasaun Dossiê"
+
+msgid "Environmental Licensing Dossier"
+msgstr "Dossiê Lisensiamentu Ambiental"
+
+msgid "Provide precise technical details for environmental risk assessment."
+msgstr "Fornese detalle tékniku presizu ba avaliasaun risku ambiental."
+
+msgid "Project Classification"
+msgstr "Klasifikasaun Projetu"
+
+msgid "Regulatory License Type"
+msgstr "Tipu Lisensa Regulamentar"
+
+msgid "Geo-Spatial & Project Data"
+msgstr "Dadus Geo-Espasial no Projetu"
+
+msgid "Official Project Identity"
+msgstr "Identidade Ofisiál Projetu"
+
+msgid "Technical Description"
+msgstr "Deskrisaun Tékniku"
+
+msgid "Municipality"
+msgstr "Munisípiu"
+
+msgid "Administrative Post"
+msgstr "Postu Administrativu"
+
+msgid "Suku / Village"
+msgstr "Suku / Aldeia"
+
+msgid "Site Location / Spatial Markers"
+msgstr "Fatin Lokalizasaun / Marker Espasial"
+
+msgid "Geographic Coordination"
+msgstr "Koordenasaun Jeográfika"
+
+msgid "Leaflet GIS Integration"
+msgstr "Integrasaun GIS Leaflet"
+
+msgid "Latitude"
+msgstr "Latitude"
+
+msgid "Longitude"
+msgstr "Longitude"
+
+msgid "Area (Ha)"
+msgstr "Área (Ha)"
+
+msgid "Investment (USD)"
+msgstr "Investimentu (USD)"
+
+msgid "Workforce"
+msgstr "Forsa Traballu"
+
+msgid "Proponent Entity Data"
+msgstr "Dadus Entidade Proponente"
+
+msgid "Company / Proponent Name"
+msgstr "Naran Empreza / Proponente"
+
+msgid "Reg. Number"
+msgstr "N.º Rejistu"
+
+msgid "Authorized Contact"
+msgstr "Kontaktu Autorizadu"
+
+msgid "Ph. Number"
+msgstr "N.º Telefone"
+
+msgid "Official Email"
+msgstr "Email Ofisiál"
+
+msgid "By saving, you ensure data integrity for internal review protocols."
+msgstr "Ho salva, ita garante integridade dadus ba protokolu revisaun internu."
+
+msgid "Discard Changes"
+msgstr "Kansela Mudansa sira"
+
+msgid "Update Dossier"
+msgstr "Atualiza Dossiê"
+
+msgid "Initialize Dossier"
+msgstr "Inisializa Dossiê"
+
+msgid "Dossier Lifecycle"
+msgstr "Siklu Moris Dossiê"
+
+msgid "Data Entry"
+msgstr "Entrada Dadus"
+
+msgid "Initial capture of technical project parameters."
+msgstr "Kaptura inisiál parámetrus tékniku projetu nian."
+
+msgid "Documentation"
+msgstr "Dokumentasaun"
+
+msgid "Uploading EIR/EMP annexes post-save."
+msgstr "Karega aneksu EIR/EMP depois salva."
+
+msgid "Institutional Review"
+msgstr "Revisaun Institusionál"
+
+msgid "Field inspection and spatial verification."
+msgstr "Inspeksaun kampu no verifikasaun espasial."
+
+msgid "Compliance Notice"
+msgstr "Avizu Konformidade"
+
+msgid "Loading..."
+msgstr "Karrega hela..."
+
+msgid "--------- "
+msgstr "--------- "
+
+msgid "Select Administrative Post"
+msgstr "Hili Postu Administrativu"
+
+msgid "Select Suku / Village"
+msgstr "Hili Suku / Aldeia"
+
+# ──────────────────────────────────────────────────────────
+# APPLICATION DETAIL
+# ──────────────────────────────────────────────────────────
 
 msgid "Application Number"
 msgstr "Numeru Pedidu"
@@ -106,6 +342,77 @@ msgstr "Distritu"
 msgid "License Type"
 msgstr "Tipu Lisensa"
 
+msgid "Risk Level"
+msgstr "Nível Risku"
+
+msgid "Location"
+msgstr "Lokalizasaun"
+
+msgid "Area"
+msgstr "Área"
+
+msgid "Investment"
+msgstr "Investimentu"
+
+msgid "Mitigation Measures"
+msgstr "Medidas Mitigasaun"
+
+msgid "Export Summary"
+msgstr "Exporta Sumáriu"
+
+msgid "Document Type"
+msgstr "Tipu Dokumentu"
+
+msgid "Title"
+msgstr "Títulu"
+
+msgid "File"
+msgstr "Ficheiru"
+
+msgid "Notes (optional)"
+msgstr "Notas (opsionál)"
+
+msgid "No documents uploaded yet. Please upload required documents before submitting."
+msgstr "Seidauk karega dokumentu. Favor karega dokumentu presiza sira molok submete."
+
+msgid "Inspector:"
+msgstr "Inspetór:"
+
+msgid "Overdue:"
+msgstr "Atrazu:"
+
+msgid "The scheduled date for this inspection has passed and the report has not been submitted yet."
+msgstr "Data agendadu ba inspeksaun ida ne'e liu tiha ona no relatóriu seidauk submete."
+
+msgid "Report:"
+msgstr "Relatóriu:"
+
+msgid "Submit Report"
+msgstr "Hato'o Relatóriu"
+
+msgid "Awaiting Inspection Date"
+msgstr "Hein Data Inspeksaun"
+
+msgid "Reschedule"
+msgstr "Reagenda"
+
+msgid "Geographic Site"
+msgstr "Fatin Jeográfiku"
+
+# ──────────────────────────────────────────────────────────
+# APPLICATION LIST
+# ──────────────────────────────────────────────────────────
+
+msgid "Application #"
+msgstr "Pedidu N.º"
+
+msgid "Search by application number or project name..."
+msgstr "Buka tuir numeru pedidu ka naran projetu..."
+
+# ──────────────────────────────────────────────────────────
+# STATUS VALUES
+# ──────────────────────────────────────────────────────────
+
 msgid "Status"
 msgstr "Estadu"
 
@@ -116,16 +423,16 @@ msgid "Under Review"
 msgstr "Iha Revisaun"
 
 msgid "Approved"
-msgstr "Aprova ona"
+msgstr "Aprovadu"
 
 msgid "Rejected"
-msgstr "Rejeita ona"
+msgstr "Rejeitadu"
 
 msgid "Draft"
-msgstr "Rascunhu"
+msgstr "Raskunhu"
 
 msgid "License Issued"
-msgstr "Lisensa Hato'o ona"
+msgstr "Lisensa Emitidu ona"
 
 msgid "Active"
 msgstr "Ativu"
@@ -133,11 +440,24 @@ msgstr "Ativu"
 msgid "Expired"
 msgstr "Hotu tiha"
 
+msgid "Revoked"
+msgstr "Revogadu"
+
+msgid "Expiring Soon"
+msgstr "Sei Hotu Sedu"
+
+msgid "Declined"
+msgstr "Rekuzadu"
+
+# ──────────────────────────────────────────────────────────
+# DOCUMENT & LICENSE ACTIONS
+# ──────────────────────────────────────────────────────────
+
 msgid "Documents"
-msgstr "Dokumentu sira"
+msgstr "Dokumentus"
 
 msgid "Upload Document"
-msgstr "Karga Dokumentu"
+msgstr "Karega Dokumentu"
 
 msgid "View License"
 msgstr "Haree Lisensa"
@@ -163,6 +483,19 @@ msgstr "Buka"
 msgid "Print License"
 msgstr "Imprime Lisensa"
 
+msgid "Print"
+msgstr "Imprime"
+
+msgid "Download PDF"
+msgstr "Download PDF"
+
+msgid "Back to Application"
+msgstr "Fila ba Pedidu"
+
+# ──────────────────────────────────────────────────────────
+# LICENSE DATES & FIELDS
+# ──────────────────────────────────────────────────────────
+
 msgid "Issue Date"
 msgstr "Data Emissaun"
 
@@ -173,7 +506,7 @@ msgid "Issued"
 msgstr "Emitidu"
 
 msgid "Expires"
-msgstr "Vense"
+msgstr "Espira"
 
 msgid "Issue License"
 msgstr "Emite Lisensa"
@@ -184,6 +517,67 @@ msgstr "Lisensa Ambiental"
 msgid "License Conditions"
 msgstr "Kondisaun Lisensa"
 
+msgid "License"
+msgstr "Lisensa"
+
+msgid "License Number"
+msgstr "Numeru Lisensa"
+
+msgid "License Holder:"
+msgstr "Titulár Lisensa:"
+
+msgid "License Type:"
+msgstr "Tipu Lisensa:"
+
+msgid "Project:"
+msgstr "Projetu:"
+
+msgid "Municipality:"
+msgstr "Munisípiu:"
+
+msgid "Location:"
+msgstr "Lokalizasaun:"
+
+msgid "Application #:"
+msgstr "Pedidu N.º:"
+
+msgid "Issue Date:"
+msgstr "Data Emissaun:"
+
+msgid "Expiry Date:"
+msgstr "Data Vensimentu:"
+
+msgid "Status:"
+msgstr "Estadu:"
+
+msgid "Issued By:"
+msgstr "Emitidu Husi:"
+
+msgid "Verify this license at:"
+msgstr "Verifika lisensa ida ne'e iha:"
+
+msgid "Issued:"
+msgstr "Emitidu:"
+
+msgid "Expires:"
+msgstr "Espira:"
+
+msgid "Expiry"
+msgstr "Vensimentu"
+
+msgid "Due"
+msgstr "Sei Hotu"
+
+msgid "Validity:"
+msgstr "Validade:"
+
+msgid "year(s)"
+msgstr "tinan"
+
+# ──────────────────────────────────────────────────────────
+# CONTACT & USER FIELDS
+# ──────────────────────────────────────────────────────────
+
 msgid "Contact Person"
 msgstr "Ema Kontaktu"
 
@@ -193,14 +587,26 @@ msgstr "Email Kontaktu"
 msgid "Contact Phone"
 msgstr "Telefone Kontaktu"
 
+msgid "Contact Information"
+msgstr "Informasaun Kontaktu"
+
 msgid "Username"
 msgstr "Naran Utilizadór"
 
 msgid "Password"
-msgstr "Palavra-passe"
+msgstr "Liafuan-xave"
+
+msgid "Confirm Password"
+msgstr "Konfirma Liafuan-xave"
 
 msgid "Email Address"
 msgstr "Enderesu Email"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Phone"
+msgstr "Telefone"
 
 msgid "First Name"
 msgstr "Naran Primeiru"
@@ -210,6 +616,28 @@ msgstr "Apelidu"
 
 msgid "Phone Number"
 msgstr "Numeru Telefone"
+
+msgid "National ID"
+msgstr "Bilhete Identidade"
+
+msgid "National ID / Passport"
+msgstr "Bilhete Identidade / Paspórte"
+
+msgid "Organization / Company"
+msgstr "Organizasaun / Empreza"
+
+msgid "Address"
+msgstr "Enderesu"
+
+msgid "Profile Picture"
+msgstr "Foto Perfil"
+
+msgid "Edit Profile"
+msgstr "Edita Perfil"
+
+# ──────────────────────────────────────────────────────────
+# AUTHENTICATION & REGISTRATION
+# ──────────────────────────────────────────────────────────
 
 msgid "Create Account"
 msgstr "Kria Konta"
@@ -232,38 +660,238 @@ msgstr "Rejista iha ne'e"
 msgid "Welcome back"
 msgstr "Bem-vindo fila fali"
 
+msgid "Access the els Licensing Portal"
+msgstr "Asesu Portal Lisensiamentu"
+
+msgid "Your username or email"
+msgstr "Ita nia naran utilizadór ka email"
+
+msgid "Your password"
+msgstr "Ita nia liafuan-xave"
+
+msgid "Register to apply for environmental licenses"
+msgstr "Rejista atu hato'o pedidu ba lisensa ambiental"
+
+msgid "Optional – if applying on behalf of a company"
+msgstr "Opsionál – se hato'o pedidu iha naran empreza"
+
+msgid "Create Account to Apply"
+msgstr "Kria Konta atu Hato'o Pedidu"
+
+# ──────────────────────────────────────────────────────────
+# HOMEPAGE STATS & SECTIONS
+# ──────────────────────────────────────────────────────────
+
 msgid "How It Works"
 msgstr "Oinsá Funsiona"
 
 msgid "License Categories"
-msgstr "Kategoria Lisensa sira"
+msgstr "Kategorias Lisensa"
 
 msgid "Total Applications"
 msgstr "Pedidu Total"
 
 msgid "Active Licenses"
-msgstr "Lisensa Ativu sira"
+msgstr "Lisensas Ativus"
 
 msgid "License Types"
-msgstr "Tipu Lisensa sira"
+msgstr "Tipus Lisensa"
 
 msgid "Districts Covered"
-msgstr "Distritu sira Kobre"
+msgstr "Distritu nebe Kobre"
+
+# ──────────────────────────────────────────────────────────
+# STAFF / REVIEW
+# ──────────────────────────────────────────────────────────
 
 msgid "Staff Dashboard"
 msgstr "Painel Funsionáriu"
 
+msgid "Staff Command Center"
+msgstr "Sentru Kamandu Funsionáriu"
+
+msgid "Institutional Command Center"
+msgstr "Sentru Kamandu Institusionál"
+
 msgid "Pending Review"
-msgstr "Aguarda Revisaun"
+msgstr "Hein Revisaun"
 
 msgid "Review"
-msgstr "Revizaun"
+msgstr "Revisaun"
 
 msgid "Submit Review"
-msgstr "Hato'o Revizaun"
+msgstr "Hato'o Revisaun"
+
+msgid "Review Application"
+msgstr "Revizaun Pedidu"
+
+msgid "Decision / Action"
+msgstr "Desizaun / Asaun"
+
+msgid "Comments / Remarks"
+msgstr "Komentáriu / Observasaun"
+
+msgid "Provide detailed comments about your decision..."
+msgstr "Fornese komentáriu detalladu kona-ba ita nia desizaun..."
+
+msgid "Visible to Applicant"
+msgstr "Vizível ba Rekerente"
+
+msgid "Application Summary"
+msgstr "Sumáriu Pedidu"
+
+msgid "Current Status"
+msgstr "Estadu Atuál"
+
+msgid "file(s) uploaded"
+msgstr "ficheiru karegadu"
+
+msgid "View Full Application"
+msgstr "Haree Pedidu Tomak"
+
+msgid "View Dossier"
+msgstr "Haree Dossiê"
+
+msgid "Review Status"
+msgstr "Estadu Revisaun"
+
+# ──────────────────────────────────────────────────────────
+# STAFF DASHBOARD
+# ──────────────────────────────────────────────────────────
+
+msgid "Global Dossiers"
+msgstr "Dossiê Globál sira"
+
+msgid "Awaiting Review"
+msgstr "Hein Revisaun"
+
+msgid "Scheduled"
+msgstr "Agendadu"
+
+msgid "Approved Today"
+msgstr "Aprovadu Ohin"
+
+msgid "Certificates Issued"
+msgstr "Sertifikadu Emitidu"
+
+msgid "Active Inspections"
+msgstr "Inspeksaun Ativu"
+
+msgid "The following dossiers are scheduled for field verification today:"
+msgstr "Dossiê tuir mai sira agendadu ba verifikasaun kampu ohin:"
+
+msgid "Record Search"
+msgstr "Buka Rejistu"
+
+msgid "Reference, Project, or Applicant..."
+msgstr "Referénsia, Projetu, ka Rekerente..."
+
+msgid "Workflow Status"
+msgstr "Estadu Fluxu"
+
+msgid "All Records"
+msgstr "Rejistu Hotu"
+
+msgid "Jurisdiction"
+msgstr "Jurisdisaun"
+
+msgid "All Regions"
+msgstr "Rejiaun Hotu"
+
+msgid "License Code"
+msgstr "Kódigu Lisensa"
+
+msgid "All Types"
+msgstr "Tipu Hotu"
+
+msgid "Apply Filter"
+msgstr "Aplika Filtru"
+
+msgid "Ref #"
+msgstr "Ref. N.º"
+
+msgid "Project Identity"
+msgstr "Identidade Projetu"
+
+msgid "Applicant / Entity"
+msgstr "Rekerente / Entidade"
+
+msgid "Taxonomy"
+msgstr "Taxonomia"
+
+msgid "Submission"
+msgstr "Submisaun"
+
+msgid "Control"
+msgstr "Kontrolu"
+
+msgid "No matching records found in the application ledger."
+msgstr "La hetan rejistu korrespondensia iha livru pedidu nian."
+
+# ──────────────────────────────────────────────────────────
+# APPLICANT DASHBOARD
+# ──────────────────────────────────────────────────────────
+
+msgid "My Dashboard"
+msgstr "Ha'u nia Painel"
+
+msgid "Organization"
+msgstr "Organizasaun"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Initiate New Application"
+msgstr "Hahú Pedidu Foun"
+
+msgid "Total Dossiers"
+msgstr "Dossiê Total"
+
+msgid "Active Drafts"
+msgstr "Raskunhu Ativu"
+
+msgid "Application Ledger"
+msgstr "Rejistu Pedidu"
+
+msgid "Export / View All"
+msgstr "Exporta / Haree Hotu"
+
+msgid "Project / Entity"
+msgstr "Projetu / Entidade"
+
+msgid "Sector"
+msgstr "Setór"
+
+msgid "Date Issued"
+msgstr "Data Emissaun"
+
+msgid "Details"
+msgstr "Detallus"
+
+msgid "No active applications found in the ledger."
+msgstr "La hetan pedidu ativu iha rejistu."
+
+msgid "Start New Workflow"
+msgstr "Hahú Fluxu Foun"
+
+msgid "License Vault"
+msgstr "Arkivu Lisensa"
+
+msgid "Archive"
+msgstr "Arkivu"
+
+msgid "Download / Print"
+msgstr "Download / Imprime"
+
+msgid "No certificates issued yet."
+msgstr "Seidauk emite sertifikadu."
+
+# ──────────────────────────────────────────────────────────
+# INSPECTION
+# ──────────────────────────────────────────────────────────
 
 msgid "Schedule Inspection"
-msgstr "Kalen Inspeksaun"
+msgstr "Kalendariza Inspeksaun"
 
 msgid "Inspection Report"
 msgstr "Relatóriu Inspeksaun"
@@ -273,6 +901,112 @@ msgstr "Inspetór"
 
 msgid "Today's Inspections"
 msgstr "Inspeksaun Ohin nian"
+
+msgid "Reschedule Inspection"
+msgstr "Reagenda Inspeksaun"
+
+msgid "Reschedule Site Inspection"
+msgstr "Reagenda Inspeksaun Kampu"
+
+msgid "Schedule Site Inspection"
+msgstr "Kalendariza Inspeksaun Kampu"
+
+msgid "Scheduled Date"
+msgstr "Data Agendadu"
+
+msgid "Time"
+msgstr "Oras"
+
+msgid "Location / Access Notes"
+msgstr "Lokalizasaun / Nota Asesu"
+
+msgid "Directions, access requirements, contact person on site..."
+msgstr "Direksaun, rekizitu asesu, ema kontaktu iha fatin..."
+
+msgid "Update Schedule"
+msgstr "Atualiza Agendasaun"
+
+msgid "Submit Inspection Report"
+msgstr "Hato'o Relatóriu Inspeksaun"
+
+msgid "Date:"
+msgstr "Data:"
+
+msgid "Inspection Outcome"
+msgstr "Rezultadu Inspeksaun"
+
+msgid "Detailed inspection report..."
+msgstr "Relatóriu inspeksaun detalladu..."
+
+msgid "Key Findings"
+msgstr "Deskoberta Prinsipál sira"
+
+msgid "List key findings from the site inspection..."
+msgstr "Lista deskoberta prinsipál sira husi inspeksaun kampu..."
+
+msgid "Recommendations"
+msgstr "Rekomendasaun sira"
+
+msgid "Recommendations for approval/rejection..."
+msgstr "Rekomendasaun ba aprovasaun/rejeisaun..."
+
+# ──────────────────────────────────────────────────────────
+# ISSUE LICENSE
+# ──────────────────────────────────────────────────────────
+
+msgid "Issue Environmental License"
+msgstr "Emite Lisensa Ambiental"
+
+msgid "This application has been approved. You are now issuing an official els Environmental License."
+msgstr "Pedidu ida ne'e aprovadu ona. Ita sei emite Lisensa Ambiental ofisiál."
+
+msgid "List any conditions, restrictions or requirements attached to this license..."
+msgstr "Lista kondisaun, restrisaun ka rekizitu sira ne'ebé iha lisensa ida ne'e..."
+
+msgid "Issue License?"
+msgstr "Emite Lisensa?"
+
+msgid "Are you sure you want to issue this license? This action cannot be undone."
+msgstr "Ita iha serteza katak hakarak emite lisensa ida ne'e? Asaun ida ne'e labele desfaze."
+
+msgid "Yes, issue license"
+msgstr "Los, emite lisensa"
+
+# ──────────────────────────────────────────────────────────
+# MY LICENSES
+# ──────────────────────────────────────────────────────────
+
+msgid "My Environmental Licenses"
+msgstr "Ha'u nia Lisensa Ambiental sira"
+
+msgid "You have no issued licenses yet."
+msgstr "Ita seidauk iha lisensa ne'ebé emitidu."
+
+msgid "Apply for a License"
+msgstr "Hato'o Pedidu ba Lisensa"
+
+# ──────────────────────────────────────────────────────────
+# MAP
+# ──────────────────────────────────────────────────────────
+
+msgid "Applications Map"
+msgstr "Mapa Pedidu sira"
+
+msgid "List View"
+msgstr "Vista Lista"
+
+msgid "Legend"
+msgstr "Lejenda"
+
+msgid "Filter"
+msgstr "Filtru"
+
+msgid "Applications"
+msgstr "Pedidu sira"
+
+# ──────────────────────────────────────────────────────────
+# TIMELINE & MISC
+# ──────────────────────────────────────────────────────────
 
 msgid "Timeline"
 msgstr "Linha Tempu"
@@ -285,3 +1019,311 @@ msgstr "Ligasaun Lais sira"
 
 msgid "Office Hours"
 msgstr "Oras Servisu"
+
+msgid "Applicant"
+msgstr "Rekerente"
+
+msgid "Project"
+msgstr "Projetu"
+
+msgid "Type"
+msgstr "Tipu"
+
+msgid "Actions"
+msgstr "Asaun sira"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "All Statuses"
+msgstr "Estadu Hotu"
+
+msgid "All Districts"
+msgstr "Distritu Hotu"
+
+msgid "All License Types"
+msgstr "Tipu Lisensa Hotu"
+
+msgid "No applications found."
+msgstr "La hetan pedidu."
+
+msgid "No applications yet."
+msgstr "Seidauk iha pedidu."
+
+msgid "Recent Applications"
+msgstr "Pedidu Resentu sira"
+
+msgid "View All"
+msgstr "Haree Hotu"
+
+msgid "Totals"
+msgstr "Total sira"
+
+msgid "Drafts"
+msgstr "Raskunhu sira"
+
+msgid "Licenses"
+msgstr "Lisensa sira"
+
+msgid "Company"
+msgstr "Empreza"
+
+msgid "Assigned Reviewer"
+msgstr "Revizór Atribuidú"
+
+msgid "Project Details"
+msgstr "Detallus Projetu"
+
+msgid "Reviews & Updates"
+msgstr "Revisaun no Atualizasaun"
+
+msgid "Site Inspections"
+msgstr "Inspeksaun Kampu"
+
+msgid "Applicant / Company Information"
+msgstr "Informasaun Rekerente / Empreza"
+
+msgid "Environmental Information"
+msgstr "Informasaun Ambiental"
+
+msgid "Environmental Impact Summary"
+msgstr "Sumáriu Impaktu Ambiental"
+
+msgid "Proposed Mitigation Measures"
+msgstr "Medidas Mitigasaun Proposta"
+
+# ──────────────────────────────────────────────────────────
+# ABOUT PAGE
+# ──────────────────────────────────────────────────────────
+
+msgid "About els"
+msgstr "Kona-ba Sistema"
+
+msgid "Our Mission"
+msgstr "Ami nia Misaun"
+
+msgid "Legal Framework"
+msgstr "Kuadru Legál"
+
+msgid "Basic Environmental Law No. 26/2012"
+msgstr "Lei Báziku Ambientál N.º 26/2012"
+
+msgid "Decree-Law on Environmental Impact Assessment"
+msgstr "Dekretu-Lei kona-ba Avaliasaun Impaktu Ambiental"
+
+msgid "Regulation on Environmental Licensing Procedures"
+msgstr "Regulamentu kona-ba Prosedimentu Lisensiamentu Ambiental"
+
+msgid "Types of Licenses We Issue"
+msgstr "Tipu Lisensa sira ne'ebé Ami Emite"
+
+msgid "Building & Construction"
+msgstr "Konstrusaun no Edifikasaun"
+
+msgid "Environmental Impact Assessment"
+msgstr "Avaliasaun Impaktu Ambiental"
+
+msgid "Industrial & Factory"
+msgstr "Industriál no Fábrika"
+
+msgid "Mining & Extraction"
+msgstr "Minerasaun no Extrasaun"
+
+msgid "Lisensa Konstrusaun"
+msgstr "Lisensa Konstrusaun"
+
+msgid "Avaliasaun Impaktu Ambiental"
+msgstr "Avaliasaun Impaktu Ambiental"
+
+msgid "Lisensa Industrial"
+msgstr "Lisensa Industriál"
+
+msgid "Lisensa Minerasaun"
+msgstr "Lisensa Minerasaun"
+
+msgid "is the national authority in Timor-Leste responsible for environmental licensing. We regulate activities that may have an impact on the environment, ensuring that development projects comply with national environmental laws and standards."
+msgstr "mak autoridade nasionál iha Timor-Leste ne'ebé responsável ba lisensiamentu ambiental. Ami regula atividade sira ne'ebé bele iha impaktu ba ambiente, garante katak projetu dezenvolvimentu sira kumpre lei no padroun ambiental nasionál."
+
+# ──────────────────────────────────────────────────────────
+# CONTACT PAGE
+# ──────────────────────────────────────────────────────────
+
+msgid "Contact els"
+msgstr "Kontaktu Sistema"
+
+msgid "Office Information"
+msgstr "Informasaun Eskritóriu"
+
+msgid "Ministry of Agriculture and Fisheries, Dili, Timor-Leste"
+msgstr "Ministériu Agrikultura no Peska, Díli, Timor-Leste"
+
+msgid "Monday–Friday: 8:00 AM – 5:00 PM"
+msgstr "Segunda–Sexta: 8:00 AM – 5:00 PM"
+
+msgid "Need Help?"
+msgstr "Presiza Ajuda?"
+
+msgid "For assistance with your application or questions about environmental licensing requirements, please contact us."
+msgstr "Ba asisténsia ho ita nia pedidu ka pergunta kona-ba rekizitu lisensiamentu ambiental, favor kontaktu ami."
+
+# ──────────────────────────────────────────────────────────
+# PYTHON VALIDATION MESSAGES
+# ──────────────────────────────────────────────────────────
+
+msgid "The scheduled date cannot be in the past."
+msgstr "Data agendadu labele iha pasadu."
+
+msgid "Inspection"
+msgstr "Inspeksaun"
+
+# ──────────────────────────────────────────────────────────
+# RISK LEVELS (from LicenseType model)
+# ──────────────────────────────────────────────────────────
+
+msgid "Low Risk"
+msgstr "Risku Ki'ik"
+
+msgid "Medium Risk"
+msgstr "Risku Médiu"
+
+msgid "High Risk"
+msgstr "Risku Boot"
+
+msgid "Very High Risk"
+msgstr "Risku Boot Tebes"
+
+# ──────────────────────────────────────────────────────────
+# BLOCKTRANS STRINGS (with variables)
+# ──────────────────────────────────────────────────────────
+
+#: templates/core/home.html
+msgid "Categorization of environmental risks and licensing requirements"
+msgstr "Kategorizasaun risku ambiental no rekizitu lisensiamentu"
+
+msgid "A standardized 4-step compliance pipeline"
+msgstr "Prosesu konformidade padronizadu ho pasu 4"
+
+msgid "Selection of project scope and environmental category."
+msgstr "Seleksaun âmbitu projetu no kategoria ambiental."
+
+msgid "Upload of EIR, EMP, and official project proposals."
+msgstr "Karega EIR, EMP, no proposta projetu ofisiál."
+
+msgid "Site analysis and verification by official inspectors."
+msgstr "Análize kampu no verifikasaun husi inspetór ofisiál."
+
+msgid "Issuance of the official secure Environmental License."
+msgstr "Emissaun Lisensa Ambiental ofisiál no seguru."
+
+#: templates/licenses/view_license.html
+msgid "This license expires in %(days)s days. Please contact %(short_name)s to renew."
+msgstr "Lisensa ida ne'e sei espira iha loron %(days)s. Favor kontaktu %(short_name)s atu renova."
+
+msgid "This license is issued by the %(site_name)s of the %(institution)s."
+msgstr "Lisensa ida ne'e emitidu husi %(site_name)s husi %(institution)s."
+
+#: templates/licenses/staff_dashboard.html
+msgid "%(short_name)s – Operational Oversight Portal"
+msgstr "%(short_name)s – Portal Supervizaun Operasionál"
+
+msgid "Showing %(start)s–%(end)s of %(total)s records"
+msgstr "Hatudu %(start)s–%(end)s husi %(total)s rejistu"
+
+#: templates/licenses/map.html
+msgid "%(total)s applications with location data"
+msgstr "%(total)s pedidu ho dadus lokalizasaun"
+
+#: templates/licenses/application_form.html
+msgid "Verification of spatial coordination and proponent identity is mandatory. Non-compliance results in immediate dossier termination under current institutional guidelines."
+msgstr "Verifikasaun koordenasaun espasial no identidade proponente mak obrigatóriu. Non-konformidade rezulta iha terminasaun imediata dossiê tuir orientasaun institusionál atuál."
+
+#: templates/base.html templates/core/manual.html
+msgid "User Manual"
+msgstr "Manuál Utilizador"
+
+#: templates/core/manual.html
+msgid "User Manual & Handbook"
+msgstr "Manuál no Guia Utilizador"
+
+msgid "User Manual & System Handbook"
+msgstr "Manuál no Guia Sistema"
+
+msgid "1. System Overview"
+msgstr "1. Vizaun Jerál Sistema"
+
+msgid "2. Getting Started"
+msgstr "2. Introdusaun"
+
+msgid "3. The Licensing Process"
+msgstr "3. Prosesu Lisensiamentu"
+
+msgid "4. Managing Dashboard"
+msgstr "4. Jestaun Painél Kontrolu"
+
+msgid "4. Managing Your Dashboard"
+msgstr "4. Jestaun Ita-nia Painél Kontrolu"
+
+msgid "5. Spatial & GIS Data"
+msgstr "5. Dadus Espasiál no SIG"
+msgid "7. Proponent Walkthrough"
+msgstr "7. Guia ba Proponente"
+
+msgid "8. Staff & Inspector Guide"
+msgstr "8. Guia ba Pessoal no Inspetór"
+
+msgid "9. Support & FAQ"
+msgstr "9. Suporte no FAQ"
+
+msgid "Step 1: Initiation & Project Classification"
+msgstr "Pasu 1: Inisiasaun no Klasifikasaun Projetu"
+
+msgid "Navigate to 'New Application'. Select the license category (e.g., Building & Construction). The system will show the initial risk level and mandatory dossier requirements."
+msgstr "Naviga ba 'New Application'. Hili kategoria lisensa (ez: Konstrusaun ho Edifikasaun). Sistema sei hatudu nivel risku inisiál no kriteria obrigatóriu dossiê nian."
+
+msgid "Step 2: Geographic Pinning"
+msgstr "Pasu 2: Markasaun Jeográfiku"
+
+msgid "On the map, click the exact location of your project. The system will capture the Latitude and Longitude. Ensure the Municipality, Administrative Post, and Suku dropdowns match the location accurately."
+msgstr "Iha mapa laran, klike iha lokasaun loloos ita-nia projetu nian. Sistema sei foti Latitude no Longitude. Garante katak Munisípiu, Postu Administrativu, no Suku nian kofre ona ho lokasaun ne'ebé loloos."
+
+msgid "Step 3: Dossier Upload"
+msgstr "Pasu 3: Envia Dossiê"
+
+msgid "Upload high-quality PDF scans of all required documents (Environmental Impact Assessment, Land Titles, Company registration). Incomplete dossiers will be returned by the review team."
+msgstr "Envia kópia PDF kualidade aas husi dokumentu hotu ne'ebé presiza (Avaliasaun Impaktu Ambientál, Títulu Rai, Rejistu Kompañia). Dossiê ne'ebé la kompletu sei fó fila husi ekipa revizaun nian."
+
+msgid "Step 4: Formal Submission & Fees"
+msgstr "Pasu 4: Submete Formál no Selu"
+
+msgid "Click 'Submit Dossier'. You will receive a unique Reference Number (e.g., ELS-2024-0042). Track the status on your Dashboard for updates on when to proceed with fee payments."
+msgstr "Klike iha 'Submit Dossier'. Ita sei simu Númeru Referensia úniku (ez: ELS-2024-0042). Akumula nia progresu iha ita-nia Painél Kontrolu atu hatene bainhira mak tenke selu taxa nian."
+
+msgid "Stage 1: Technical Screening"
+msgstr "Etapa 1: Trijajen Téknika"
+
+msgid "Access the 'Institutional Dashboard'. Open dossiers with 'Submitted' status. Review project classification and verify that all uploaded documents meet institutional standards."
+msgstr "Asesu 'Painél Institusionál'. Loke dossiê sira ho status 'Submitted'. Revee fali klasifikasaun projetu nian no verifika dokumentu sira ne'ebé envia ona tuir padroun institusionál."
+
+msgid "Stage 2: Feedback & Scheduling"
+msgstr "Etapa 2: Feedback no Oráriu"
+
+msgid "Use 'Request Info' to return dossiers with errors. If compliant, use 'Schedule Inspection' to assign an official date for the field verification team."
+msgstr "Uza 'Request Info' atu fó fila dossiê ne'ebé sala. Se kompletu ona, uza 'Schedule Inspection' atu deside data ofisiál ba ekipa verifikasaun kampu nian."
+
+msgid "Stage 3: Inspection Reporting"
+msgstr "Etapa 3: Relatóriu Inspeksaun"
+
+msgid "After the site visit, inspectors must log their report within the system, including Key Findings and Final Recommendation (Pass/Fail/Conditional)."
+msgstr "Depois vizita lokasaun, inspetór sira tenke rejistu sira-nia relatóriu iha sistema laran, inklui Deskoberta Importante no Rekomendasaun Finál (Pasa/Lailis/Kondisionál)."
+
+msgid "Stage 4: License Issuance"
+msgstr "Etapa 4: Emite Lisensa"
+
+msgid "Senior staff verify the inspection report and finalize the approval. Clicking 'Issue License' triggers the generation of the official cryptographic certificate."
+msgstr "Pessoál sénior verifika relatóriu inspeksaun no finaliza aprovasaun. Klik iha 'Issue License' atu foti sai sertifikadu kriptográfiku ofisiál."
+
+msgid "6. Support & FAQ"
+msgstr "6. Suporte no FAQ"
+
+msgid "6. Support & Technical Assistance"
+msgstr "6. Suporte no Asisténsia Téknika"

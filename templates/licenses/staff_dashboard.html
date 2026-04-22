@@ -165,9 +165,11 @@
                             <div class="fw-bold text-dark">{{ app.project_name|truncatechars:35 }}</div>
                         </td>
                         <td>
-                            <div class="small fw-medium text-dark">{{ app.applicant.get_full_name_or_username }}</div>
+                            <div class="small fw-medium text-dark">{{ app.applicant.get_full_name_or_username }} <span class="text-muted fw-normal">(@{{ app.applicant.username }})</span></div>
                             {% if app.company_name %}
-                            <div class="tiny-text text-muted">{{ app.company_name|truncatechars:30 }}</div>
+                            <div class="tiny-text text-muted"><i class="bi bi-building me-1"></i>{{ app.company_name|truncatechars:30 }}</div>
+                            {% else %}
+                            <div class="tiny-text text-muted"><i class="bi bi-envelope me-1"></i>{{ app.applicant.email|default:"No email" }}</div>
                             {% endif %}
                         </td>
                         <td><span class="badge bg-light text-zinc-600 border">{{ app.license_type.code }}</span></td>
@@ -204,6 +206,49 @@
                 </tbody>
             </table>
         </div>
+
+        {% if is_paginated %}
+        <!-- Pagination Controls -->
+        <div class="d-flex align-items-center justify-content-between px-4 py-3 border-top border-zinc-100 bg-white">
+            <small class="text-muted">
+                {% blocktrans with start=page_obj.start_index end=page_obj.end_index total=page_obj.paginator.count %}
+                    Showing {{ start }}–{{ end }} of {{ total }} records
+                {% endblocktrans %}
+            </small>
+            <nav aria-label="Application pagination">
+                <ul class="pagination pagination-sm mb-0 gap-1">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link border-zinc-200 text-success"
+                           href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link bg-success border-success">{{ num }}</span>
+                        </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link border-zinc-200 text-success"
+                               href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}page={{ num }}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link border-zinc-200 text-success"
+                           href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}page={{ page_obj.next_page_number }}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
     </div>
 </div>
 

@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
@@ -14,6 +14,8 @@ class LicenseCategory(models.Model):
     name_pt = models.CharField(max_length=200, verbose_name=_('Name (Portuguese)'), blank=True)
     name_tet = models.CharField(max_length=200, verbose_name=_('Name (Tetum)'), blank=True)
     description = models.TextField(verbose_name=_('Description'), blank=True)
+    description_pt = models.TextField(verbose_name=_('Description (Portuguese)'), blank=True)
+    description_tet = models.TextField(verbose_name=_('Description (Tetum)'), blank=True)
     code = models.CharField(max_length=20, unique=True, verbose_name=_('Code'))
     icon = models.CharField(max_length=50, default='bi-file-earmark-check', verbose_name=_('Bootstrap Icon Class'))
     is_active = models.BooleanField(default=True, verbose_name=_('Active'))
@@ -43,6 +45,16 @@ class LicenseCategory(models.Model):
         if lang == 'tet' and self.name_tet:
             return self.name_tet
         return self.name
+
+    @property
+    def localized_description(self):
+        from django.utils.translation import get_language
+        lang = get_language()
+        if lang == 'pt' and self.description_pt:
+            return self.description_pt
+        if lang == 'tet' and self.description_tet:
+            return self.description_tet
+        return self.description
 
 
 class LicenseType(models.Model):
@@ -85,12 +97,25 @@ class LicenseType(models.Model):
     def get_required_documents_list(self):
         return [d.strip() for d in self.required_documents.split('\n') if d.strip()]
 
-    def get_name(self, lang='en'):
+    @property
+    def localized_name(self):
+        from django.utils.translation import get_language
+        lang = get_language()
         if lang == 'pt' and self.name_pt:
             return self.name_pt
         if lang == 'tet' and self.name_tet:
             return self.name_tet
         return self.name
+
+    @property
+    def localized_description(self):
+        from django.utils.translation import get_language
+        lang = get_language()
+        if lang == 'pt' and self.description_pt:
+            return self.description_pt
+        if lang == 'tet' and self.description_tet:
+            return self.description_tet
+        return self.description
 
     def get_risk_badge(self):
         colors = {
@@ -219,11 +244,26 @@ class LicenseApplication(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.application_number:
-            year = timezone.now().year
-            count = LicenseApplication.objects.filter(
-                application_number__startswith=f'ELS-{year}-'
-            ).count()
-            self.application_number = f'ELS-{year}-{str(count + 1).zfill(4)}'
+            with transaction.atomic():
+                year = timezone.now().year
+                prefix = f'ELS-{year}-'
+                last = (
+                    LicenseApplication.objects
+                    .select_for_update()
+                    .filter(application_number__startswith=prefix)
+                    .order_by('application_number')
+                    .last()
+                )
+                if last:
+                    try:
+                        seq = int(last.application_number.split('-')[-1]) + 1
+                    except (ValueError, IndexError):
+                        seq = LicenseApplication.objects.filter(
+                            application_number__startswith=prefix
+                        ).count() + 1
+                else:
+                    seq = 1
+                self.application_number = f'{prefix}{str(seq).zfill(4)}'
         super().save(*args, **kwargs)
 
     def get_status_badge_color(self):
@@ -244,7 +284,7 @@ class LicenseApplication(models.Model):
         return self.status == 'draft' and self.documents.exists()
 
     def can_be_edited(self):
-        return self.status in ['draft', 'additional_info_required']
+        return self.status in ['draft', 'under_review', 'additional_info_required']
 
 
 class ApplicationDocument(models.Model):
@@ -272,7 +312,9 @@ class ApplicationDocument(models.Model):
     title = models.CharField(max_length=300, verbose_name=_('Document Title'))
     file = models.FileField(upload_to='application_documents/%Y/%m/', verbose_name=_('File'))
     uploaded_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
         verbose_name=_('Uploaded By'),
     )
     uploaded_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Uploaded At'))
@@ -404,6 +446,14 @@ class Inspection(models.Model):
         }
         return colors.get(self.outcome, 'secondary')
 
+    @property
+    def can_submit_report(self):
+        return self.status == 'scheduled' and timezone.now().date() >= self.scheduled_date
+
+    @property
+    def is_overdue(self):
+        return self.status == 'scheduled' and timezone.now().date() > self.scheduled_date
+
 
 class IssuedLicense(models.Model):
     application = models.OneToOneField(
@@ -435,12 +485,27 @@ class IssuedLicense(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.license_number:
-            year = timezone.now().year
-            code = self.application.license_type.code
-            count = IssuedLicense.objects.filter(
-                license_number__startswith=f'ELS-{code}-{year}-'
-            ).count()
-            self.license_number = f'ELS-{code}-{year}-{str(count + 1).zfill(4)}'
+            with transaction.atomic():
+                year = timezone.now().year
+                code = self.application.license_type.code
+                prefix = f'ELS-{code}-{year}-'
+                last = (
+                    IssuedLicense.objects
+                    .select_for_update()
+                    .filter(license_number__startswith=prefix)
+                    .order_by('license_number')
+                    .last()
+                )
+                if last:
+                    try:
+                        seq = int(last.license_number.split('-')[-1]) + 1
+                    except (ValueError, IndexError):
+                        seq = IssuedLicense.objects.filter(
+                            license_number__startswith=prefix
+                        ).count() + 1
+                else:
+                    seq = 1
+                self.license_number = f'{prefix}{str(seq).zfill(4)}'
         super().save(*args, **kwargs)
 
     def is_expired(self):
@@ -451,3 +516,37 @@ class IssuedLicense(models.Model):
         from django.utils import timezone
         delta = self.expiry_date - timezone.now().date()
         return delta.days
+
+
+class EmailLog(models.Model):
+    """Audit trail for every email notification the system attempts to send."""
+
+    STATUS_CHOICES = [
+        ('pending', _('Pending')),
+        ('sent', _('Sent')),
+        ('failed', _('Failed')),
+    ]
+
+    subject = models.CharField(max_length=300, verbose_name=_('Subject'))
+    recipients = models.TextField(
+        verbose_name=_('Recipients'),
+        help_text=_('Comma-separated list of email addresses'),
+    )
+    template = models.CharField(max_length=100, verbose_name=_('Template Name'))
+    status = models.CharField(
+        max_length=10, choices=STATUS_CHOICES, default='pending',
+        verbose_name=_('Status'), db_index=True,
+    )
+    error = models.TextField(blank=True, verbose_name=_('Error Message'))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Created At'))
+    sent_at = models.DateTimeField(
+        null=True, blank=True, verbose_name=_('Sent At'),
+    )
+
+    class Meta:
+        verbose_name = _('Email Log')
+        verbose_name_plural = _('Email Logs')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'[{self.status.upper()}] {self.subject} → {self.recipients[:60]}'

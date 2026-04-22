@@ -10,6 +10,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# ──────────────────────────────────────────────────────────
+# NAVIGATION & BASE
+# ──────────────────────────────────────────────────────────
+
 msgid "Home"
 msgstr "Início"
 
@@ -52,6 +56,40 @@ msgstr "Sobre a ANLA"
 msgid "Contact Us"
 msgstr "Contacte-nos"
 
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Select Language"
+msgstr "Selecionar Idioma"
+
+msgid "Portal"
+msgstr "Portal"
+
+msgid "Information"
+msgstr "Informações"
+
+msgid "Support"
+msgstr "Apoio"
+
+msgid "Get Started"
+msgstr "Começar"
+
+msgid "Site Settings"
+msgstr "Configurações do Site"
+
+msgid "Admin Panel"
+msgstr "Painel de Administração"
+
+msgid "All rights reserved."
+msgstr "Todos os direitos reservados."
+
+msgid "Spatial Map"
+msgstr "Mapa Espacial"
+
+# ──────────────────────────────────────────────────────────
+# INSTITUTIONAL & BRANDING
+# ──────────────────────────────────────────────────────────
+
 msgid "ANLA – Environmental Licensing"
 msgstr "ANLA – Licenciamento Ambiental"
 
@@ -70,20 +108,221 @@ msgstr "Autoridade Nacional de Licenciamento Ambiental"
 msgid "Environmental Protection"
 msgstr "Proteção Ambiental"
 
+msgid "REPUBLIC OF TIMOR-LESTE"
+msgstr "REPÚBLICA DE TIMOR-LESTE"
+
+msgid "ENVIRONMENTAL LICENSE"
+msgstr "LICENÇA AMBIENTAL"
+
+msgid "Lisensa Ambiental | Licença Ambiental"
+msgstr "Licença Ambiental | Lisensa Ambiental"
+
+# ──────────────────────────────────────────────────────────
+# HOME PAGE
+# ──────────────────────────────────────────────────────────
+
+msgid "Official Portal"
+msgstr "Portal Oficial"
+
+msgid "Apply for environmental licenses online, track your application status, and receive your license digitally."
+msgstr "Solicite licenças ambientais online, acompanhe o estado da sua candidatura e receba a sua licença digitalmente."
+
+msgid "New License Application"
+msgstr "Nova Candidatura de Licença"
+
+msgid "My Control Center"
+msgstr "O Meu Centro de Controlo"
+
+msgid "Start New Application"
+msgstr "Iniciar Nova Candidatura"
+
+msgid "Check Status"
+msgstr "Verificar Estado"
+
+msgid "Submissions"
+msgstr "Submissões"
+
+msgid "Categories"
+msgstr "Categorias"
+
+msgid "System Operational"
+msgstr "Sistema Operacional"
+
+msgid "Environmental Taxonomy"
+msgstr "Taxonomia Ambiental"
+
+msgid "Start Application"
+msgstr "Iniciar Candidatura"
+
+msgid "No active license taxonomies found."
+msgstr "Nenhuma taxonomia de licenças ativa encontrada."
+
+msgid "Regulatory Workflow"
+msgstr "Fluxo Regulamentar"
+
+msgid "Identification"
+msgstr "Identificação"
+
+msgid "Certification"
+msgstr "Certificação"
+
+# ──────────────────────────────────────────────────────────
+# APPLICATION FORM
+# ──────────────────────────────────────────────────────────
+
 msgid "Apply for License"
 msgstr "Solicitar Licença"
 
 msgid "Apply Now"
 msgstr "Candidatar Agora"
 
-msgid "My Dashboard"
-msgstr "O Meu Painel"
-
 msgid "Submit Application"
 msgstr "Submeter Candidatura"
 
 msgid "Submit Your First Application"
 msgstr "Submeta a Sua Primeira Candidatura"
+
+msgid "Edit Application"
+msgstr "Editar Candidatura"
+
+msgid "New Dossier"
+msgstr "Novo Dossiê"
+
+msgid "Control Center"
+msgstr "Centro de Controlo"
+
+msgid "Modify Record"
+msgstr "Modificar Registo"
+
+msgid "New Environmental Dossier"
+msgstr "Novo Dossiê Ambiental"
+
+msgid "Dossier Modification"
+msgstr "Modificação de Dossiê"
+
+msgid "Environmental Licensing Dossier"
+msgstr "Dossiê de Licenciamento Ambiental"
+
+msgid "Provide precise technical details for environmental risk assessment."
+msgstr "Forneça detalhes técnicos precisos para avaliação de risco ambiental."
+
+msgid "Project Classification"
+msgstr "Classificação do Projeto"
+
+msgid "Regulatory License Type"
+msgstr "Tipo de Licença Regulamentar"
+
+msgid "Geo-Spatial & Project Data"
+msgstr "Dados Geo-Espaciais e do Projeto"
+
+msgid "Official Project Identity"
+msgstr "Identidade Oficial do Projeto"
+
+msgid "Technical Description"
+msgstr "Descrição Técnica"
+
+msgid "Municipality"
+msgstr "Município"
+
+msgid "Administrative Post"
+msgstr "Posto Administrativo"
+
+msgid "Suku / Village"
+msgstr "Suku / Aldeia"
+
+msgid "Site Location / Spatial Markers"
+msgstr "Localização do Local / Marcadores Espaciais"
+
+msgid "Geographic Coordination"
+msgstr "Coordenação Geográfica"
+
+msgid "Leaflet GIS Integration"
+msgstr "Integração GIS Leaflet"
+
+msgid "Latitude"
+msgstr "Latitude"
+
+msgid "Longitude"
+msgstr "Longitude"
+
+msgid "Area (Ha)"
+msgstr "Área (Ha)"
+
+msgid "Investment (USD)"
+msgstr "Investimento (USD)"
+
+msgid "Workforce"
+msgstr "Força de Trabalho"
+
+msgid "Proponent Entity Data"
+msgstr "Dados da Entidade Proponente"
+
+msgid "Company / Proponent Name"
+msgstr "Nome da Empresa / Proponente"
+
+msgid "Reg. Number"
+msgstr "N.º de Registo"
+
+msgid "Authorized Contact"
+msgstr "Contacto Autorizado"
+
+msgid "Ph. Number"
+msgstr "N.º de Telefone"
+
+msgid "Official Email"
+msgstr "Email Oficial"
+
+msgid "By saving, you ensure data integrity for internal review protocols."
+msgstr "Ao guardar, garante a integridade dos dados para os protocolos de revisão interna."
+
+msgid "Discard Changes"
+msgstr "Descartar Alterações"
+
+msgid "Update Dossier"
+msgstr "Atualizar Dossiê"
+
+msgid "Initialize Dossier"
+msgstr "Inicializar Dossiê"
+
+msgid "Dossier Lifecycle"
+msgstr "Ciclo de Vida do Dossiê"
+
+msgid "Data Entry"
+msgstr "Entrada de Dados"
+
+msgid "Initial capture of technical project parameters."
+msgstr "Captura inicial dos parâmetros técnicos do projeto."
+
+msgid "Documentation"
+msgstr "Documentação"
+
+msgid "Uploading EIR/EMP annexes post-save."
+msgstr "Carregamento de anexos EIR/EMP após guardar."
+
+msgid "Institutional Review"
+msgstr "Revisão Institucional"
+
+msgid "Field inspection and spatial verification."
+msgstr "Inspeção de campo e verificação espacial."
+
+msgid "Compliance Notice"
+msgstr "Aviso de Conformidade"
+
+msgid "Loading..."
+msgstr "A carregar..."
+
+msgid "--------- "
+msgstr "--------- "
+
+msgid "Select Administrative Post"
+msgstr "Selecionar Posto Administrativo"
+
+msgid "Select Suku / Village"
+msgstr "Selecionar Suku / Aldeia"
+
+# ──────────────────────────────────────────────────────────
+# APPLICATION DETAIL
+# ──────────────────────────────────────────────────────────
 
 msgid "Application Number"
 msgstr "Número de Candidatura"
@@ -102,6 +341,77 @@ msgstr "Distrito"
 
 msgid "License Type"
 msgstr "Tipo de Licença"
+
+msgid "Risk Level"
+msgstr "Nível de Risco"
+
+msgid "Location"
+msgstr "Localização"
+
+msgid "Area"
+msgstr "Área"
+
+msgid "Investment"
+msgstr "Investimento"
+
+msgid "Mitigation Measures"
+msgstr "Medidas de Mitigação"
+
+msgid "Export Summary"
+msgstr "Exportar Resumo"
+
+msgid "Document Type"
+msgstr "Tipo de Documento"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "File"
+msgstr "Ficheiro"
+
+msgid "Notes (optional)"
+msgstr "Notas (opcional)"
+
+msgid "No documents uploaded yet. Please upload required documents before submitting."
+msgstr "Ainda não foram carregados documentos. Por favor carregue os documentos necessários antes de submeter."
+
+msgid "Inspector:"
+msgstr "Inspetor:"
+
+msgid "Overdue:"
+msgstr "Atrasado:"
+
+msgid "The scheduled date for this inspection has passed and the report has not been submitted yet."
+msgstr "A data agendada para esta inspeção já passou e o relatório ainda não foi submetido."
+
+msgid "Report:"
+msgstr "Relatório:"
+
+msgid "Submit Report"
+msgstr "Submeter Relatório"
+
+msgid "Awaiting Inspection Date"
+msgstr "A Aguardar Data de Inspeção"
+
+msgid "Reschedule"
+msgstr "Reagendar"
+
+msgid "Geographic Site"
+msgstr "Local Geográfico"
+
+# ──────────────────────────────────────────────────────────
+# APPLICATION LIST
+# ──────────────────────────────────────────────────────────
+
+msgid "Application #"
+msgstr "Candidatura N.º"
+
+msgid "Search by application number or project name..."
+msgstr "Pesquisar por número de candidatura ou nome do projeto..."
+
+# ──────────────────────────────────────────────────────────
+# STATUS VALUES
+# ──────────────────────────────────────────────────────────
 
 msgid "Status"
 msgstr "Estado"
@@ -129,6 +439,19 @@ msgstr "Ativo"
 
 msgid "Expired"
 msgstr "Expirado"
+
+msgid "Revoked"
+msgstr "Revogado"
+
+msgid "Expiring Soon"
+msgstr "A Expirar Brevemente"
+
+msgid "Declined"
+msgstr "Recusado"
+
+# ──────────────────────────────────────────────────────────
+# DOCUMENT & LICENSE ACTIONS
+# ──────────────────────────────────────────────────────────
 
 msgid "Documents"
 msgstr "Documentos"
@@ -160,6 +483,19 @@ msgstr "Pesquisar"
 msgid "Print License"
 msgstr "Imprimir Licença"
 
+msgid "Print"
+msgstr "Imprimir"
+
+msgid "Download PDF"
+msgstr "Descarregar PDF"
+
+msgid "Back to Application"
+msgstr "Voltar à Candidatura"
+
+# ──────────────────────────────────────────────────────────
+# LICENSE DATES & FIELDS
+# ──────────────────────────────────────────────────────────
+
 msgid "Issue Date"
 msgstr "Data de Emissão"
 
@@ -181,6 +517,67 @@ msgstr "Licença Ambiental"
 msgid "License Conditions"
 msgstr "Condições da Licença"
 
+msgid "License"
+msgstr "Licença"
+
+msgid "License Number"
+msgstr "Número da Licença"
+
+msgid "License Holder:"
+msgstr "Titular da Licença:"
+
+msgid "License Type:"
+msgstr "Tipo de Licença:"
+
+msgid "Project:"
+msgstr "Projeto:"
+
+msgid "Municipality:"
+msgstr "Município:"
+
+msgid "Location:"
+msgstr "Localização:"
+
+msgid "Application #:"
+msgstr "Candidatura N.º:"
+
+msgid "Issue Date:"
+msgstr "Data de Emissão:"
+
+msgid "Expiry Date:"
+msgstr "Data de Validade:"
+
+msgid "Status:"
+msgstr "Estado:"
+
+msgid "Issued By:"
+msgstr "Emitido Por:"
+
+msgid "Verify this license at:"
+msgstr "Verifique esta licença em:"
+
+msgid "Issued:"
+msgstr "Emitido:"
+
+msgid "Expires:"
+msgstr "Expira:"
+
+msgid "Expiry"
+msgstr "Validade"
+
+msgid "Due"
+msgstr "A Vencer"
+
+msgid "Validity:"
+msgstr "Validade:"
+
+msgid "year(s)"
+msgstr "ano(s)"
+
+# ──────────────────────────────────────────────────────────
+# CONTACT & USER FIELDS
+# ──────────────────────────────────────────────────────────
+
 msgid "Contact Person"
 msgstr "Pessoa de Contacto"
 
@@ -190,14 +587,26 @@ msgstr "Email de Contacto"
 msgid "Contact Phone"
 msgstr "Telefone de Contacto"
 
+msgid "Contact Information"
+msgstr "Informações de Contacto"
+
 msgid "Username"
 msgstr "Nome de Utilizador"
 
 msgid "Password"
 msgstr "Palavra-passe"
 
+msgid "Confirm Password"
+msgstr "Confirmar Palavra-passe"
+
 msgid "Email Address"
 msgstr "Endereço de Email"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Phone"
+msgstr "Telefone"
 
 msgid "First Name"
 msgstr "Primeiro Nome"
@@ -207,6 +616,28 @@ msgstr "Apelido"
 
 msgid "Phone Number"
 msgstr "Número de Telefone"
+
+msgid "National ID"
+msgstr "Bilhete de Identidade"
+
+msgid "National ID / Passport"
+msgstr "Bilhete de Identidade / Passaporte"
+
+msgid "Organization / Company"
+msgstr "Organização / Empresa"
+
+msgid "Address"
+msgstr "Endereço"
+
+msgid "Profile Picture"
+msgstr "Foto de Perfil"
+
+msgid "Edit Profile"
+msgstr "Editar Perfil"
+
+# ──────────────────────────────────────────────────────────
+# AUTHENTICATION & REGISTRATION
+# ──────────────────────────────────────────────────────────
 
 msgid "Create Account"
 msgstr "Criar Conta"
@@ -229,6 +660,28 @@ msgstr "Registe-se aqui"
 msgid "Welcome back"
 msgstr "Bem-vindo de volta"
 
+msgid "Access the els Licensing Portal"
+msgstr "Aceder ao Portal de Licenciamento"
+
+msgid "Your username or email"
+msgstr "O seu nome de utilizador ou email"
+
+msgid "Your password"
+msgstr "A sua palavra-passe"
+
+msgid "Register to apply for environmental licenses"
+msgstr "Registe-se para solicitar licenças ambientais"
+
+msgid "Optional – if applying on behalf of a company"
+msgstr "Opcional – se candidatar em nome de uma empresa"
+
+msgid "Create Account to Apply"
+msgstr "Criar Conta para Candidatar"
+
+# ──────────────────────────────────────────────────────────
+# HOMEPAGE STATS & SECTIONS
+# ──────────────────────────────────────────────────────────
+
 msgid "How It Works"
 msgstr "Como Funciona"
 
@@ -247,8 +700,18 @@ msgstr "Tipos de Licença"
 msgid "Districts Covered"
 msgstr "Distritos Abrangidos"
 
+# ──────────────────────────────────────────────────────────
+# STAFF / REVIEW
+# ──────────────────────────────────────────────────────────
+
 msgid "Staff Dashboard"
 msgstr "Painel de Funcionários"
+
+msgid "Staff Command Center"
+msgstr "Centro de Comando de Funcionários"
+
+msgid "Institutional Command Center"
+msgstr "Centro de Comando Institucional"
 
 msgid "Pending Review"
 msgstr "Aguardando Análise"
@@ -258,6 +721,174 @@ msgstr "Analisar"
 
 msgid "Submit Review"
 msgstr "Submeter Análise"
+
+msgid "Review Application"
+msgstr "Analisar Candidatura"
+
+msgid "Decision / Action"
+msgstr "Decisão / Ação"
+
+msgid "Comments / Remarks"
+msgstr "Comentários / Observações"
+
+msgid "Provide detailed comments about your decision..."
+msgstr "Forneça comentários detalhados sobre a sua decisão..."
+
+msgid "Visible to Applicant"
+msgstr "Visível para o Requerente"
+
+msgid "Application Summary"
+msgstr "Resumo da Candidatura"
+
+msgid "Current Status"
+msgstr "Estado Atual"
+
+msgid "file(s) uploaded"
+msgstr "ficheiro(s) carregado(s)"
+
+msgid "View Full Application"
+msgstr "Ver Candidatura Completa"
+
+msgid "View Dossier"
+msgstr "Ver Dossiê"
+
+msgid "Review Status"
+msgstr "Estado da Revisão"
+
+# ──────────────────────────────────────────────────────────
+# STAFF DASHBOARD
+# ──────────────────────────────────────────────────────────
+
+msgid "Global Dossiers"
+msgstr "Dossiês Globais"
+
+msgid "Awaiting Review"
+msgstr "A Aguardar Análise"
+
+msgid "Scheduled"
+msgstr "Agendado"
+
+msgid "Approved Today"
+msgstr "Aprovados Hoje"
+
+msgid "Certificates Issued"
+msgstr "Certificados Emitidos"
+
+msgid "Active Inspections"
+msgstr "Inspeções Ativas"
+
+msgid "The following dossiers are scheduled for field verification today:"
+msgstr "Os seguintes dossiês estão agendados para verificação de campo hoje:"
+
+msgid "Record Search"
+msgstr "Pesquisa de Registos"
+
+msgid "Reference, Project, or Applicant..."
+msgstr "Referência, Projeto ou Requerente..."
+
+msgid "Workflow Status"
+msgstr "Estado do Fluxo"
+
+msgid "All Records"
+msgstr "Todos os Registos"
+
+msgid "Jurisdiction"
+msgstr "Jurisdição"
+
+msgid "All Regions"
+msgstr "Todas as Regiões"
+
+msgid "License Code"
+msgstr "Código de Licença"
+
+msgid "All Types"
+msgstr "Todos os Tipos"
+
+msgid "Apply Filter"
+msgstr "Aplicar Filtro"
+
+msgid "Ref #"
+msgstr "Ref. N.º"
+
+msgid "Project Identity"
+msgstr "Identidade do Projeto"
+
+msgid "Applicant / Entity"
+msgstr "Requerente / Entidade"
+
+msgid "Taxonomy"
+msgstr "Taxonomia"
+
+msgid "Submission"
+msgstr "Submissão"
+
+msgid "Control"
+msgstr "Controlo"
+
+msgid "No matching records found in the application ledger."
+msgstr "Nenhum registo correspondente encontrado no livro de candidaturas."
+
+# ──────────────────────────────────────────────────────────
+# APPLICANT DASHBOARD
+# ──────────────────────────────────────────────────────────
+
+msgid "My Dashboard"
+msgstr "O Meu Painel"
+
+msgid "Organization"
+msgstr "Organização"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Initiate New Application"
+msgstr "Iniciar Nova Candidatura"
+
+msgid "Total Dossiers"
+msgstr "Total de Dossiês"
+
+msgid "Active Drafts"
+msgstr "Rascunhos Ativos"
+
+msgid "Application Ledger"
+msgstr "Registo de Candidaturas"
+
+msgid "Export / View All"
+msgstr "Exportar / Ver Todas"
+
+msgid "Project / Entity"
+msgstr "Projeto / Entidade"
+
+msgid "Sector"
+msgstr "Setor"
+
+msgid "Date Issued"
+msgstr "Data de Emissão"
+
+msgid "Details"
+msgstr "Detalhes"
+
+msgid "No active applications found in the ledger."
+msgstr "Nenhuma candidatura ativa encontrada no registo."
+
+msgid "Start New Workflow"
+msgstr "Iniciar Novo Fluxo"
+
+msgid "License Vault"
+msgstr "Arquivo de Licenças"
+
+msgid "Archive"
+msgstr "Arquivo"
+
+msgid "Download / Print"
+msgstr "Descarregar / Imprimir"
+
+msgid "No certificates issued yet."
+msgstr "Ainda não foram emitidos certificados."
+
+# ──────────────────────────────────────────────────────────
+# INSPECTION
+# ──────────────────────────────────────────────────────────
 
 msgid "Schedule Inspection"
 msgstr "Agendar Vistoria"
@@ -270,6 +901,112 @@ msgstr "Inspetor"
 
 msgid "Today's Inspections"
 msgstr "Vistorias de Hoje"
+
+msgid "Reschedule Inspection"
+msgstr "Reagendar Vistoria"
+
+msgid "Reschedule Site Inspection"
+msgstr "Reagendar Vistoria ao Local"
+
+msgid "Schedule Site Inspection"
+msgstr "Agendar Vistoria ao Local"
+
+msgid "Scheduled Date"
+msgstr "Data Agendada"
+
+msgid "Time"
+msgstr "Hora"
+
+msgid "Location / Access Notes"
+msgstr "Localização / Notas de Acesso"
+
+msgid "Directions, access requirements, contact person on site..."
+msgstr "Direções, requisitos de acesso, pessoa de contacto no local..."
+
+msgid "Update Schedule"
+msgstr "Atualizar Agendamento"
+
+msgid "Submit Inspection Report"
+msgstr "Submeter Relatório de Vistoria"
+
+msgid "Date:"
+msgstr "Data:"
+
+msgid "Inspection Outcome"
+msgstr "Resultado da Inspeção"
+
+msgid "Detailed inspection report..."
+msgstr "Relatório detalhado de vistoria..."
+
+msgid "Key Findings"
+msgstr "Principais Constatações"
+
+msgid "List key findings from the site inspection..."
+msgstr "Liste as principais constatações da vistoria ao local..."
+
+msgid "Recommendations"
+msgstr "Recomendações"
+
+msgid "Recommendations for approval/rejection..."
+msgstr "Recomendações para aprovação/rejeição..."
+
+# ──────────────────────────────────────────────────────────
+# ISSUE LICENSE
+# ──────────────────────────────────────────────────────────
+
+msgid "Issue Environmental License"
+msgstr "Emitir Licença Ambiental"
+
+msgid "This application has been approved. You are now issuing an official els Environmental License."
+msgstr "Esta candidatura foi aprovada. Está agora a emitir uma Licença Ambiental oficial."
+
+msgid "List any conditions, restrictions or requirements attached to this license..."
+msgstr "Liste quaisquer condições, restrições ou requisitos associados a esta licença..."
+
+msgid "Issue License?"
+msgstr "Emitir Licença?"
+
+msgid "Are you sure you want to issue this license? This action cannot be undone."
+msgstr "Tem a certeza de que deseja emitir esta licença? Esta ação não pode ser revertida."
+
+msgid "Yes, issue license"
+msgstr "Sim, emitir licença"
+
+# ──────────────────────────────────────────────────────────
+# MY LICENSES
+# ──────────────────────────────────────────────────────────
+
+msgid "My Environmental Licenses"
+msgstr "As Minhas Licenças Ambientais"
+
+msgid "You have no issued licenses yet."
+msgstr "Ainda não tem licenças emitidas."
+
+msgid "Apply for a License"
+msgstr "Candidatar-se a uma Licença"
+
+# ──────────────────────────────────────────────────────────
+# MAP
+# ──────────────────────────────────────────────────────────
+
+msgid "Applications Map"
+msgstr "Mapa de Candidaturas"
+
+msgid "List View"
+msgstr "Vista de Lista"
+
+msgid "Legend"
+msgstr "Legenda"
+
+msgid "Filter"
+msgstr "Filtro"
+
+msgid "Applications"
+msgstr "Candidaturas"
+
+# ──────────────────────────────────────────────────────────
+# TIMELINE & MISC
+# ──────────────────────────────────────────────────────────
 
 msgid "Timeline"
 msgstr "Cronograma"
@@ -328,9 +1065,6 @@ msgstr "Rascunhos"
 msgid "Licenses"
 msgstr "Licenças"
 
-msgid "Contact Information"
-msgstr "Informações de Contacto"
-
 msgid "Company"
 msgstr "Empresa"
 
@@ -357,3 +1091,239 @@ msgstr "Resumo do Impacto Ambiental"
 
 msgid "Proposed Mitigation Measures"
 msgstr "Medidas de Mitigação Propostas"
+
+# ──────────────────────────────────────────────────────────
+# ABOUT PAGE
+# ──────────────────────────────────────────────────────────
+
+msgid "About els"
+msgstr "Sobre o Sistema"
+
+msgid "Our Mission"
+msgstr "A Nossa Missão"
+
+msgid "Legal Framework"
+msgstr "Enquadramento Legal"
+
+msgid "Basic Environmental Law No. 26/2012"
+msgstr "Lei de Bases do Ambiente N.º 26/2012"
+
+msgid "Decree-Law on Environmental Impact Assessment"
+msgstr "Decreto-Lei sobre Avaliação de Impacto Ambiental"
+
+msgid "Regulation on Environmental Licensing Procedures"
+msgstr "Regulamento sobre Procedimentos de Licenciamento Ambiental"
+
+msgid "Types of Licenses We Issue"
+msgstr "Tipos de Licenças que Emitimos"
+
+msgid "Building & Construction"
+msgstr "Construção e Edificação"
+
+msgid "Environmental Impact Assessment"
+msgstr "Avaliação de Impacto Ambiental"
+
+msgid "Industrial & Factory"
+msgstr "Industrial e Fabril"
+
+msgid "Mining & Extraction"
+msgstr "Mineração e Extração"
+
+msgid "Lisensa Konstrusaun"
+msgstr "Licença de Construção"
+
+msgid "Avaliasaun Impaktu Ambiental"
+msgstr "Avaliação de Impacto Ambiental"
+
+msgid "Lisensa Industrial"
+msgstr "Licença Industrial"
+
+msgid "Lisensa Minerasaun"
+msgstr "Licença de Mineração"
+
+msgid "is the national authority in Timor-Leste responsible for environmental licensing. We regulate activities that may have an impact on the environment, ensuring that development projects comply with national environmental laws and standards."
+msgstr "é a autoridade nacional em Timor-Leste responsável pelo licenciamento ambiental. Regulamos atividades que possam ter impacto no ambiente, garantindo que os projetos de desenvolvimento cumpram as leis e normas ambientais nacionais."
+
+# ──────────────────────────────────────────────────────────
+# CONTACT PAGE
+# ──────────────────────────────────────────────────────────
+
+msgid "Contact els"
+msgstr "Contactar o Sistema"
+
+msgid "Office Information"
+msgstr "Informações do Escritório"
+
+msgid "Ministry of Agriculture and Fisheries, Dili, Timor-Leste"
+msgstr "Ministério da Agricultura e Pescas, Díli, Timor-Leste"
+
+msgid "Monday–Friday: 8:00 AM – 5:00 PM"
+msgstr "Segunda a Sexta: 8:00 – 17:00"
+
+msgid "Need Help?"
+msgstr "Precisa de Ajuda?"
+
+msgid "For assistance with your application or questions about environmental licensing requirements, please contact us."
+msgstr "Para assistência com a sua candidatura ou dúvidas sobre requisitos de licenciamento ambiental, por favor contacte-nos."
+
+# ──────────────────────────────────────────────────────────
+# PYTHON VALIDATION MESSAGES
+# ──────────────────────────────────────────────────────────
+
+msgid "The scheduled date cannot be in the past."
+msgstr "A data agendada não pode ser no passado."
+
+msgid "Inspection"
+msgstr "Inspeção"
+
+# ──────────────────────────────────────────────────────────
+# RISK LEVELS (from LicenseType model)
+# ──────────────────────────────────────────────────────────
+
+msgid "Low Risk"
+msgstr "Risco Baixo"
+
+msgid "Medium Risk"
+msgstr "Risco Médio"
+
+msgid "High Risk"
+msgstr "Risco Elevado"
+
+msgid "Very High Risk"
+msgstr "Risco Muito Elevado"
+
+# ──────────────────────────────────────────────────────────
+# BLOCKTRANS STRINGS (with variables)
+# ──────────────────────────────────────────────────────────
+
+#: templates/core/home.html
+msgid "Categorization of environmental risks and licensing requirements"
+msgstr "Categorização de riscos ambientais e requisitos de licenciamento"
+
+msgid "A standardized 4-step compliance pipeline"
+msgstr "Um processo padronizado de conformidade em 4 etapas"
+
+msgid "Selection of project scope and environmental category."
+msgstr "Seleção do âmbito do projeto e categoria ambiental."
+
+msgid "Upload of EIR, EMP, and official project proposals."
+msgstr "Carregamento de EIR, EMP e propostas oficiais de projeto."
+
+msgid "Site analysis and verification by official inspectors."
+msgstr "Análise do local e verificação por inspetores oficiais."
+
+msgid "Issuance of the official secure Environmental License."
+msgstr "Emissão da Licença Ambiental oficial e segura."
+
+#: templates/licenses/view_license.html
+msgid "This license expires in %(days)s days. Please contact %(short_name)s to renew."
+msgstr "Esta licença expira em %(days)s dias. Por favor contacte a %(short_name)s para renovar."
+
+msgid "This license is issued by the %(site_name)s of the %(institution)s."
+msgstr "Esta licença é emitida pela %(site_name)s da %(institution)s."
+
+#: templates/licenses/staff_dashboard.html
+msgid "%(short_name)s – Operational Oversight Portal"
+msgstr "%(short_name)s – Portal de Supervisão Operacional"
+
+msgid "Showing %(start)s–%(end)s of %(total)s records"
+msgstr "A mostrar %(start)s–%(end)s de %(total)s registos"
+
+#: templates/licenses/map.html
+msgid "%(total)s applications with location data"
+msgstr "%(total)s candidaturas com dados de localização"
+
+#: templates/licenses/application_form.html
+msgid "Verification of spatial coordination and proponent identity is mandatory. Non-compliance results in immediate dossier termination under current institutional guidelines."
+msgstr "A verificação da coordenação espacial e identidade do proponente é obrigatória. O incumprimento resulta na terminação imediata do dossiê sob as diretrizes institucionais vigentes."
+
+#: templates/base.html templates/core/manual.html
+msgid "User Manual"
+msgstr "Manual do Utilizador"
+
+#: templates/core/manual.html
+msgid "User Manual & Handbook"
+msgstr "Manual e Guia do Utilizador"
+
+msgid "User Manual & System Handbook"
+msgstr "Manual e Guia do Sistema"
+
+msgid "1. System Overview"
+msgstr "1. Visão Geral do Sistema"
+
+msgid "2. Getting Started"
+msgstr "2. Introdução"
+
+msgid "3. The Licensing Process"
+msgstr "3. O Processo de Licenciamento"
+
+msgid "4. Managing Dashboard"
+msgstr "4. Gestão do Painel de Controlo"
+
+msgid "4. Managing Your Dashboard"
+msgstr "4. Gestão do Seu Painel de Controlo"
+
+msgid "5. Spatial & GIS Data"
+msgstr "5. Dados Espaciais e SIG"
+msgid "7. Proponent Walkthrough"
+msgstr "7. Guia do Proponente"
+
+msgid "8. Staff & Inspector Guide"
+msgstr "8. Guia do Pessoal e Inspetores"
+
+msgid "9. Support & FAQ"
+msgstr "9. Suporte e FAQ"
+
+msgid "Step 1: Initiation & Project Classification"
+msgstr "Passo 1: Iniciação e Classificação do Projeto"
+
+msgid "Navigate to 'New Application'. Select the license category (e.g., Building & Construction). The system will show the initial risk level and mandatory dossier requirements."
+msgstr "Navegue para 'Nova Candidatura'. Selecione a categoria de licença (ex: Construção e Edificação). O sistema mostrará o nível de risco inicial e os requisitos obrigatórios do dossiê."
+
+msgid "Step 2: Geographic Pinning"
+msgstr "Passo 2: Marcação Geográfica"
+
+msgid "On the map, click the exact location of your project. The system will capture the Latitude and Longitude. Ensure the Municipality, Administrative Post, and Suku dropdowns match the location accurately."
+msgstr "No mapa, clique na localização exata do seu projeto. O sistema capturará a Latitude e Longitude. Certifique-se de que os menus de Município, Posto Administrativo e Suku correspondem à localização com precisão."
+
+msgid "Step 3: Dossier Upload"
+msgstr "Passo 3: Carregamento do Dossiê"
+
+msgid "Upload high-quality PDF scans of all required documents (Environmental Impact Assessment, Land Titles, Company registration). Incomplete dossiers will be returned by the review team."
+msgstr "Carregue digitalizações em PDF de alta qualidade de todos os documentos exigidos (Avaliação de Impacte Ambiental, Títulos de Propriedade, Registo da Empresa). Dossiês incompletos serão devolvidos pela equipa de revisão."
+
+msgid "Step 4: Formal Submission & Fees"
+msgstr "Passo 4: Submissão Formal e Taxas"
+
+msgid "Click 'Submit Dossier'. You will receive a unique Reference Number (e.g., ELS-2024-0042). Track the status on your Dashboard for updates on when to proceed with fee payments."
+msgstr "Clique em 'Submeter Dossiê'. Receberá um Número de Referência único (ex: ELS-2024-0042). Acompanhe o estado no seu Painel de Controlo para atualizações sobre quando avançar com os pagamentos das taxas."
+
+msgid "Stage 1: Technical Screening"
+msgstr "Etapa 1: Triagem Técnica"
+
+msgid "Access the 'Institutional Dashboard'. Open dossiers with 'Submitted' status. Review project classification and verify that all uploaded documents meet institutional standards."
+msgstr "Aceda ao 'Painel Institucional'. Abra os dossiês com o estado 'Submetido'. Reveja a classificação do projeto e verifique se todos os documentos carregados cumprem os padrões institucionais."
+
+msgid "Stage 2: Feedback & Scheduling"
+msgstr "Etapa 2: Feedback e Agendamento"
+
+msgid "Use 'Request Info' to return dossiers with errors. If compliant, use 'Schedule Inspection' to assign an official date for the field verification team."
+msgstr "Utilize 'Solicitar Informação' para devolver dossiês com erros. Se estiver em conformidade, utilize 'Agendar Inspeção' para atribuir uma data oficial para a equipa de verificação de campo."
+
+msgid "Stage 3: Inspection Reporting"
+msgstr "Etapa 3: Relatório de Inspeção"
+
+msgid "After the site visit, inspectors must log their report within the system, including Key Findings and Final Recommendation (Pass/Fail/Conditional)."
+msgstr "Após a visita ao local, os inspetores devem registar o seu relatório no sistema, incluindo as Constatações Principais e a Recomendação Final (Aprovação/Reprovação/Condicional)."
+
+msgid "Stage 4: License Issuance"
+msgstr "Etapa 4: Emissão da Licença"
+
+msgid "Senior staff verify the inspection report and finalize the approval. Clicking 'Issue License' triggers the generation of the official cryptographic certificate."
+msgstr "O pessoal sénior verifica o relatório de inspeção e finaliza a aprovação. Clicar em 'Emitir Licença' ativa a geração do certificado criptográfico oficial."
+
+msgid "6. Support & FAQ"
+msgstr "6. Suporte e FAQ"
+
+msgid "6. Support & Technical Assistance"
+msgstr "6. Suporte e Assistência Técnica"

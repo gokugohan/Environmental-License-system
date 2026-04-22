@@ -7,6 +7,7 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('about/', views.about, name='about'),
     path('contact/', views.contact, name='contact'),
+    path('manual/', views.manual, name='manual'),
     path('settings/', views.settings_page, name='settings'),
 
     # Geography cascade API (for form dropdowns)
@@ -27,4 +28,9 @@ urlpatterns = [
     path('api/suku/create/', views.suku_create, name='suku_create'),
     path('api/suku/<int:pk>/update/', views.suku_update, name='suku_update'),
     path('api/suku/<int:pk>/delete/', views.suku_delete, name='suku_delete'),
+
+    # User Management CRUD
+    path('api/user/create/', views.user_create_api, name='user_create'),
+    path('api/user/<int:pk>/update/', views.user_update_api, name='user_update'),
+    path('api/user/<int:pk>/delete/', views.user_delete_api, name='user_delete'),
 ]

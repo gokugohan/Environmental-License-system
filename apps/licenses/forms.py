@@ -52,6 +52,19 @@ class LicenseApplicationForm(forms.ModelForm):
         self.fields['suku'].empty_label = _('Select Suku')
 
 
+# Allowed upload extensions and max size (20 MB)
+_ALLOWED_EXTENSIONS = {
+    '.pdf', '.doc', '.docx', '.odt',
+    '.xls', '.xlsx', '.ods',
+    '.jpg', '.jpeg', '.png', '.gif', '.tif', '.tiff',
+    '.zip', '.rar', '.7z',
+    '.dwg', '.dxf',
+    '.kml', '.kmz', '.geojson',
+    '.txt', '.csv',
+}
+_MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB
+
+
 class ApplicationDocumentForm(forms.ModelForm):
     class Meta:
         model = ApplicationDocument
@@ -59,6 +72,29 @@ class ApplicationDocumentForm(forms.ModelForm):
         widgets = {
             'notes': forms.Textarea(attrs={'rows': 2}),
         }
+
+    def clean_file(self):
+        import os
+        file = self.cleaned_data.get('file')
+        if file:
+            # Size check
+            if file.size > _MAX_UPLOAD_BYTES:
+                raise forms.ValidationError(
+                    _('File size must not exceed 20 MB. Your file is %(size).1f MB.') % {
+                        'size': file.size / (1024 * 1024)
+                    }
+                )
+            # Extension check
+            _, ext = os.path.splitext(file.name)
+            if ext.lower() not in _ALLOWED_EXTENSIONS:
+                raise forms.ValidationError(
+                    _('File type "%(ext)s" is not permitted. '
+                      'Allowed types: %(allowed)s') % {
+                        'ext': ext or _('(no extension)'),
+                        'allowed': ', '.join(sorted(_ALLOWED_EXTENSIONS)),
+                    }
+                )
+        return file
 
 
 class ApplicationReviewForm(forms.ModelForm):
@@ -86,6 +122,13 @@ class InspectionForm(forms.ModelForm):
         self.fields['inspector'].queryset = User.objects.filter(
             user_type__in=['inspector', 'staff', 'admin']
         )
+
+    def clean_scheduled_date(self):
+        scheduled_date = self.cleaned_data.get('scheduled_date')
+        from django.utils import timezone
+        if scheduled_date and scheduled_date < timezone.now().date():
+            raise forms.ValidationError(_("The scheduled date cannot be in the past."))
+        return scheduled_date
 
 
 class InspectionReportForm(forms.ModelForm):

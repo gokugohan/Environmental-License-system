@@ -105,8 +105,23 @@ def _build_styles(primary_color, secondary_color):
 
 
 def _header_block(ss, story, styles, primary_color, secondary_color, title, subtitle):
-    """Add a branded header to the PDF story."""
-    # Org name
+    """Add a branded header to the PDF story, including the logo when available."""
+    import os
+    from django.conf import settings as django_settings
+
+    # ── Logo ──────────────────────────────────────────────────────────────────
+    if ss.logo:
+        logo_path = os.path.join(django_settings.MEDIA_ROOT, str(ss.logo))
+        if os.path.exists(logo_path):
+            try:
+                from reportlab.platypus import Image as RLImage
+                logo_img = RLImage(logo_path, height=18 * mm, kind='proportional')
+                story.append(logo_img)
+                story.append(Spacer(1, 4 * mm))
+            except Exception:
+                pass  # Logo load failure is non-fatal — fall through to text
+
+    # Org name (shown whether or not logo is present)
     story.append(Paragraph(ss.site_name.upper(), styles['title']))
     story.append(Paragraph(ss.institution_name or ss.country_name, styles['subtitle']))
 

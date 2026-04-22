@@ -37,13 +37,11 @@
                         </a>
                         {% endif %}
                         {% if application.status == 'draft' %}
-                        <form method="post" action="{% url 'licenses:submit_application' application.pk %}"
-                            onsubmit="return confirm('{% trans "Are you sure you want to submit this application? You cannot edit it after submission." %}')">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-success btn-sm">
-                                <i class="bi bi-send me-1"></i>{% trans "Submit Application" %}
-                            </button>
-                        </form>
+                        <button type="button" class="btn btn-success btn-sm" id="btn-submit-app"
+                                data-url="{% url 'licenses:submit_application' application.pk %}"
+                                data-csrf="{{ csrf_token }}">
+                            <i class="bi bi-send me-1"></i>{% trans "Submit Application" %}
+                        </button>
                         {% endif %}
                         {% if is_staff %}
                         <a href="{% url 'licenses:staff_review' application.pk %}" class="btn btn-warning btn-sm">
@@ -176,14 +174,12 @@
                                 <a href="{{ doc.file.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
                                     <i class="bi bi-download"></i>
                                 </a>
-                                {% if application.can_be_edited or is_staff %}
-                                <form method="post" action="{% url 'licenses:delete_document' application.pk doc.pk %}"
-                                    onsubmit="return confirm('{% trans "Delete this document?" %}')">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </form>
+                                {% if application.can_be_edited %}
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-doc-delete"
+                                        data-url="{% url 'licenses:delete_document' application.pk doc.pk %}"
+                                        data-csrf="{{ csrf_token }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
                                 {% endif %}
                             </div>
                         </div>
@@ -273,13 +269,30 @@
                                 </div>
                             </div>
                             <small class="text-muted">{% trans "Inspector:" %} {{ inspection.inspector.get_full_name_or_username }}</small>
+                            {% if inspection.is_overdue %}
+                            <div class="alert alert-warning py-2 small mt-2 mb-1 border-warning border-opacity-50 text-dark">
+                                <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
+                                <strong>{% trans "Overdue:" %}</strong> {% trans "The scheduled date for this inspection has passed and the report has not been submitted yet." %}
+                            </div>
+                            {% endif %}
                             {% if inspection.report %}
                             <p class="small mt-2 mb-1"><strong>{% trans "Report:" %}</strong> {{ inspection.report }}</p>
                             {% endif %}
                             {% if is_staff and inspection.status == 'scheduled' %}
-                            <a href="{% url 'licenses:inspection_report' inspection.pk %}" class="btn btn-sm btn-outline-success mt-2">
-                                <i class="bi bi-clipboard-check me-1"></i>{% trans "Submit Report" %}
-                            </a>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                {% if inspection.can_submit_report %}
+                                <a href="{% url 'licenses:inspection_report' inspection.pk %}" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-clipboard-check me-1"></i>{% trans "Submit Report" %}
+                                </a>
+                                {% else %}
+                                <button class="btn btn-sm btn-outline-secondary" disabled title="{% trans 'Report can only be submitted on or after the scheduled date.' %}">
+                                    <i class="bi bi-clock me-1"></i>{% trans "Awaiting Inspection Date" %}
+                                </button>
+                                {% endif %}
+                                <a href="{% url 'licenses:reschedule_inspection' inspection.pk %}" class="btn btn-sm btn-outline-primary shadow-sm bg-white">
+                                    <i class="bi bi-calendar-event me-1"></i>{% trans "Reschedule" %}
+                                </a>
+                            </div>
                             {% endif %}
                         </div>
                     </div>

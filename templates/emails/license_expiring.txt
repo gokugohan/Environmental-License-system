@@ -1,0 +1,30 @@
+ENVIRONMENTAL LICENSE EXPIRY NOTICE
+{{ site_settings.site_name }} | {{ site_settings.contact_email }}
+
+Dear {{ application.contact_person }},
+
+This is an automated reminder that your environmental license will expire
+in {{ days_remaining }} day{{ days_remaining|pluralize }}.
+
+LICENSE DETAILS
+---------------
+License Number : {{ license.license_number }}
+Project        : {{ application.project_name }}
+License Type   : {{ application.license_type.name }}
+Expiry Date    : {{ license.expiry_date|date:"d F Y" }}
+Days Remaining : {{ days_remaining }}
+
+Please begin the renewal process as soon as possible to avoid any lapse
+in authorization. Operating without a valid license may result in
+penalties and project suspension.
+
+To apply for renewal, log in to the licensing portal:
+{{ site_settings.website }}
+
+For assistance contact:
+  Email : {{ site_settings.contact_email }}
+  Phone : {{ site_settings.contact_phone }}
+  Hours : {{ site_settings.office_hours }}
+
+---
+{{ site_settings.email_signature }}

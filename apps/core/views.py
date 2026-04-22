@@ -6,6 +6,7 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.utils.translation import gettext_lazy as _
 from apps.licenses.models import LicenseCategory, LicenseType, LicenseApplication, IssuedLicense
+from apps.accounts.models import User
 from .models import SiteSettings, Municipality, AdministrativePost, Suku
 from .forms import SiteSettingsForm
 
@@ -27,6 +28,10 @@ def about(request):
 
 def contact(request):
     return render(request, 'core/contact.html')
+
+
+def manual(request):
+    return render(request, 'core/manual.html')
 
 
 def _admin_required(request):
@@ -57,6 +62,7 @@ def settings_page(request):
         form = SiteSettingsForm(instance=site_settings)
 
     municipalities = Municipality.objects.prefetch_related('posts__sukus').order_by('name')
+    users = User.objects.all().order_by('-date_joined')
     return render(request, 'core/settings.html', {
         'form': form,
         'site_settings': site_settings,
@@ -64,6 +70,9 @@ def settings_page(request):
         'muni_count': Municipality.objects.count(),
         'post_count': AdministrativePost.objects.count(),
         'suku_count': Suku.objects.count(),
+        'users': users,
+        'user_count': users.count(),
+        'user_type_choices': User.USER_TYPE_CHOICES,
     })
 
 
@@ -217,4 +226,111 @@ def suku_delete(request, pk):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     obj = get_object_or_404(Suku, pk=pk)
     obj.delete()
+    return JsonResponse({'ok': True})
+
+
+# ─── User Management API (AJAX) ─────────────────────────────────────────────────
+
+@login_required
+@require_http_methods(['POST'])
+def user_create_api(request):
+    """Create a new system user. Admin only."""
+    if not _admin_required(request):
+        return JsonResponse({'error': 'Forbidden'}, status=403)
+    data = json.loads(request.body)
+    username  = data.get('username', '').strip()
+    email     = data.get('email', '').strip()
+    password  = data.get('password', '').strip()
+    user_type = data.get('user_type', 'applicant')
+    first_name = data.get('first_name', '').strip()
+    last_name  = data.get('last_name', '').strip()
+    phone = data.get('phone', '').strip()
+    organization = data.get('organization', '').strip()
+
+    valid_types = [c[0] for c in User.USER_TYPE_CHOICES]
+    if not username:
+        return JsonResponse({'error': _('Username is required.')}, status=400)
+    if User.objects.filter(username=username).exists():
+        return JsonResponse({'error': _('Username already taken.')}, status=400)
+    if email and User.objects.filter(email=email).exists():
+        return JsonResponse({'error': _('Email already in use.')}, status=400)
+    if not password or len(password) < 6:
+        return JsonResponse({'error': _('Password must be at least 6 characters.')}, status=400)
+    if user_type not in valid_types:
+        return JsonResponse({'error': _('Invalid user type.')}, status=400)
+
+    user = User.objects.create_user(
+        username=username, email=email, password=password,
+        user_type=user_type, first_name=first_name, last_name=last_name,
+        phone=phone, organization=organization,
+    )
+    return JsonResponse({
+        'id': user.pk,
+        'username': user.username,
+        'full_name': user.get_full_name_or_username(),
+        'email': user.email,
+        'user_type': user.user_type,
+        'user_type_display': user.get_user_type_display(),
+        'is_active': user.is_active,
+        'date_joined': user.date_joined.strftime('%d %b %Y'),
+    })
+
+
+@login_required
+@require_http_methods(['POST'])
+def user_update_api(request, pk):
+    """Update user details / role. Admin only."""
+    if not _admin_required(request):
+        return JsonResponse({'error': 'Forbidden'}, status=403)
+    user = get_object_or_404(User, pk=pk)
+    data = json.loads(request.body)
+
+    if 'user_type' in data:
+        valid_types = [c[0] for c in User.USER_TYPE_CHOICES]
+        if data['user_type'] not in valid_types:
+            return JsonResponse({'error': _('Invalid user type.')}, status=400)
+        user.user_type = data['user_type']
+    if 'is_active' in data:
+        user.is_active = bool(data['is_active'])
+    if 'first_name' in data:
+        user.first_name = data['first_name'].strip()
+    if 'last_name' in data:
+        user.last_name = data['last_name'].strip()
+    if 'email' in data:
+        email = data['email'].strip()
+        if email and User.objects.filter(email=email).exclude(pk=pk).exists():
+            return JsonResponse({'error': _('Email already in use.')}, status=400)
+        user.email = email
+    if 'phone' in data:
+        user.phone = data['phone'].strip()
+    if 'organization' in data:
+        user.organization = data['organization'].strip()
+    if 'password' in data and data['password'].strip():
+        if len(data['password'].strip()) < 6:
+            return JsonResponse({'error': _('Password must be at least 6 characters.')}, status=400)
+        user.set_password(data['password'].strip())
+
+    user.save()
+    return JsonResponse({
+        'id': user.pk,
+        'username': user.username,
+        'full_name': user.get_full_name_or_username(),
+        'email': user.email,
+        'user_type': user.user_type,
+        'user_type_display': user.get_user_type_display(),
+        'is_active': user.is_active,
+        'date_joined': user.date_joined.strftime('%d %b %Y'),
+    })
+
+
+@login_required
+@require_http_methods(['DELETE'])
+def user_delete_api(request, pk):
+    """Delete a user. Cannot delete yourself."""
+    if not _admin_required(request):
+        return JsonResponse({'error': 'Forbidden'}, status=403)
+    if request.user.pk == pk:
+        return JsonResponse({'error': _('You cannot delete your own account.')}, status=400)
+    user = get_object_or_404(User, pk=pk)
+    user.delete()
     return JsonResponse({'ok': True})

@@ -25,7 +25,7 @@
                         <i class="bi bi-check-circle me-2"></i>
                         {% trans "This application has been approved. You are now issuing an official els Environmental License." %}
                     </div>
-                    <form method="post" novalidate>
+                    <form id="issueLicenseForm" method="post" novalidate>
                         {% csrf_token %}
                         <div class="row g-3">
                             <div class="col-md-6">
@@ -44,8 +44,7 @@
                             </div>
                         </div>
                         <div class="d-flex gap-2 mt-4">
-                            <button type="submit" class="btn btn-success px-4 fw-bold"
-                                onclick="return confirm('{% trans "Are you sure you want to issue this license? This action cannot be undone." %}')">
+                            <button type="button" id="btn-issue-license" class="btn btn-success px-4 fw-bold">
                                 <i class="bi bi-award me-2"></i>{% trans "Issue License" %}
                             </button>
                             <a href="{% url 'licenses:application_detail' application.pk %}" class="btn btn-outline-secondary px-4">
@@ -58,4 +57,27 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var issueBtn = document.getElementById('btn-issue-license');
+        if (issueBtn) {
+            issueBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                anlaConfirm({
+                    title: '{% trans "Issue License?" %}',
+                    text: '{% trans "Are you sure you want to issue this license? This action cannot be undone." %}',
+                    confirmButtonText: '{% trans "Yes, issue license" %}',
+                    confirmButtonColor: '#198754'
+                }).then(function(confirmed) {
+                    if (confirmed) {
+                        document.getElementById('issueLicenseForm').submit();
+                    }
+                });
+            });
+        }
+    });
+</script>
 {% endblock %}

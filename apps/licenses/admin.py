@@ -3,6 +3,7 @@ from django.utils.translation import gettext_lazy as _
 from .models import (
     LicenseCategory, LicenseType, LicenseApplication,
     ApplicationDocument, ApplicationReview, Inspection, IssuedLicense,
+    EmailLog,
 )
 
 
@@ -74,3 +75,13 @@ class IssuedLicenseAdmin(admin.ModelAdmin):
     readonly_fields = ['license_number']
     date_hierarchy = 'issued_date'
     list_select_related = ['application', 'issued_by']
+
+
+@admin.register(EmailLog)
+class EmailLogAdmin(admin.ModelAdmin):
+    list_display = ['created_at', 'status', 'subject', 'recipients', 'template', 'sent_at']
+    list_filter = ['status', 'template', 'created_at']
+    search_fields = ['subject', 'recipients']
+    readonly_fields = ['subject', 'recipients', 'template', 'status', 'error', 'created_at', 'sent_at']
+    date_hierarchy = 'created_at'
+    ordering = ['-created_at']

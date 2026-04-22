@@ -69,6 +69,11 @@
                                 <i class="bi bi-geo-alt me-2"></i>{% trans "Geography" %}
                                 <span class="badge bg-success ms-auto rounded-pill px-2 py-1">{{ muni_count }}</span>
                             </button>
+                            <button class="nav-link text-start px-3 py-2 d-flex align-items-center" data-bs-toggle="pill"
+                                data-bs-target="#tab-users" type="button" id="tab-users-btn">
+                                <i class="bi bi-people me-2"></i>{% trans "Users" %}
+                                <span class="badge bg-primary ms-auto rounded-pill px-2 py-1" id="user-count-badge">{{ user_count }}</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -263,8 +268,7 @@
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold">{% trans "Website URL" %}</label>
-                                        {% render_field form.website class="form-control"
-                                        placeholder="https://example.gov" %}
+                                        {% render_field form.website class="form-control" placeholder="https://example.gov" %}
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label fw-semibold">{% trans "Office Address" %}</label>
@@ -272,13 +276,11 @@
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold">{% trans "Facebook URL" %}</label>
-                                        {% render_field form.facebook_url class="form-control"
-                                        placeholder="https://facebook.com/..." %}
+                                        {% render_field form.facebook_url class="form-control" placeholder="https://facebook.com/..." %}
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-semibold">{% trans "Twitter / X URL" %}</label>
-                                        {% render_field form.twitter_url class="form-control"
-                                        placeholder="https://twitter.com/..." %}
+                                        {% render_field form.twitter_url class="form-control" placeholder="https://twitter.com/..." %}
                                     </div>
                                 </div>
                             </div>
@@ -617,6 +619,115 @@
 
                     </div><!-- end tab-geography -->
 
+                    <!-- ════ USERS TAB ════════════════════════════════════════════════ -->
+                    <div class="tab-pane fade" id="tab-users">
+                        <!-- Stats row -->
+                        <div class="row g-3 mb-4">
+                            {% for ut_val, ut_label in user_type_choices %}
+                            <div class="col-6 col-md-3">
+                                <div class="card border border-zinc-200 shadow-sm bg-white text-center py-3">
+                                    <div class="fs-3 fw-bold text-primary" id="stat-{{ ut_val }}">{{ users|length }}</div>
+                                    <div class="text-muted tiny-text fw-bold text-uppercase tracking-wider mt-1">{{ ut_label }}</div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            {% endfor %}
+                        </div>
+
+                        <!-- User ledger -->
+                        <div class="card border border-zinc-200 shadow-sm bg-white overflow-hidden">
+                            <div class="card-header bg-white border-bottom border-zinc-100 pt-3 px-4 pb-3 d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-3">
+                                    <h5 class="fw-bold mb-0"><i class="bi bi-people-fill text-primary me-2"></i>{% trans "System Users" %}</h5>
+                                    <div class="input-group input-group-sm" style="width:220px;">
+                                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                        <input type="text" id="user-search" class="form-control border-start-0 ps-0"
+                                               placeholder="{% trans 'Search users…' %}">
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-sm fw-semibold"
+                                        id="btn-add-user" data-create-url="{% url 'core:user_create' %}"
+                                        onclick="openUserCanvas()">
+                                    <i class="bi bi-person-plus me-1"></i>{% trans "Add User" %}
+                                </button>
+                            </div>
+                            <div class="table-responsive" style="max-height:500px;overflow-y:auto;">
+                                <table class="table table-hover mb-0" id="user-table">
+                                    <thead class="table-light sticky-top">
+                                        <tr>
+                                            <th class="px-4">{% trans "User" %}</th>
+                                            <th>{% trans "Email" %}</th>
+                                            <th>{% trans "Role" %}</th>
+                                            <th>{% trans "Status" %}</th>
+                                            <th>{% trans "Joined" %}</th>
+                                            <th class="text-end px-4">{% trans "Actions" %}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="user-tbody">
+                                        {% for u in users %}
+                                        <tr id="user-row-{{ u.pk }}"
+                                            data-id="{{ u.pk }}"
+                                            data-username="{{ u.username|escapejs }}"
+                                            data-email="{{ u.email|escapejs }}"
+                                            data-first="{{ u.first_name|escapejs }}"
+                                            data-last="{{ u.last_name|escapejs }}"
+                                            data-type="{{ u.user_type }}"
+                                            data-active="{{ u.is_active|yesno:'true,false' }}"
+                                            data-phone="{{ u.phone|escapejs }}"
+                                            data-org="{{ u.organization|escapejs }}"
+                                            data-update-url="{% url 'core:user_update' u.pk %}"
+                                            data-delete-url="{% url 'core:user_delete' u.pk %}">
+                                            <td class="px-4">
+                                                <div class="fw-semibold small">{{ u.get_full_name_or_username }}</div>
+                                                <div class="tiny-text text-muted">@{{ u.username }}</div>
+                                            </td>
+                                            <td><span class="small">{{ u.email|default:"—" }}</span></td>
+                                            <td>
+                                                <span class="badge rounded-pill px-3
+                                                    {% if u.user_type == 'admin' %}bg-danger
+                                                    {% elif u.user_type == 'staff' %}bg-primary
+                                                    {% elif u.user_type == 'inspector' %}bg-info text-dark
+                                                    {% else %}bg-secondary{% endif %}">
+                                                    {{ u.get_user_type_display }}
+                                                </span>
+                                            </td>
+                                            <td id="user-status-{{ u.pk }}">
+                                                {% if u.is_active %}
+                                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20">{% trans "Active" %}</span>
+                                                {% else %}
+                                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-20">{% trans "Inactive" %}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><span class="small text-muted">{{ u.date_joined|date:"d M Y" }}</span></td>
+                                            <td class="text-end px-4">
+                                                <div class="btn-group btn-group-sm shadow-sm">
+                                                    <button type="button" class="btn btn-outline-primary py-1 border-zinc-200"
+                                                            title="{% trans 'Edit' %}" onclick="editUser({{ u.pk }})">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-secondary py-1 border-zinc-200 border-start-0"
+                                                            title="{% if u.is_active %}{% trans 'Deactivate' %}{% else %}{% trans 'Activate' %}{% endif %}"
+                                                            onclick="toggleUser({{ u.pk }}, {{ u.is_active|yesno:'true,false' }})">
+                                                        <i class="bi bi-{% if u.is_active %}pause-circle{% else %}play-circle{% endif %}"></i>
+                                                    </button>
+                                                    {% if u.pk != request.user.pk %}
+                                                    <button type="button" class="btn btn-outline-danger py-1 border-zinc-200 border-start-0"
+                                                            title="{% trans 'Delete' %}" onclick="deleteUser({{ u.pk }}, '{{ u.get_full_name_or_username|escapejs }}')">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr><td colspan="6" class="text-center py-5 text-muted">{% trans "No users found." %}</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div><!-- end tab-users -->
+
                 </div><!-- end tab-content -->
 
                 <!-- Save button (hidden on geography tab) -->
@@ -709,6 +820,68 @@
       </div>
     </div><!-- end geoOffcanvas -->
 
+    <!-- ════ USER OFFCANVAS ═══════════════════════════════════════════════════════ -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="userOffcanvas" style="width:440px;">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold" id="userOffcanvasTitle">{% trans "Add User" %}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="alert alert-danger d-none mb-3" id="user-error"></div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{% trans "Username" %} <span class="text-danger">*</span></label>
+                <input type="text" id="u-username" class="form-control" autocomplete="off">
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label fw-semibold">{% trans "First Name" %}</label>
+                    <input type="text" id="u-first" class="form-control">
+                </div>
+                <div class="col-6">
+                    <label class="form-label fw-semibold">{% trans "Last Name" %}</label>
+                    <input type="text" id="u-last" class="form-control">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{% trans "Email" %}</label>
+                <input type="email" id="u-email" class="form-control" autocomplete="off">
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{% trans "Role" %} <span class="text-danger">*</span></label>
+                <select id="u-type" class="form-select">
+                    <option value="applicant">{% trans "Applicant" %}</option>
+                    <option value="staff">{% trans "ANLA Staff" %}</option>
+                    <option value="inspector">{% trans "Inspector" %}</option>
+                    <option value="admin">{% trans "Administrator" %}</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{% trans "Phone" %}</label>
+                <input type="text" id="u-phone" class="form-control" placeholder="+670 XXX XXXX">
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{% trans "Organization" %}</label>
+                <input type="text" id="u-org" class="form-control">
+            </div>
+            <div class="mb-3" id="u-password-group">
+                <label class="form-label fw-semibold">{% trans "Password" %} <span class="text-danger" id="u-pwd-required">*</span></label>
+                <div class="input-group">
+                    <input type="password" id="u-password" class="form-control" autocomplete="new-password" placeholder="{% trans 'Min. 6 characters' %}">
+                    <button type="button" class="btn btn-outline-secondary" onclick="togglePwd()" tabindex="-1">
+                        <i class="bi bi-eye" id="pwd-icon"></i>
+                    </button>
+                </div>
+                <div class="form-text" id="u-pwd-hint" style="display:none;">{% trans "Leave blank to keep current password." %}</div>
+            </div>
+        </div>
+        <div class="border-top p-3 d-flex gap-2">
+            <button type="button" class="btn btn-primary flex-grow-1 fw-semibold" id="user-save-btn" onclick="userSave()">
+                <i class="bi bi-check-circle me-1"></i>{% trans "Save User" %}
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">{% trans "Cancel" %}</button>
+        </div>
+    </div><!-- end userOffcanvas -->
+
 </div><!-- end container-fluid -->
 {% endblock %}
 {% block extra_css %}
@@ -716,6 +889,42 @@
 .cursor-pointer { cursor: pointer; }
 .table-hover tbody tr.table-active:hover > td {
     background-color: rgba(var(--bs-primary-rgb), 0.1);
+}
+
+/* ── Settings Sidebar Navigation Styles ── */
+#settings-tabs .nav-link {
+    color: #4b5563; /* zinc-600 */
+    font-weight: 500;
+    padding: 0.65rem 1rem !important;
+    border-radius: 0.375rem;
+    font-size: 0.95rem;
+    transition: all 0.2s ease-in-out;
+    margin-bottom: 2px;
+}
+#settings-tabs .nav-link:hover {
+    background-color: #f3f4f6; /* zinc-100 */
+    color: #111827;
+}
+#settings-tabs .nav-link i {
+    opacity: 0.7;
+    font-size: 1.05rem;
+    transition: transform 0.2s, opacity 0.2s;
+}
+#settings-tabs .nav-link.active {
+    background-color: rgba(var(--bs-primary-rgb), 0.08) !important;
+    color: var(--bs-primary) !important;
+    font-weight: 600;
+    /* Clean inset border for tracking active state without moving layout */
+    box-shadow: inset 4px 0 0 0 var(--bs-primary);
+    border-radius: 0 0.375rem 0.375rem 0;
+}
+#settings-tabs .nav-link.active i {
+    opacity: 1;
+    transform: scale(1.1);
+}
+#settings-tabs hr {
+    border-color: #e5e7eb;
+    margin: 0.5rem 1rem !important;
 }
 </style>
 {% endblock %}
@@ -747,7 +956,10 @@ function updateColorPreview() {
 document.getElementById('tab-geography-btn').addEventListener('show.bs.tab', function () {
     document.getElementById('save-btn-row').style.display = 'none';
 });
-document.querySelectorAll('#settings-tabs .nav-link:not(#tab-geography-btn)').forEach(function (btn) {
+document.getElementById('tab-users-btn').addEventListener('show.bs.tab', function () {
+    document.getElementById('save-btn-row').style.display = 'none';
+});
+document.querySelectorAll('#settings-tabs .nav-link:not(#tab-geography-btn):not(#tab-users-btn)').forEach(function (btn) {
     btn.addEventListener('show.bs.tab', function () {
         document.getElementById('save-btn-row').style.display = '';
     });
@@ -923,5 +1135,170 @@ function selectPost(id, name) {
     var emptyRow = document.getElementById('suku-empty');
     if (emptyRow) emptyRow.style.display = hasSukus ? 'none' : '';
 }
+
+// ─── User Management JavaScript (AJAX + SweetAlert2) ───────────
+
+var _uCanvas = null;
+var _editUserId = null;
+var _editUserUrl = null;
+
+function getUserCanvas() {
+    if (!_uCanvas) {
+        _uCanvas = new bootstrap.Offcanvas(document.getElementById('userOffcanvas'));
+    }
+    return _uCanvas;
+}
+
+function resetUserForm() {
+    _editUserId = null;
+    _editUserUrl = null;
+    document.getElementById('userOffcanvasTitle').textContent = '{% trans "Add User" %}';
+    document.getElementById('user-error').classList.add('d-none');
+    ['u-username', 'u-first', 'u-last', 'u-email', 'u-phone', 'u-org', 'u-password'].forEach(id => {
+        document.getElementById(id).value = '';
+    });
+    document.getElementById('u-type').value = 'applicant';
+    document.getElementById('u-username').disabled = false;
+    document.getElementById('u-pwd-required').style.display = 'inline';
+    document.getElementById('u-pwd-hint').style.display = 'none';
+}
+
+function openUserCanvas() {
+    resetUserForm();
+    getUserCanvas().show();
+}
+
+function togglePwd() {
+    var p = document.getElementById('u-password');
+    var i = document.getElementById('pwd-icon');
+    if (p.type === 'password') {
+        p.type = 'text';
+        i.classList.replace('bi-eye', 'bi-eye-slash');
+    } else {
+        p.type = 'password';
+        i.classList.replace('bi-eye-slash', 'bi-eye');
+    }
+}
+
+function editUser(id) {
+    resetUserForm();
+    _editUserId = id;
+    var row = document.getElementById('user-row-' + id);
+    if (!row) return;
+
+    _editUserUrl = row.dataset.updateUrl;
+
+    document.getElementById('userOffcanvasTitle').textContent = '{% trans "Edit User" %}';
+    document.getElementById('u-username').value = row.dataset.username || '';
+    document.getElementById('u-username').disabled = true; // prevent editing username
+    document.getElementById('u-email').value = row.dataset.email || '';
+    document.getElementById('u-first').value = row.dataset.first || '';
+    document.getElementById('u-last').value = row.dataset.last || '';
+    document.getElementById('u-type').value = row.dataset.type || 'applicant';
+    document.getElementById('u-phone').value = row.dataset.phone || '';
+    document.getElementById('u-org').value = row.dataset.org || '';
+
+    // Password is optional on edit
+    document.getElementById('u-pwd-required').style.display = 'none';
+    document.getElementById('u-pwd-hint').style.display = 'block';
+
+    getUserCanvas().show();
+}
+
+function userSave() {
+    var btn = document.getElementById('user-save-btn');
+    var err = document.getElementById('user-error');
+    err.classList.add('d-none');
+    btn.disabled = true;
+    
+    var data = {
+        username: document.getElementById('u-username').value,
+        first_name: document.getElementById('u-first').value,
+        last_name: document.getElementById('u-last').value,
+        email: document.getElementById('u-email').value,
+        user_type: document.getElementById('u-type').value,
+        phone: document.getElementById('u-phone').value,
+        organization: document.getElementById('u-org').value,
+        password: document.getElementById('u-password').value
+    };
+
+    var createUrl = document.getElementById('btn-add-user').dataset.createUrl;
+    var url = _editUserUrl ? _editUserUrl : createUrl;
+    
+    apiFetch(url, 'POST', data)
+        .then(res => {
+            btn.disabled = false;
+            if (res.error) {
+                err.textContent = res.error;
+                err.classList.remove('d-none');
+                return;
+            }
+            getUserCanvas().hide();
+            anlaToast('success', _editUserId ? '{% trans "User updated" %}' : '{% trans "User created" %}');
+            setTimeout(() => window.location.reload(), 1000);
+        })
+        .catch(e => {
+            btn.disabled = false;
+            err.textContent = '{% trans "Network error" %}';
+            err.classList.remove('d-none');
+        });
+}
+
+function toggleUser(id, currentActive) {
+    var row = document.getElementById('user-row-' + id);
+    if (!row) return;
+    var url = row.dataset.updateUrl;
+    
+    anlaConfirm({
+        title: currentActive ? '{% trans "Deactivate User?" %}' : '{% trans "Activate User?" %}',
+        text: currentActive ? '{% trans "They will not be able to log in." %}' : '{% trans "They will be able to log in again." %}',
+        confirmButtonText: '{% trans "Yes, toggle status" %}'
+    }).then(confirmed => {
+        if (!confirmed) return;
+        apiFetch(url, 'POST', { is_active: !currentActive })
+            .then(res => {
+                if (res.error) {
+                    anlaToast('error', res.error);
+                } else {
+                    anlaToast('success', '{% trans "User status updated" %}');
+                    setTimeout(() => window.location.reload(), 800);
+                }
+            });
+    });
+}
+
+function deleteUser(id, name) {
+    var row = document.getElementById('user-row-' + id);
+    if (!row) return;
+    var url = row.dataset.deleteUrl;
+    
+    anlaConfirm({
+        title: '{% trans "Delete User?" %}',
+        html: `{% trans "Delete" %} <strong>${name}</strong>?<br>{% trans "This cannot be undone." %}`,
+        confirmButtonColor: '#dc3545',
+        confirmButtonText: '{% trans "Yes, delete permanently" %}'
+    }).then(confirmed => {
+        if (!confirmed) return;
+        apiFetch(url, 'DELETE')
+            .then(res => {
+                if (res.error) {
+                    anlaToast('error', res.error);
+                } else {
+                    if(row) row.remove();
+                    anlaToast('success', '{% trans "User deleted." %}');
+                }
+            });
+    });
+}
+
+// User Live Search Filter
+document.getElementById('user-search').addEventListener('input', function() {
+    var query = this.value.toLowerCase().trim();
+    document.querySelectorAll('#user-tbody tr').forEach(tr => {
+        var txt = tr.textContent.toLowerCase();
+        tr.style.display = txt.includes(query) ? '' : 'none';
+    });
+});
+
 </script>
 {% endblock %}

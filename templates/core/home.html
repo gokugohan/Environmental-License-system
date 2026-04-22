@@ -105,14 +105,14 @@
                                 <i class="bi {{ category.icon }}"></i>
                             </div>
                             <div>
-                                <h6 class="els-card-title">{{ category.name }}</h6>
+                                <h6 class="els-card-title">{{ category.localized_name }}</h6>
                                 <!-- prettier-ignore -->
-                                <p class="els-card-subtitle">{{ category.localized_name }}</p>
+                                <p class="els-card-subtitle">{{ category.name }}</p>
                             </div>
                         </div>
 
                         <!-- Description -->
-                        <p class="els-card-desc">{{ category.description|truncatewords:22 }}</p>
+                        <p class="els-card-desc">{{ category.localized_description|truncatewords:22 }}</p>
 
                         <!-- License Types -->
                         <div>
@@ -120,7 +120,8 @@
                             {% if lt.is_active %}
                             <div class="els-license-item">
                                 <span class="els-pill els-pill-{{ lt.risk_level }}">{{ lt.get_risk_level_display }}</span>
-                                <span class="truncate-1">{{ lt.name }}</span>
+                                
+                                <span class="truncate-1">{{ lt.localized_name }}</span>
                             </div>
                             {% endif %}
                             {% endfor %}
