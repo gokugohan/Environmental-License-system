@@ -222,6 +222,13 @@ def application_detail(request, pk):
     if application.status == 'additional_info_required' or is_staff_member(request.user):
         response_form = ApplicantResponseForm()
 
+    # Phase 1 & 2 context data
+    from .models import ProjectScreening, PublicConsultation, EIATermsOfReference, Payment
+    screening = ProjectScreening.objects.filter(application=application).first()
+    consultations = PublicConsultation.objects.filter(application=application).order_by('-consultation_start_date')
+    eia_tor = EIATermsOfReference.objects.filter(application=application).first()
+    payments = Payment.objects.filter(application=application).order_by('-payment_date')
+
     context = {
         'application': application,
         'reviews': reviews,
@@ -232,6 +239,11 @@ def application_detail(request, pk):
         'is_staff': is_staff_member(request.user),
         'audit_logs': audit_logs,
         'response_form': response_form,
+        # Phase 1 & 2
+        'screening': screening,
+        'consultations': consultations,
+        'eia_tor': eia_tor,
+        'payments': payments,
     }
     return render(request, 'licenses/application_detail.html', context)
 
@@ -747,7 +759,6 @@ def map_view(request):
             applicant=request.user
         ).select_related('license_type').exclude(latitude=None).exclude(longitude=None)
 
-    # Build GeoJSON-style feature list for the map
     import json
     features = []
     for app in applications:
@@ -779,8 +790,10 @@ def _status_to_color(status):
     colors = {
         'draft': '#6c757d',
         'submitted': '#0d6efd',
+        'screening': '#17a2b8',
         'under_review': '#0dcaf0',
         'additional_info_required': '#ffc107',
+        'public_consultation': '#fd7e14',
         'inspection_scheduled': '#0dcaf0',
         'inspection_completed': '#0dcaf0',
         'approved': '#198754',
@@ -795,7 +808,7 @@ def applications_geojson(request):
     if not request.user.is_authenticated:
         return JsonResponse({'error': 'unauthorized'}, status=401)
 
-    if is_staff(request.user):
+    if is_staff_member(request.user):
         qs = LicenseApplication.objects.select_related('license_type', 'applicant')
     else:
         qs = LicenseApplication.objects.filter(applicant=request.user).select_related('license_type')
@@ -823,7 +836,7 @@ def revoke_license(request, pk):
     if not is_staff_member(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
-        
+
     license = get_object_or_404(IssuedLicense, pk=pk)
     if not license.is_active:
         messages.warning(request, _('License is already revoked.'))
@@ -856,7 +869,7 @@ def renew_license(request, pk):
     if not is_staff_member(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
-        
+
     license = get_object_or_404(IssuedLicense, pk=pk)
     if not license.is_active:
         messages.warning(request, _('Cannot renew a revoked license.'))
@@ -877,7 +890,6 @@ def renew_license(request, pk):
             messages.success(request, _('License has been renewed.'))
             return redirect('licenses:view_license', pk=pk)
     else:
-        # Default to +1 year
         import datetime
         from django.utils.timezone import timedelta
         default_expiry = license.expiry_date + timedelta(days=365)
@@ -887,8 +899,6 @@ def renew_license(request, pk):
         'form': form,
         'license': license,
     })
-
-
 @login_required
 def my_documents(request):
     """View all documents submitted by the applicant."""
@@ -949,3 +959,241 @@ def preview_license_number_format(request):
         return JsonResponse({'preview': preview})
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=400)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 1 — Screening, EIA ToR, Public Consultation
+# ═══════════════════════════════════════════════════════════════════════════════
+
+@login_required
+def project_screening(request, pk):
+    """Staff performs environmental category screening (A/B/C)."""
+    if not is_staff_member(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    application = get_object_or_404(LicenseApplication, pk=pk)
+
+    # Check if screening already exists
+    from .models import ProjectScreening
+    existing = ProjectScreening.objects.filter(application=application).first()
+    if existing:
+        messages.info(request, _('Screening already completed for this application (Category %(cat)s).') % {'cat': existing.category})
+        return redirect('licenses:application_detail', pk=pk)
+
+    from .forms import ProjectScreeningForm
+    if request.method == 'POST':
+        form = ProjectScreeningForm(request.POST)
+        if form.is_valid():
+            screening = form.save(commit=False)
+            screening.application = application
+            screening.determined_by = request.user
+            screening.save()
+
+            # Transition to screening status if currently submitted
+            if application.status == 'submitted':
+                old_status = application.status
+                application.status = 'screening'
+                application.save(update_fields=['status'])
+                ApplicationAuditLog.log(
+                    application, 'status_change', request.user,
+                    old_status=old_status, new_status='screening',
+                    details=_('Environmental screening completed: Category %(cat)s. %(just)s') % {
+                        'cat': screening.category,
+                        'just': screening.justification[:200],
+                    },
+                )
+
+            messages.success(request, _('Project categorized as Category %(cat)s.') % {'cat': screening.category})
+            return redirect('licenses:application_detail', pk=pk)
+    else:
+        form = ProjectScreeningForm()
+
+    return render(request, 'licenses/project_screening.html', {
+        'form': form,
+        'application': application,
+    })
+
+
+@login_required
+def issue_eia_tor(request, pk):
+    """Staff issues EIA Terms of Reference."""
+    if not is_staff_member(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    application = get_object_or_404(LicenseApplication, pk=pk)
+    from .models import EIATermsOfReference
+    if EIATermsOfReference.objects.filter(application=application).exists():
+        messages.info(request, _('Terms of Reference already issued for this application.'))
+        return redirect('licenses:application_detail', pk=pk)
+
+    from .forms import EIATermsOfReferenceForm
+    if request.method == 'POST':
+        form = EIATermsOfReferenceForm(request.POST)
+        if form.is_valid():
+            tor = form.save(commit=False)
+            tor.application = application
+            tor.issued_by = request.user
+            tor.save()
+            ApplicationAuditLog.log(
+                application, 'eia_tor_issued', request.user,
+                details=_('EIA Terms of Reference issued. Deadline: %(deadline)s') % {
+                    'deadline': tor.submission_deadline,
+                },
+            )
+            messages.success(request, _('EIA Terms of Reference issued successfully.'))
+            return redirect('licenses:application_detail', pk=pk)
+    else:
+        form = EIATermsOfReferenceForm()
+
+    return render(request, 'licenses/issue_eia_tor.html', {
+        'form': form,
+        'application': application,
+    })
+
+
+@login_required
+def create_consultation(request, pk):
+    """Staff creates a public consultation for an application."""
+    if not is_staff_member(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    application = get_object_or_404(LicenseApplication, pk=pk)
+    from .forms import PublicConsultationForm
+    if request.method == 'POST':
+        form = PublicConsultationForm(request.POST)
+        if form.is_valid():
+            consultation = form.save(commit=False)
+            consultation.application = application
+            consultation.created_by = request.user
+            consultation.save()
+
+            # Transition status if appropriate
+            if application.status in ['screening', 'under_review']:
+                old_status = application.status
+                application.status = 'public_consultation'
+                application.save(update_fields=['status'])
+                ApplicationAuditLog.log(
+                    application, 'status_change', request.user,
+                    old_status=old_status, new_status='public_consultation',
+                    details=_('Public consultation opened: %(title)s') % {'title': consultation.notice_title},
+                )
+
+            messages.success(request, _('Public consultation created.'))
+            return redirect('licenses:application_detail', pk=pk)
+    else:
+        form = PublicConsultationForm(initial={
+            'notice_title': _('Public Consultation: %(name)s') % {'name': application.project_name},
+            'notice_description': application.project_description or '',
+        })
+
+    return render(request, 'licenses/create_consultation.html', {
+        'form': form,
+        'application': application,
+    })
+
+
+def public_consultation_list(request):
+    """Public page listing all open consultations — no login required."""
+    from .models import PublicConsultation
+    consultations = PublicConsultation.objects.filter(
+        status__in=['open', 'planned']
+    ).select_related('application').order_by('-consultation_start_date')
+
+    return render(request, 'licenses/public_consultation_list.html', {
+        'consultations': consultations,
+    })
+
+
+def public_consultation_detail(request, pk):
+    """Public page to view a consultation and submit comments — no login required."""
+    from .models import PublicConsultation
+    consultation = get_object_or_404(
+        PublicConsultation.objects.select_related('application'),
+        pk=pk,
+    )
+
+    from .forms import PublicCommentForm
+    if request.method == 'POST' and consultation.is_open:
+        form = PublicCommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.consultation = consultation
+            comment.save()
+            messages.success(request, _('Your comment has been submitted. Thank you for your participation.'))
+            return redirect('licenses:public_consultation_detail', pk=pk)
+    else:
+        form = PublicCommentForm()
+
+    comments = consultation.comments.all().order_by('-submitted_at')
+
+    return render(request, 'licenses/public_consultation_detail.html', {
+        'consultation': consultation,
+        'form': form,
+        'comments': comments,
+    })
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 2 — Payment Recording
+# ═══════════════════════════════════════════════════════════════════════════════
+
+@login_required
+def record_payment(request, pk):
+    """Staff records a payment against an application."""
+    if not is_staff_member(request.user):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
+
+    application = get_object_or_404(LicenseApplication, pk=pk)
+    
+    # Prevent payments on draft applications
+    if application.status == 'draft':
+        messages.error(request, _('Payments cannot be recorded for applications in Draft status.'))
+        return redirect('licenses:application_detail', pk=pk)
+    from .forms import PaymentForm
+    if request.method == 'POST':
+        form = PaymentForm(request.POST)
+        if form.is_valid():
+            payment = form.save(commit=False)
+            payment.application = application
+            payment.save()
+            ApplicationAuditLog.log(
+                application, 'payment_recorded', request.user,
+                details=_('Payment of USD %(amount)s recorded. Receipt: %(receipt)s') % {
+                    'amount': payment.amount,
+                    'receipt': payment.receipt_number,
+                },
+            )
+            messages.success(request, _('Payment recorded. Receipt: %(receipt)s') % {'receipt': payment.receipt_number})
+            return redirect('licenses:application_detail', pk=pk)
+    else:
+        form = PaymentForm()
+
+    return render(request, 'licenses/record_payment.html', {
+        'form': form,
+        'application': application,
+        'payments': application.payments.all(),
+    })
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 3 — Public License Verification
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def verify_license(request):
+    """Public page to verify a license's authenticity — no login required."""
+    license_obj = None
+    query = request.GET.get('q', '').strip()
+
+    if query:
+        license_obj = IssuedLicense.objects.filter(
+            Q(license_number__iexact=query) | Q(verification_code__iexact=query)
+        ).select_related('application', 'application__license_type', 'issued_by').first()
+
+    return render(request, 'licenses/verify_license.html', {
+        'query': query,
+        'license': license_obj,
+    })

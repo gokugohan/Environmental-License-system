@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load i18n widget_tweaks %}
+
+{% block title %}{% trans "Issue EIA Terms of Reference" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'licenses:staff_dashboard' %}">{% trans "Dashboard" %}</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'licenses:application_detail' application.pk %}">{{ application.application_number }}</a></li>
+            <li class="breadcrumb-item active">{% trans "EIA Terms of Reference" %}</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-file-contract me-2"></i>{% trans "Issue EIA Terms of Reference" %}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-light border mb-4">
+                        <strong>{% trans "Project" %}:</strong> {{ application.project_name }}<br>
+                        <strong>{% trans "Applicant" %}:</strong> {{ application.applicant.get_full_name_or_username }}
+                    </div>
+
+                    <p class="text-muted mb-3">
+                        {% trans "Define the scope and requirements for the Environmental Impact Assessment (EIA) per Ministerial Decision 46/2017." %}
+                    </p>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                            {% if field.name == 'submission_deadline' %}
+                                {% render_field field class="form-control" type="date" %}
+                            {% else %}
+                                {% render_field field class="form-control" %}
+                            {% endif %}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                            {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                        {% endfor %}
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'licenses:application_detail' application.pk %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+                            <button type="submit" class="btn btn-warning"><i class="fas fa-paper-plane me-1"></i>{% trans "Issue Terms of Reference" %}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

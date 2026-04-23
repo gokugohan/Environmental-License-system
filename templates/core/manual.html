@@ -15,7 +15,7 @@
         </div>
         <div class="col-lg-4 d-flex align-items-center justify-content-lg-end">
             <div class="badge bg-primary-subtle text-primary p-3 rounded-pill">
-                <i class="bi bi-journal-text me-2"></i> {% trans "Current Version: v2.1.0" %}
+                <i class="bi bi-journal-text me-2"></i> {% trans "Current Version: v5.0.0 (Regulatory Optimized)" %}
             </div>
         </div>
     </div>
@@ -114,32 +114,40 @@
                             <div class="d-flex gap-4 mb-5">
                                 <div class="els-step-circle">1</div>
                                 <div>
-                                    <h5 class="fw-bold mb-2">{% trans "Risk Categorization" %}</h5>
-                                    <p class="text-muted">{% trans "Select the category that best matches your project scope. The system will automatically determine the initial risk level (Low, Medium, High, or Very High) which dictates the required documentation and fees." %}</p>
+                                    <h5 class="fw-bold mb-2">{% trans "Submission & Initial Review" %}</h5>
+                                    <p class="text-muted">{% trans "Complete the digital application form with precise GPS coordinates and mandatory documents. Once submitted, the dossier enters the official regulatory pipeline." %}</p>
                                 </div>
                             </div>
                             <!-- Step 2 -->
                             <div class="d-flex gap-4 mb-5">
                                 <div class="els-step-circle">2</div>
                                 <div>
-                                    <h5 class="fw-bold mb-2">{% trans "Dossier Submission" %}</h5>
-                                    <p class="text-muted">{% trans "Complete the digital application form. You must provide precise geographic coordinates (Latitude/Longitude) and upload mandatory documents such as the Project Proposal and Environmental Impact Reports." %}</p>
+                                    <h5 class="fw-bold mb-2">{% trans "Environmental Screening (Phase 1)" %}</h5>
+                                    <p class="text-muted">{% trans "Technical staff categorize your project (Category A, B, or C) per Decree-Law 5/2011. This determination dictates if a full EIA and Public Consultation are required." %}</p>
                                 </div>
                             </div>
                             <!-- Step 3 -->
                             <div class="d-flex gap-4 mb-5">
                                 <div class="els-step-circle">3</div>
                                 <div>
-                                    <h5 class="fw-bold mb-2">{% trans "Review & Field Verification" %}</h5>
-                                    <p class="text-muted">{% trans "Technical staff will review your documentation. If compliant, an official inspection will be scheduled. Inspectors will verify site conditions and proponent information against the submitted dossier." %}</p>
+                                    <h5 class="fw-bold mb-2">{% trans "Consultation & Scoping" %}</h5>
+                                    <p class="text-muted">{% trans "For Category A/B projects, staff issue a Terms of Reference (ToR) and open a Public Consultation period for community feedback." %}</p>
                                 </div>
                             </div>
                             <!-- Step 4 -->
-                            <div class="d-flex gap-4">
+                            <div class="d-flex gap-4 mb-5">
                                 <div class="els-step-circle">4</div>
                                 <div>
-                                    <h5 class="fw-bold mb-2">{% trans "Final Certification" %}</h5>
-                                    <p class="text-muted">{% trans "Upon a successful inspection outcome and director approval, the system will generate your secure Environmental License, which can be downloaded and printed directly from your portal." %}</p>
+                                    <h5 class="fw-bold mb-2">{% trans "Technical Assessment & Inspection" %}</h5>
+                                    <p class="text-muted">{% trans "Reviewers analyze impact reports while inspectors perform field verification to ensure site conditions match the submitted data." %}</p>
+                                </div>
+                            </div>
+                            <!-- Step 5 -->
+                            <div class="d-flex gap-4">
+                                <div class="els-step-circle">5</div>
+                                <div>
+                                    <h5 class="fw-bold mb-2">{% trans "Payment & Final Certification" %}</h5>
+                                    <p class="text-muted">{% trans "Upon approval, required fees must be paid. The system then generates a secure Environmental License with a unique verification code and QR identifier." %}</p>
                                 </div>
                             </div>
                         </div>
@@ -155,17 +163,21 @@
                         </h3>
                         <p>{% trans "Your Control Center provides a real-time ledger of all your applications. You can track status badges such as:" %}</p>
                         <div class="row g-3">
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <span class="badge bg-primary w-100 p-2 mb-2">{% trans "Submitted" %}</span>
-                                <p class="tiny-text opacity-70 px-2">{% trans "The dossier is awaiting technical screening." %}</p>
+                                <p class="tiny-text opacity-70 px-2">{% trans "Awaiting initial technical screening." %}</p>
                             </div>
-                            <div class="col-md-4">
-                                <span class="badge bg-warning text-dark w-100 p-2 mb-2">{% trans "Add. Info Required" %}</span>
-                                <p class="tiny-text opacity-70 px-2">{% trans "You must revise your data or upload more documents." %}</p>
+                            <div class="col-md-3">
+                                <span class="badge bg-info w-100 p-2 mb-2">{% trans "Screening" %}</span>
+                                <p class="tiny-text opacity-70 px-2">{% trans "Category determination (A/B/C) in progress." %}</p>
                             </div>
-                            <div class="col-md-4">
-                                <span class="badge bg-info text-dark w-100 p-2 mb-2">{% trans "Inspection Scheduled" %}</span>
-                                <p class="tiny-text opacity-70 px-2">{% trans "Prepare for the field verification team." %}</p>
+                            <div class="col-md-3">
+                                <span class="badge bg-warning text-dark w-100 p-2 mb-2">{% trans "Public Consultation" %}</span>
+                                <p class="tiny-text opacity-70 px-2">{% trans "Project is open for community participation." %}</p>
+                            </div>
+                            <div class="col-md-3">
+                                <span class="badge bg-success w-100 p-2 mb-2">{% trans "License Issued" %}</span>
+                                <p class="tiny-text opacity-70 px-2">{% trans "Certificate is active and verified." %}</p>
                             </div>
                         </div>
                     </section>
@@ -336,7 +348,7 @@
             </div>
             
             <div class="text-center mt-5 mb-4">
-                <p class="text-muted small">{% trans "© 2024 Environmental Licensing System | Integrated Management Portal" %}</p>
+                <p class="text-muted small">{% trans "© 2026 Environmental Licensing System | Integrated Management Portal v5.0" %}</p>
             </div>
         </div>
     </div>

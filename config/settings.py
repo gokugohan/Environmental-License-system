@@ -147,3 +147,11 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='Environmental License Sy
 
 # Google Maps API
 GOOGLE_MAPS_API_KEY = env('GOOGLE_MAPS_API_KEY', default='')
+
+# ── Session & Security Hardening ─────────────────────────────────────────────
+SESSION_COOKIE_AGE = 28800  # 8 hours (in seconds)
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+SECURE_BROWSER_XSS_FILTER = True
+X_FRAME_OPTIONS = 'DENY'

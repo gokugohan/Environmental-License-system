@@ -61,14 +61,34 @@
                         {% endif %}
                         
                         {% if is_staff %}
-                        {% if application.status not in 'rejected,license_issued' %}
+                        {% if application.status not in 'draft,rejected,license_issued' %}
                         <a href="{% url 'licenses:staff_review' application.pk %}" class="btn btn-warning btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
                             <i class="bi bi-clipboard2-check-fill me-1"></i>{% trans "Review" %}
                         </a>
                         {% endif %}
-                        {% if application.status in 'submitted,under_review,inspection_completed,inspection_scheduled' %}
+                        {% if application.status == 'submitted' and not screening %}
+                        <a href="{% url 'licenses:project_screening' application.pk %}" class="btn btn-info btn-sm text-white flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
+                            <i class="bi bi-funnel-fill me-1"></i>{% trans "Screen Project" %}
+                        </a>
+                        {% endif %}
+                        {% if screening and not eia_tor and screening.requires_full_eia %}
+                        <a href="{% url 'licenses:issue_eia_tor' application.pk %}" class="btn btn-outline-warning btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
+                            <i class="bi bi-file-earmark-ruled me-1"></i>{% trans "Issue EIA ToR" %}
+                        </a>
+                        {% endif %}
+                        {% if application.status in 'screening,under_review' and screening and screening.requires_public_consultation %}
+                        <a href="{% url 'licenses:create_consultation' application.pk %}" class="btn btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm" style="background:#fd7e14;color:white;">
+                            <i class="bi bi-megaphone-fill me-1"></i>{% trans "Open Consultation" %}
+                        </a>
+                        {% endif %}
+                        {% if application.status in 'submitted,screening,under_review,inspection_completed,inspection_scheduled' %}
                         <a href="{% url 'licenses:schedule_inspection' application.pk %}" class="btn btn-info btn-sm text-white flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
                             <i class="bi bi-calendar-plus-fill me-1"></i>{% trans "Schedule Inspection" %}
+                        </a>
+                        {% endif %}
+                        {% if application.status != 'draft' %}
+                        <a href="{% url 'licenses:record_payment' application.pk %}" class="btn btn-outline-success btn-sm flex-grow-1 flex-md-grow-0 fw-bold">
+                            <i class="bi bi-currency-dollar me-1"></i>{% trans "Record Payment" %}
                         </a>
                         {% endif %}
                         {% if application.status == 'approved' %}
@@ -460,6 +480,82 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Environmental Screening Result -->
+            {% if screening %}
+            <div class="card border-0 shadow-sm mb-3 border-start border-4 border-info">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-funnel-fill text-info me-2"></i>{% trans "Environmental Screening" %}</h6>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge bg-{% if screening.category == 'A' %}danger{% elif screening.category == 'B' %}warning text-dark{% else %}success{% endif %} fs-6 px-3 py-2">
+                            {% trans "Category" %} {{ screening.category }}
+                        </span>
+                    </div>
+                    <p class="small text-muted mb-1">{{ screening.justification|truncatewords:30 }}</p>
+                    {% if screening.annex_reference %}
+                    <small class="text-muted"><i class="bi bi-bookmark me-1"></i>{{ screening.annex_reference }}</small>
+                    {% endif %}
+                    <div class="mt-2 small">
+                        {% if screening.requires_full_eia %}
+                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger me-1"><i class="bi bi-check me-1"></i>{% trans "Full EIA Required" %}</span>
+                        {% endif %}
+                        {% if screening.requires_public_consultation %}
+                        <span class="badge bg-warning bg-opacity-10 text-dark border border-warning"><i class="bi bi-check me-1"></i>{% trans "Public Consultation" %}</span>
+                        {% endif %}
+                    </div>
+                    <div class="mt-2 text-muted" style="font-size:0.7rem;">{{ screening.determined_by.get_full_name_or_username }} · {{ screening.determination_date|date:"d M Y" }}</div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- EIA Terms of Reference -->
+            {% if eia_tor %}
+            <div class="card border-0 shadow-sm mb-3 border-start border-4 border-warning">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-file-earmark-ruled text-warning me-2"></i>{% trans "EIA Terms of Reference" %}</h6>
+                    <p class="small mb-1"><strong>{% trans "Deadline" %}:</strong> {{ eia_tor.submission_deadline|date:"d M Y" }}</p>
+                    <p class="small text-muted mb-0">{{ eia_tor.scope_description|truncatewords:25 }}</p>
+                    <div class="mt-2 text-muted" style="font-size:0.7rem;">{% trans "Issued by" %} {{ eia_tor.issued_by.get_full_name_or_username }} · {{ eia_tor.issued_date|date:"d M Y" }}</div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Public Consultations -->
+            {% if consultations %}
+            <div class="card border-0 shadow-sm mb-3 border-start border-4" style="border-color:#fd7e14!important;">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-megaphone-fill me-2" style="color:#fd7e14;"></i>{% trans "Public Consultations" %}</h6>
+                    {% for c in consultations %}
+                    <div class="{% if not forloop.last %}mb-3 pb-3 border-bottom{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <span class="fw-semibold small">{{ c.notice_title|truncatewords:8 }}</span>
+                            <span class="badge {% if c.status == 'open' %}bg-success{% elif c.status == 'closed' %}bg-secondary{% else %}bg-info{% endif %}">{{ c.get_status_display }}</span>
+                        </div>
+                        <div class="small text-muted">{{ c.consultation_start_date|date:"d M" }} — {{ c.consultation_end_date|date:"d M Y" }}</div>
+                        <div class="small text-muted">{{ c.comments.count }} {% trans "comment(s)" %}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Payments -->
+            {% if payments %}
+            <div class="card border-0 shadow-sm mb-3 border-start border-4 border-success">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-currency-dollar text-success me-2"></i>{% trans "Payments" %}</h6>
+                    {% for p in payments %}
+                    <div class="d-flex justify-content-between align-items-center {% if not forloop.last %}mb-2 pb-2 border-bottom{% endif %}">
+                        <div>
+                            <div class="small fw-semibold">USD {{ p.amount }}</div>
+                            <div class="text-muted" style="font-size:0.7rem;">{{ p.receipt_number }} · {{ p.payment_date|date:"d M Y" }}</div>
+                        </div>
+                        <span class="badge {% if p.status == 'verified' %}bg-success{% elif p.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ p.get_status_display }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
 
             {% if is_staff and application.assigned_reviewer %}
             <div class="card border-0 shadow-sm mb-3">

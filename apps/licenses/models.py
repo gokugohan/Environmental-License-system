@@ -143,8 +143,10 @@ class LicenseApplication(models.Model):
     STATUS_CHOICES = [
         ('draft', _('Draft')),
         ('submitted', _('Submitted')),
+        ('screening', _('Screening')),
         ('under_review', _('Under Review')),
         ('additional_info_required', _('Additional Information Required')),
+        ('public_consultation', _('Public Consultation')),
         ('inspection_scheduled', _('Inspection Scheduled')),
         ('inspection_completed', _('Inspection Completed')),
         ('approved', _('Approved')),
@@ -282,8 +284,10 @@ class LicenseApplication(models.Model):
         colors = {
             'draft': 'secondary',
             'submitted': 'primary',
+            'screening': 'info',
             'under_review': 'info',
             'additional_info_required': 'warning',
+            'public_consultation': 'warning',
             'inspection_scheduled': 'info',
             'inspection_completed': 'info',
             'approved': 'success',
@@ -296,7 +300,7 @@ class LicenseApplication(models.Model):
         return self.status == 'draft' and self.documents.exists()
 
     def can_be_edited(self):
-        return self.status in ['draft', 'under_review', 'additional_info_required']
+        return self.status in ['draft', 'additional_info_required']
 
 
 class ApplicationDocument(models.Model):
@@ -366,7 +370,9 @@ class ApplicationDocument(models.Model):
 
 class ApplicationReview(models.Model):
     DECISION_CHOICES = [
+        ('begin_screening', _('Begin Screening')),
         ('request_info', _('Request Additional Information')),
+        ('begin_consultation', _('Begin Public Consultation')),
         ('schedule_inspection', _('Schedule Inspection')),
         ('approve', _('Approve Application')),
         ('reject', _('Reject Application')),
@@ -375,7 +381,9 @@ class ApplicationReview(models.Model):
     ]
 
     STATUS_AFTER_DECISION = {
+        'begin_screening': 'screening',
         'request_info': 'additional_info_required',
+        'begin_consultation': 'public_consultation',
         'schedule_inspection': 'inspection_scheduled',
         'approve': 'approved',
         'reject': 'rejected',
@@ -622,6 +630,11 @@ class IssuedLicense(models.Model):
         max_length=100, unique=True,
         verbose_name=_('License Number'), blank=True,
     )
+    verification_code = models.CharField(
+        max_length=64, unique=True, blank=True,
+        verbose_name=_('Verification Code'),
+        help_text=_('Unique code for public license authenticity verification.'),
+    )
     issued_date = models.DateField(verbose_name=_('Issue Date'))
     expiry_date = models.DateField(verbose_name=_('Expiry Date'))
     conditions = models.TextField(blank=True, verbose_name=_('License Conditions'))
@@ -645,6 +658,9 @@ class IssuedLicense(models.Model):
         if not self.license_number:
             from apps.licenses.numbering import generate_license_number
             self.license_number = generate_license_number(self.application)
+        if not self.verification_code:
+            import uuid
+            self.verification_code = uuid.uuid4().hex
         super().save(*args, **kwargs)
 
     def is_expired(self):
@@ -655,6 +671,15 @@ class IssuedLicense(models.Model):
         from django.utils import timezone
         delta = self.expiry_date - timezone.now().date()
         return delta.days
+
+    @property
+    def validity_status(self):
+        """Returns 'valid', 'expired', or 'revoked'."""
+        if not self.is_active:
+            return 'revoked'
+        if self.is_expired():
+            return 'expired'
+        return 'valid'
 
 
 class EmailLog(models.Model):
@@ -689,3 +714,467 @@ class EmailLog(models.Model):
 
     def __str__(self):
         return f'[{self.status.upper()}] {self.subject} → {self.recipients[:60]}'
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 1 — Legally Critical (Decree-Law 5/2011)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+ENVIRONMENTAL_CATEGORY_CHOICES = [
+    ('A', _('Category A – Full EIA Required')),
+    ('B', _('Category B – Simplified Assessment')),
+    ('C', _('Category C – Minimal / Exempt')),
+]
+
+
+class ProjectScreening(models.Model):
+    """
+    Mandatory first step per Decree-Law 5/2011, Annexes I & II.
+    Determines the environmental category (A/B/C) which drives the
+    entire downstream assessment process.
+    """
+    application = models.OneToOneField(
+        LicenseApplication, on_delete=models.CASCADE,
+        related_name='screening', verbose_name=_('Application'),
+    )
+    category = models.CharField(
+        max_length=1, choices=ENVIRONMENTAL_CATEGORY_CHOICES,
+        verbose_name=_('Environmental Category'),
+    )
+    determination_date = models.DateField(
+        auto_now_add=True, verbose_name=_('Determination Date'),
+    )
+    determined_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        verbose_name=_('Determined By'),
+    )
+    justification = models.TextField(
+        verbose_name=_('Justification / Legal Rationale'),
+        help_text=_('Explain why this category was assigned.'),
+    )
+    annex_reference = models.CharField(
+        max_length=100, blank=True,
+        verbose_name=_('Annex / Section Reference'),
+        help_text=_('Reference to Annex I or II of Decree-Law 5/2011'),
+    )
+    requires_full_eia = models.BooleanField(
+        default=False, verbose_name=_('Requires Full EIA'),
+    )
+    requires_public_consultation = models.BooleanField(
+        default=False, verbose_name=_('Requires Public Consultation'),
+    )
+
+    class Meta:
+        verbose_name = _('Project Screening')
+        verbose_name_plural = _('Project Screenings')
+
+    def __str__(self):
+        return f'{self.application.application_number} → Category {self.category}'
+
+    def save(self, *args, **kwargs):
+        if self.category == 'A':
+            self.requires_full_eia = True
+            self.requires_public_consultation = True
+        elif self.category == 'B':
+            self.requires_full_eia = False
+            self.requires_public_consultation = False
+        else:
+            self.requires_full_eia = False
+            self.requires_public_consultation = False
+        super().save(*args, **kwargs)
+
+
+class PublicConsultation(models.Model):
+    """
+    Mandatory for Category A projects per DL 5/2011, Art. 16–19
+    and Ministerial Decision 47/2017.
+    """
+    CONSULTATION_STATUS = [
+        ('planned', _('Planned')),
+        ('open', _('Open for Comments')),
+        ('closed', _('Closed')),
+        ('report_submitted', _('Report Submitted')),
+    ]
+
+    application = models.ForeignKey(
+        LicenseApplication, on_delete=models.CASCADE,
+        related_name='consultations', verbose_name=_('Application'),
+    )
+    notice_title = models.CharField(max_length=300, verbose_name=_('Notice Title'))
+    notice_description = models.TextField(
+        verbose_name=_('Public Notice Description'),
+        help_text=_('Project summary for public disclosure.'),
+    )
+    consultation_start_date = models.DateField(verbose_name=_('Consultation Start Date'))
+    consultation_end_date = models.DateField(verbose_name=_('Consultation End Date'))
+    venue = models.CharField(
+        max_length=300, blank=True,
+        verbose_name=_('Consultation Venue'),
+        help_text=_('Physical location for in-person public hearing.'),
+    )
+    status = models.CharField(
+        max_length=20, choices=CONSULTATION_STATUS, default='planned',
+        verbose_name=_('Status'), db_index=True,
+    )
+    consultation_report = models.TextField(
+        blank=True, verbose_name=_('Consultation Summary Report'),
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        verbose_name=_('Created By'),
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Created At'))
+
+    class Meta:
+        verbose_name = _('Public Consultation')
+        verbose_name_plural = _('Public Consultations')
+        ordering = ['-consultation_start_date']
+
+    def __str__(self):
+        return f'{self.notice_title} ({self.application.application_number})'
+
+    @property
+    def is_open(self):
+        today = timezone.now().date()
+        return (
+            self.status == 'open'
+            and self.consultation_start_date <= today <= self.consultation_end_date
+        )
+
+
+class PublicComment(models.Model):
+    """Public comment submitted during a consultation period."""
+    consultation = models.ForeignKey(
+        PublicConsultation, on_delete=models.CASCADE,
+        related_name='comments', verbose_name=_('Consultation'),
+    )
+    commenter_name = models.CharField(max_length=200, verbose_name=_('Name'))
+    commenter_organization = models.CharField(
+        max_length=200, blank=True, verbose_name=_('Organization'),
+    )
+    commenter_contact = models.CharField(
+        max_length=200, blank=True, verbose_name=_('Contact (Email/Phone)'),
+    )
+    comment_text = models.TextField(verbose_name=_('Comment'))
+    submitted_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Submitted At'))
+    staff_response = models.TextField(blank=True, verbose_name=_('Staff Response'))
+    responded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, verbose_name=_('Responded By'),
+    )
+    responded_at = models.DateTimeField(null=True, blank=True, verbose_name=_('Responded At'))
+
+    class Meta:
+        verbose_name = _('Public Comment')
+        verbose_name_plural = _('Public Comments')
+        ordering = ['-submitted_at']
+
+    def __str__(self):
+        return f'Comment by {self.commenter_name} on {self.consultation}'
+
+
+class EIATermsOfReference(models.Model):
+    """
+    Terms of Reference issued by ANLA after screening, per MD 46/2017.
+    Defines what the EIA study must cover.
+    """
+    application = models.OneToOneField(
+        LicenseApplication, on_delete=models.CASCADE,
+        related_name='eia_tor', verbose_name=_('Application'),
+    )
+    issued_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        verbose_name=_('Issued By'),
+    )
+    issued_date = models.DateField(auto_now_add=True, verbose_name=_('Issued Date'))
+    submission_deadline = models.DateField(
+        verbose_name=_('EIA Submission Deadline'),
+        help_text=_('Deadline for the applicant to submit the EIA report.'),
+    )
+    scope_description = models.TextField(
+        verbose_name=_('Scope Description'),
+        help_text=_('Define the required study components, baseline data, and assessment methodology.'),
+    )
+    required_sections = models.TextField(
+        blank=True, verbose_name=_('Required EIA Sections (one per line)'),
+        help_text=_('e.g. Baseline Environment, Impact Prediction, Alternatives Analysis, Mitigation Measures'),
+    )
+    additional_requirements = models.TextField(
+        blank=True, verbose_name=_('Additional Requirements'),
+    )
+
+    class Meta:
+        verbose_name = _('EIA Terms of Reference')
+        verbose_name_plural = _('EIA Terms of Reference')
+
+    def __str__(self):
+        return f'ToR for {self.application.application_number}'
+
+    def get_required_sections_list(self):
+        return [s.strip() for s in self.required_sections.split('\n') if s.strip()]
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 2 — Important Enhancements
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class EvaluationCommittee(models.Model):
+    """
+    Multi-member evaluation committee per Ministerial Decision 45/2017.
+    """
+    RECOMMENDATION_CHOICES = [
+        ('pending', _('Pending')),
+        ('approve', _('Recommend Approval')),
+        ('reject', _('Recommend Rejection')),
+        ('revise', _('Recommend Revision')),
+    ]
+
+    application = models.OneToOneField(
+        LicenseApplication, on_delete=models.CASCADE,
+        related_name='evaluation_committee', verbose_name=_('Application'),
+    )
+    formed_date = models.DateField(verbose_name=_('Committee Formation Date'))
+    recommendation = models.CharField(
+        max_length=20, choices=RECOMMENDATION_CHOICES, default='pending',
+        verbose_name=_('Committee Recommendation'),
+    )
+    recommendation_date = models.DateField(
+        null=True, blank=True, verbose_name=_('Recommendation Date'),
+    )
+    recommendation_report = models.TextField(
+        blank=True, verbose_name=_('Recommendation Report'),
+    )
+
+    class Meta:
+        verbose_name = _('Evaluation Committee')
+        verbose_name_plural = _('Evaluation Committees')
+
+    def __str__(self):
+        return f'Committee for {self.application.application_number}'
+
+
+class CommitteeMember(models.Model):
+    ROLE_CHOICES = [
+        ('chair', _('Chairperson')),
+        ('member', _('Member')),
+        ('technical_expert', _('Technical Expert')),
+        ('observer', _('Observer')),
+    ]
+    VOTE_CHOICES = [
+        ('pending', _('Pending')),
+        ('approve', _('Approve')),
+        ('reject', _('Reject')),
+        ('abstain', _('Abstain')),
+    ]
+
+    committee = models.ForeignKey(
+        EvaluationCommittee, on_delete=models.CASCADE,
+        related_name='members', verbose_name=_('Committee'),
+    )
+    member = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, verbose_name=_('System User'),
+    )
+    external_name = models.CharField(
+        max_length=200, blank=True,
+        verbose_name=_('External Member Name'),
+    )
+    organization = models.CharField(max_length=200, verbose_name=_('Organization'))
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='member', verbose_name=_('Role'))
+    vote = models.CharField(max_length=20, choices=VOTE_CHOICES, default='pending', verbose_name=_('Vote'))
+    comments = models.TextField(blank=True, verbose_name=_('Comments'))
+
+    class Meta:
+        verbose_name = _('Committee Member')
+        verbose_name_plural = _('Committee Members')
+
+    def __str__(self):
+        name = self.member.get_full_name() if self.member else self.external_name
+        return f'{name} ({self.organization})'
+
+
+class FeeSchedule(models.Model):
+    """Configurable fee structure per license type and stage (2025 Gov Decree)."""
+    STAGE_CHOICES = [
+        ('application', _('Application Submission')),
+        ('screening', _('Screening')),
+        ('eia_review', _('EIA Review')),
+        ('license_issuance', _('License Issuance')),
+        ('renewal', _('Renewal')),
+        ('amendment', _('Amendment')),
+    ]
+
+    license_type = models.ForeignKey(
+        LicenseType, on_delete=models.CASCADE,
+        related_name='fee_schedules', verbose_name=_('License Type'),
+    )
+    stage = models.CharField(max_length=20, choices=STAGE_CHOICES, verbose_name=_('Stage'))
+    amount = models.DecimalField(max_digits=12, decimal_places=2, verbose_name=_('Amount (USD)'))
+    description = models.CharField(max_length=200, verbose_name=_('Description'))
+    is_active = models.BooleanField(default=True, verbose_name=_('Active'))
+
+    class Meta:
+        verbose_name = _('Fee Schedule')
+        verbose_name_plural = _('Fee Schedules')
+        unique_together = ['license_type', 'stage']
+        ordering = ['license_type', 'stage']
+
+    def __str__(self):
+        return f'{self.license_type.code} – {self.get_stage_display()} – USD {self.amount}'
+
+
+class Payment(models.Model):
+    """Tracks payments against an application."""
+    PAYMENT_METHOD_CHOICES = [
+        ('bank_transfer', _('Bank Transfer')),
+        ('cash', _('Cash')),
+        ('check', _('Check / Cheque')),
+        ('online', _('Online Payment')),
+    ]
+    PAYMENT_STATUS_CHOICES = [
+        ('pending', _('Pending Verification')),
+        ('verified', _('Verified')),
+        ('rejected', _('Rejected')),
+    ]
+
+    application = models.ForeignKey(
+        LicenseApplication, on_delete=models.CASCADE,
+        related_name='payments', verbose_name=_('Application'),
+    )
+    fee_schedule = models.ForeignKey(
+        FeeSchedule, on_delete=models.SET_NULL,
+        null=True, blank=True, verbose_name=_('Fee Schedule'),
+    )
+    amount = models.DecimalField(max_digits=12, decimal_places=2, verbose_name=_('Amount (USD)'))
+    payment_date = models.DateField(verbose_name=_('Payment Date'))
+    payment_method = models.CharField(
+        max_length=20, choices=PAYMENT_METHOD_CHOICES, verbose_name=_('Payment Method'),
+    )
+    reference_number = models.CharField(max_length=100, verbose_name=_('Reference Number'))
+    receipt_number = models.CharField(
+        max_length=100, unique=True, blank=True, verbose_name=_('Receipt Number'),
+    )
+    verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='verified_payments', verbose_name=_('Verified By'),
+    )
+    verified_at = models.DateTimeField(null=True, blank=True, verbose_name=_('Verified At'))
+    status = models.CharField(
+        max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending',
+        verbose_name=_('Status'), db_index=True,
+    )
+    notes = models.TextField(blank=True, verbose_name=_('Notes'))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Created At'))
+
+    class Meta:
+        verbose_name = _('Payment')
+        verbose_name_plural = _('Payments')
+        ordering = ['-payment_date']
+
+    def __str__(self):
+        return f'Payment {self.receipt_number} – USD {self.amount}'
+
+    def save(self, *args, **kwargs):
+        if not self.receipt_number:
+            with transaction.atomic():
+                year = timezone.now().year
+                prefix = f'REC-{year}-'
+                last = (
+                    Payment.objects
+                    .select_for_update()
+                    .filter(receipt_number__startswith=prefix)
+                    .order_by('receipt_number')
+                    .last()
+                )
+                seq = 1
+                if last:
+                    try:
+                        seq = int(last.receipt_number.split('-')[-1]) + 1
+                    except (ValueError, IndexError):
+                        seq = Payment.objects.filter(
+                            receipt_number__startswith=prefix
+                        ).count() + 1
+                self.receipt_number = f'{prefix}{str(seq).zfill(5)}'
+        super().save(*args, **kwargs)
+
+
+class StatusTransitionLog(models.Model):
+    """Tracks time spent in each status for SLA/deadline reporting."""
+    application = models.ForeignKey(
+        LicenseApplication, on_delete=models.CASCADE,
+        related_name='transition_logs', verbose_name=_('Application'),
+    )
+    status = models.CharField(max_length=30, verbose_name=_('Status'))
+    entered_at = models.DateTimeField(verbose_name=_('Entered At'))
+    exited_at = models.DateTimeField(null=True, blank=True, verbose_name=_('Exited At'))
+    duration_hours = models.FloatField(null=True, blank=True, verbose_name=_('Duration (Hours)'))
+
+    class Meta:
+        verbose_name = _('Status Transition Log')
+        verbose_name_plural = _('Status Transition Logs')
+        ordering = ['application', 'entered_at']
+
+    def __str__(self):
+        return f'{self.application.application_number} – {self.status}'
+
+    def close(self):
+        """Mark exit time and compute duration."""
+        self.exited_at = timezone.now()
+        delta = self.exited_at - self.entered_at
+        self.duration_hours = round(delta.total_seconds() / 3600, 2)
+        self.save(update_fields=['exited_at', 'duration_hours'])
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PHASE 3 — Nice-to-Have
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class LicenseAmendment(models.Model):
+    """Formal amendment/variation to an issued license."""
+    AMENDMENT_TYPE_CHOICES = [
+        ('minor_variation', _('Minor Variation')),
+        ('major_variation', _('Major Variation')),
+        ('transfer', _('License Transfer')),
+        ('extension', _('Time Extension')),
+    ]
+    AMENDMENT_STATUS_CHOICES = [
+        ('submitted', _('Submitted')),
+        ('under_review', _('Under Review')),
+        ('approved', _('Approved')),
+        ('rejected', _('Rejected')),
+    ]
+
+    license = models.ForeignKey(
+        IssuedLicense, on_delete=models.CASCADE,
+        related_name='amendments', verbose_name=_('License'),
+    )
+    amendment_type = models.CharField(
+        max_length=20, choices=AMENDMENT_TYPE_CHOICES, verbose_name=_('Amendment Type'),
+    )
+    description = models.TextField(verbose_name=_('Description of Changes'))
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name='amendment_requests', verbose_name=_('Requested By'),
+    )
+    requested_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Requested At'))
+    status = models.CharField(
+        max_length=20, choices=AMENDMENT_STATUS_CHOICES, default='submitted',
+        verbose_name=_('Status'), db_index=True,
+    )
+    requires_new_eia = models.BooleanField(default=False, verbose_name=_('Requires New EIA'))
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='amendment_reviews', verbose_name=_('Reviewed By'),
+    )
+    decision_date = models.DateField(null=True, blank=True, verbose_name=_('Decision Date'))
+    conditions = models.TextField(blank=True, verbose_name=_('Conditions / Notes'))
+
+    class Meta:
+        verbose_name = _('License Amendment')
+        verbose_name_plural = _('License Amendments')
+        ordering = ['-requested_at']
+
+    def __str__(self):
+        return f'{self.get_amendment_type_display()} – {self.license.license_number}'

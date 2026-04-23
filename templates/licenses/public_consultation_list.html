@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Public Consultations" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="mb-4">
+        <h2><i class="fas fa-bullhorn me-2 text-warning"></i>{% trans "Public Consultations" %}</h2>
+        <p class="text-muted">{% trans "Environmental licensing public consultations open for community participation." %}</p>
+    </div>
+
+    {% if consultations %}
+    <div class="row g-4">
+        {% for c in consultations %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <span class="badge {% if c.status == 'open' %}bg-success{% else %}bg-secondary{% endif %} mb-2">{{ c.get_status_display }}</span>
+                    <h5 class="card-title">{{ c.notice_title }}</h5>
+                    <p class="card-text text-muted">{{ c.notice_description|truncatewords:30 }}</p>
+                    <div class="small text-muted mb-3">
+                        <i class="fas fa-calendar me-1"></i> {{ c.consultation_start_date|date:"d M Y" }} — {{ c.consultation_end_date|date:"d M Y" }}
+                        {% if c.venue %}<br><i class="fas fa-map-marker-alt me-1"></i> {{ c.venue }}{% endif %}
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{% url 'licenses:public_consultation_detail' c.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="fas fa-comment-dots me-1"></i>{% trans "View & Comment" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+        <p class="text-muted">{% trans "No public consultations are currently open." %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

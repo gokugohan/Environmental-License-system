@@ -4,6 +4,9 @@ from .models import (
     LicenseApplication, ApplicationDocument, ApplicationReview,
     Inspection, IssuedLicense, LicenseType, ApplicantResponse,
     LicenseNumberTemplate,
+    # Phase 1 & 2 models
+    ProjectScreening, PublicConsultation, PublicComment,
+    EIATermsOfReference, Payment,
 )
 
 
@@ -254,3 +257,75 @@ class LicenseNumberTemplateForm(forms.ModelForm):
             ),
         }
 
+# ═══════════════════════════════════════════════════════════════════════════════
+# Phase 1 & 2 — Enhancement Forms
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class ProjectScreeningForm(forms.ModelForm):
+    class Meta:
+        model = ProjectScreening
+        fields = ['category', 'justification', 'annex_reference']
+        widgets = {
+            'justification': forms.Textarea(attrs={'rows': 4}),
+        }
+
+
+class PublicConsultationForm(forms.ModelForm):
+    class Meta:
+        model = PublicConsultation
+        fields = [
+            'notice_title', 'notice_description',
+            'consultation_start_date', 'consultation_end_date',
+            'venue', 'status', 'consultation_report',
+        ]
+        widgets = {
+            'notice_description': forms.Textarea(attrs={'rows': 4}),
+            'consultation_start_date': forms.DateInput(attrs={'type': 'date'}),
+            'consultation_end_date': forms.DateInput(attrs={'type': 'date'}),
+            'consultation_report': forms.Textarea(attrs={'rows': 5}),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        start = cleaned.get('consultation_start_date')
+        end = cleaned.get('consultation_end_date')
+        if start and end and end < start:
+            raise forms.ValidationError(_('End date must be after start date.'))
+        return cleaned
+
+
+class PublicCommentForm(forms.ModelForm):
+    """Public-facing form — no login required."""
+    class Meta:
+        model = PublicComment
+        fields = ['commenter_name', 'commenter_organization', 'commenter_contact', 'comment_text']
+        widgets = {
+            'comment_text': forms.Textarea(attrs={'rows': 4, 'placeholder': _('Your comment...')}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['commenter_organization'].required = False
+        self.fields['commenter_contact'].required = False
+
+
+class EIATermsOfReferenceForm(forms.ModelForm):
+    class Meta:
+        model = EIATermsOfReference
+        fields = ['submission_deadline', 'scope_description', 'required_sections', 'additional_requirements']
+        widgets = {
+            'submission_deadline': forms.DateInput(attrs={'type': 'date'}),
+            'scope_description': forms.Textarea(attrs={'rows': 5}),
+            'required_sections': forms.Textarea(attrs={'rows': 4}),
+            'additional_requirements': forms.Textarea(attrs={'rows': 3}),
+        }
+
+
+class PaymentForm(forms.ModelForm):
+    class Meta:
+        model = Payment
+        fields = ['amount', 'payment_date', 'payment_method', 'reference_number', 'notes']
+        widgets = {
+            'payment_date': forms.DateInput(attrs={'type': 'date'}),
+            'notes': forms.Textarea(attrs={'rows': 2}),
+        }

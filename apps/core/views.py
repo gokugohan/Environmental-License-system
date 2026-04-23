@@ -78,16 +78,19 @@ def settings_page(request):
 
 # ─── Geography API (AJAX) ──────────────────────────────────────────────────────
 
+@login_required
 def get_posts(request):
     municipality_id = request.GET.get('municipality_id')
     posts = AdministrativePost.objects.filter(municipality_id=municipality_id).values('id', 'name')
     return JsonResponse(list(posts), safe=False)
 
 
+@login_required
 def get_sukus(request):
     post_id = request.GET.get('post_id')
     sukus = Suku.objects.filter(administrative_post_id=post_id).values('id', 'name')
     return JsonResponse(list(sukus), safe=False)
+
 
 
 # ─── Municipality CRUD ──────────────────────────────────────────────────────────

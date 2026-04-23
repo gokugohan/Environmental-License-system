@@ -35,4 +35,19 @@ urlpatterns = [
     path('admin/number-formats/new/', views.save_license_number_format, name='license_number_format_new'),
     path('admin/number-formats/<int:pk>/edit/', views.save_license_number_format, name='license_number_format_edit'),
     path('admin/number-formats/preview/', views.preview_license_number_format, name='license_number_format_preview'),
+
+    # ── Phase 1: Screening & EIA ──────────────────────────────────────────────
+    path('applications/<int:pk>/screening/', views.project_screening, name='project_screening'),
+    path('applications/<int:pk>/eia-tor/', views.issue_eia_tor, name='issue_eia_tor'),
+
+    # ── Phase 1: Public Consultation ──────────────────────────────────────────
+    path('applications/<int:pk>/consultation/create/', views.create_consultation, name='create_consultation'),
+    path('consultations/', views.public_consultation_list, name='public_consultation_list'),
+    path('consultations/<int:pk>/', views.public_consultation_detail, name='public_consultation_detail'),
+
+    # ── Phase 2: Payments ─────────────────────────────────────────────────────
+    path('applications/<int:pk>/payment/', views.record_payment, name='record_payment'),
+
+    # ── Phase 3: Public License Verification ──────────────────────────────────
+    path('verify/', views.verify_license, name='verify_license'),
 ]

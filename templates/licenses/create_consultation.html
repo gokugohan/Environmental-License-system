@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load i18n widget_tweaks %}
+
+{% block title %}{% trans "Create Public Consultation" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'licenses:staff_dashboard' %}">{% trans "Dashboard" %}</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'licenses:application_detail' application.pk %}">{{ application.application_number }}</a></li>
+            <li class="breadcrumb-item active">{% trans "Public Consultation" %}</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header" style="background: #fd7e14; color: white;">
+                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>{% trans "Create Public Consultation" %}</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">
+                        {% trans "Mandatory for Category A projects per DL 5/2011, Art. 16–19. This creates a public notice allowing community feedback on the proposed project." %}
+                    </p>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                            {% render_field field class="form-control" %}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                            {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                        {% endfor %}
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'licenses:application_detail' application.pk %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+                            <button type="submit" class="btn text-white" style="background: #fd7e14;"><i class="fas fa-bullhorn me-1"></i>{% trans "Create Consultation" %}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

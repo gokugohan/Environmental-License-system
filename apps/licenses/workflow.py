@@ -1,6 +1,10 @@
 """
 Workflow state machine for LicenseApplication status transitions.
 
+Enhanced per Decree-Law 5/2011 to include:
+  - Screening phase (mandatory categorization A/B/C)
+  - Public consultation phase (mandatory for Category A)
+
 Usage:
     from .workflow import can_transition, get_allowed_decisions
 
@@ -14,14 +18,21 @@ from django.utils.translation import gettext_lazy as _
 ALLOWED_DECISIONS = {
     'draft': [],  # applicant hasn't submitted yet — no staff action
     'submitted': [
-        'request_info', 'schedule_inspection', 'approve', 'reject', 'comment',
+        'begin_screening', 'comment',
+    ],
+    'screening': [
+        'request_info', 'schedule_inspection', 'approve', 'reject',
+        'begin_consultation', 'comment',
     ],
     'under_review': [
-        'request_info', 'schedule_inspection', 'approve', 'reject', 'comment',
+        'request_info', 'schedule_inspection', 'approve', 'reject',
+        'begin_consultation', 'comment',
     ],
     'additional_info_required': [
-        'request_info', 'schedule_inspection', 'approve', 'reject', 'comment',
+        'request_info', 'schedule_inspection', 'approve', 'reject',
+        'begin_consultation', 'comment',
     ],
+    'public_consultation': ['comment'],
     'inspection_scheduled': ['comment'],
     'inspection_completed': [
         'approve', 'reject', 'request_info', 'comment',
@@ -38,6 +49,7 @@ BLOCKED_MESSAGES = {
     'rejected': _('This application has already been rejected. Only internal comments are allowed.'),
     'license_issued': _('A license has already been issued. Only internal comments are allowed.'),
     'inspection_scheduled': _('Wait for the inspection to be completed before taking further action.'),
+    'public_consultation': _('Wait for the public consultation period to conclude before taking further action.'),
 }
 
 

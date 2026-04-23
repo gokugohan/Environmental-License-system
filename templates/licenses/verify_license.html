@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Verify License" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="text-center mb-5 mt-3">
+                <i class="fas fa-shield-alt fa-3x text-success mb-3"></i>
+                <h2>{% trans "License Verification" %}</h2>
+                <p class="text-muted">{% trans "Enter a license number or verification code to confirm its authenticity." %}</p>
+            </div>
+
+            <form method="get" class="mb-5">
+                <div class="input-group input-group-lg shadow-sm">
+                    <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="{% trans 'License number or verification code...' %}" required>
+                    <button class="btn btn-success" type="submit"><i class="fas fa-search me-1"></i>{% trans "Verify" %}</button>
+                </div>
+            </form>
+
+            {% if query %}
+                {% if license %}
+                <div class="card border-0 shadow">
+                    <div class="card-body text-center py-4">
+                        {% if license.validity_status == 'valid' %}
+                        <div class="mb-3">
+                            <span class="badge bg-success fs-5 px-4 py-2"><i class="fas fa-check-circle me-1"></i>{% trans "VALID LICENSE" %}</span>
+                        </div>
+                        {% elif license.validity_status == 'expired' %}
+                        <div class="mb-3">
+                            <span class="badge bg-warning text-dark fs-5 px-4 py-2"><i class="fas fa-clock me-1"></i>{% trans "EXPIRED" %}</span>
+                        </div>
+                        {% else %}
+                        <div class="mb-3">
+                            <span class="badge bg-danger fs-5 px-4 py-2"><i class="fas fa-ban me-1"></i>{% trans "REVOKED" %}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-body">
+                        <table class="table">
+                            <tr><th class="text-muted w-40">{% trans "License Number" %}</th><td class="fw-bold font-monospace">{{ license.license_number }}</td></tr>
+                            <tr><th class="text-muted">{% trans "Project Name" %}</th><td>{{ license.application.project_name }}</td></tr>
+                            <tr><th class="text-muted">{% trans "License Holder" %}</th><td>{{ license.application.company_name|default:license.application.applicant.get_full_name_or_username }}</td></tr>
+                            <tr><th class="text-muted">{% trans "License Type" %}</th><td>{{ license.application.license_type.name }}</td></tr>
+                            <tr><th class="text-muted">{% trans "Issue Date" %}</th><td>{{ license.issued_date|date:"d M Y" }}</td></tr>
+                            <tr><th class="text-muted">{% trans "Expiry Date" %}</th><td>{{ license.expiry_date|date:"d M Y" }}</td></tr>
+                            <tr><th class="text-muted">{% trans "Issued By" %}</th><td>{{ license.issued_by.get_full_name_or_username }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+                {% else %}
+                <div class="alert alert-danger text-center">
+                    <i class="fas fa-exclamation-triangle me-1"></i>
+                    {% trans "No license found matching the provided number or code. Please verify the information and try again." %}
+                </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
