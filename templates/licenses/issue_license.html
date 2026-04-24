@@ -27,20 +27,38 @@
                     </div>
                     <form id="issueLicenseForm" method="post" novalidate>
                         {% csrf_token %}
+                        {% if form.errors %}
+                        <div class="alert alert-danger border-0 mb-4">
+                            <ul class="mb-0">
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">{% trans "Issue Date" %} <span class="text-danger">*</span></label>
                                 {% render_field form.issued_date class="form-control" %}
+                                {% if form.issued_date.errors %}<div class="invalid-feedback d-block">{{ form.issued_date.errors.0 }}</div>{% endif %}
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">{% trans "Expiry Date" %} <span class="text-danger">*</span></label>
                                 {% render_field form.expiry_date class="form-control" %}
+                                {% if form.expiry_date.errors %}<div class="invalid-feedback d-block">{{ form.expiry_date.errors.0 }}</div>{% endif %}
                                 <div class="form-text">{% trans "Validity:" %} {{ application.license_type.validity_years }} {% trans "year(s)" %}</div>
                             </div>
                             <div class="col-12">
                                 <label class="form-label fw-semibold">{% trans "License Conditions" %}</label>
                                 {% trans "List any conditions, restrictions or requirements attached to this license..." as ph_cond %}
                                 {% render_field form.conditions class="form-control" rows="6" placeholder=ph_cond %}
+                                {% if form.conditions.errors %}<div class="invalid-feedback d-block">{{ form.conditions.errors.0 }}</div>{% endif %}
                             </div>
                         </div>
                         <div class="d-flex gap-2 mt-4">
@@ -66,10 +84,13 @@
         if (issueBtn) {
             issueBtn.addEventListener('click', function(e) {
                 e.preventDefault();
+                {% translate "Issue License?" as title_text %}
+                {% translate "Are you sure you want to issue this license? This action cannot be undone." as body_text %}
+                {% translate "Yes, issue license" as btn_text %}
                 anlaConfirm({
-                    title: '{% trans "Issue License?" %}',
-                    text: '{% trans "Are you sure you want to issue this license? This action cannot be undone." %}',
-                    confirmButtonText: '{% trans "Yes, issue license" %}',
+                    title: '{{ title_text|escapejs }}',
+                    text: '{{ body_text|escapejs }}',
+                    confirmButtonText: '{{ btn_text|escapejs }}',
                     confirmButtonColor: '#198754'
                 }).then(function(confirmed) {
                     if (confirmed) {

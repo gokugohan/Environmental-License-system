@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Operational Analytics" %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card-stats { border-left: 4px solid #198754; transition: transform 0.2s; }
+    .card-stats:hover { transform: translateY(-5px); }
+    .chart-container { position: relative; height: 300px; }
+    .sla-critical { border-left-color: #dc3545; }
+    .sla-warning { border-left-color: #ffc107; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">{% trans "Executive Intelligence Dashboard" %}</h2>
+            <p class="text-muted">{% trans "Real-time regulatory performance and financial oversight" %}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button onclick="window.print()" class="btn btn-outline-primary">
+                <i class="bi bi-printer me-2"></i>{% trans "Export Report" %}
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-stats shadow-sm h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">{% trans "Total Revenue (Verified)" %}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">USD {{ financials.total_revenue|default:0|floatformat:2 }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-currency-dollar fs-2 text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-stats shadow-sm h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">{% trans "Avg. Fee Collected" %}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">USD {{ financials.avg_payment|default:0|floatformat:2 }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-piggy-bank fs-2 text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-stats shadow-sm h-100 py-2 sla-critical">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">{% trans "Overdue Applications" %}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ overdue_apps|length }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-exclamation-triangle fs-2 text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-stats shadow-sm h-100 py-2 sla-warning">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">{% trans "SLA Risk (80%+ Time)" %}</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ approaching_apps|length }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-clock-history fs-2 text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Status Distribution Chart -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">{% trans "Application Status Distribution" %}</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Geographic Distribution Chart -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">{% trans "Geographic Activity (Applications per Municipality)" %}</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="geoChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- SLA Performance Table -->
+        <div class="col-lg-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">{% trans "Processing Performance by Status (Avg. Duration)" %}</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4">{% trans "Workflow Status" %}</th>
+                                    <th>{% trans "Avg. Hours" %}</th>
+                                    <th>{% trans "Avg. Days" %}</th>
+                                    <th>{% trans "Throughput (Apps)" %}</th>
+                                    <th class="pe-4">{% trans "Efficiency" %}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in sla_stats %}
+                                <tr>
+                                    <td class="ps-4 fw-semibold">{{ stat.status|title }}</td>
+                                    <td>{{ stat.avg_hours|floatformat:1 }}</td>
+                                    <td>{{ stat.avg_hours|divisibleby:24|floatformat:1 }}</td>
+                                    <td>{{ stat.count }}</td>
+                                    <td class="pe-4">
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar {% if stat.avg_hours > 72 %}bg-warning{% else %}bg-success{% endif %}" style="width: 100%"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center py-4 text-muted">{% trans "Insufficient data to compute SLA averages." %}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLA Alerts Table -->
+    {% if overdue_apps or approaching_apps %}
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0 border-top border-danger border-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 font-weight-bold text-danger">{% trans "High Priority: SLA Violations & Risks" %}</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">{% trans "Application" %}</th>
+                                    <th>{% trans "Reviewer" %}</th>
+                                    <th>{% trans "Elapsed/Limit" %}</th>
+                                    <th>{% trans "Status" %}</th>
+                                    <th class="pe-4">{% trans "Action" %}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in overdue_apps %}
+                                <tr class="table-danger">
+                                    <td class="ps-4 fw-bold text-danger">{{ app.application_number }}</td>
+                                    <td>{{ app.assigned_reviewer.get_full_name_or_username|default:"---" }}</td>
+                                    <td>{{ app.sla_days_elapsed }} / {{ app.license_type.processing_days }} {% trans "days" %}</td>
+                                    <td><span class="badge bg-danger">{% trans "OVERDUE" %}</span></td>
+                                    <td class="pe-4"><a href="{% url 'licenses:application_detail' app.pk %}" class="btn btn-sm btn-danger">{% trans "Expedite" %}</a></td>
+                                </tr>
+                                {% endfor %}
+                                {% for app in approaching_apps %}
+                                <tr class="table-warning">
+                                    <td class="ps-4 fw-bold text-warning-emphasis">{{ app.application_number }}</td>
+                                    <td>{{ app.assigned_reviewer.get_full_name_or_username|default:"---" }}</td>
+                                    <td>{{ app.sla_days_elapsed }} / {{ app.license_type.processing_days }} {% trans "days" %}</td>
+                                    <td><span class="badge bg-warning text-dark">{% trans "RISK" %}</span></td>
+                                    <td class="pe-4"><a href="{% url 'licenses:application_detail' app.pk %}" class="btn btn-sm btn-warning">{% trans "Review" %}</a></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Status Chart
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [{% for s in status_dist %}"{{ s.status|title }}",{% endfor %}],
+            datasets: [{
+                data: [{% for s in status_dist %}{{ s.count }},{% endfor %}],
+                backgroundColor: ['#198754', '#ffc107', '#0d6efd', '#dc3545', '#6c757d', '#343a40'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'right' } }
+        }
+    });
+
+    // Geo Chart
+    const geoCtx = document.getElementById('geoChart').getContext('2d');
+    new Chart(geoCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for g in geo_dist %}"{{ g.name }}",{% endfor %}],
+            datasets: [{
+                label: '{% trans "Applications" %}',
+                data: [{% for g in geo_dist %}{{ g.app_count }},{% endfor %}],
+                backgroundColor: '#198754cc',
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, grid: { display: false } } }
+        }
+    });
+</script>
+{% endblock %}

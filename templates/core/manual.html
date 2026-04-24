@@ -15,7 +15,7 @@
         </div>
         <div class="col-lg-4 d-flex align-items-center justify-content-lg-end">
             <div class="badge bg-primary-subtle text-primary p-3 rounded-pill">
-                <i class="bi bi-journal-text me-2"></i> {% trans "Current Version: v5.0.0 (Regulatory Optimized)" %}
+                <i class="bi bi-journal-text me-2"></i> {% trans "Current Version: v5.5.0 (Intelligence Suite)" %}
             </div>
         </div>
     </div>
@@ -41,14 +41,20 @@
                         <a href="#spatial-data" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
                             <i class="bi bi-geo-alt text-primary"></i> {% trans "5. Spatial & GIS Data" %}
                         </a>
+                        <a href="#financials" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
+                            <i class="bi bi-cash-coin text-primary"></i> {% trans "6. Financial Compliance" %}
+                        </a>
+                        <a href="#analytics" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
+                            <i class="bi bi-graph-up-arrow text-primary"></i> {% trans "7. Analytics & Reports" %}
+                        </a>
                         <a href="#proponent-guide" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
-                            <i class="bi bi-person-walking text-primary"></i> {% trans "7. Proponent Walkthrough" %}
+                            <i class="bi bi-person-walking text-primary"></i> {% trans "8. Proponent Walkthrough" %}
                         </a>
                         <a href="#staff-guide" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
-                            <i class="bi bi-person-badge text-primary"></i> {% trans "8. Staff & Inspector Guide" %}
+                            <i class="bi bi-person-badge text-primary"></i> {% trans "9. Staff & Inspector Guide" %}
                         </a>
                         <a href="#support" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
-                            <i class="bi bi-headset text-primary"></i> {% trans "9. Support & FAQ" %}
+                            <i class="bi bi-headset text-primary"></i> {% trans "10. Support & FAQ" %}
                         </a>
                     </div>
                 </div>
@@ -67,6 +73,13 @@
                             {% trans "1. System Overview" %}
                         </h3>
                         <p>{% trans "The Environmental Licensing System (ELS) is the official digital portal for the administration of environmental compliance in Timor-Leste. It centralizes project registration, risk categorization, site inspections, and the issuance of formal environmental licenses." %}</p>
+                        <div class="p-3 bg-light rounded-3 mb-4 border-start border-4 border-primary">
+                            <h6 class="fw-bold mb-1">{% trans "What is an EIA?" %}</h6>
+                            <p class="small mb-0 text-muted">
+                                <strong>{% trans "EIA" %}</strong> {% trans "stands for" %} <strong>{% trans "Environmental Impact Assessment" %}</strong>. 
+                                {% trans "It is a technical study mandated by Decree-Law 5/2011 for high-risk projects (Category A). It evaluates potential impacts on nature and communities and proposes mitigation strategies." %}
+                            </p>
+                        </div>
                         <div class="alert alert-info border-0 shadow-sm d-flex gap-3 mt-4">
                             <i class="bi bi-shield-check fs-4"></i>
                             <div>
@@ -199,6 +212,48 @@
 
                     <hr class="my-5 opacity-10">
 
+                    <!-- 6. Financial Compliance -->
+                    <section id="financials" class="mb-5">
+                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-cash-coin"></i></span>
+                            {% trans "6. Financial Compliance" %}
+                        </h3>
+                        <p>{% trans "Regulatory fees are mandatory per Decree-Law and vary by project category. The system enforces a **Financial Gate**: staff cannot proceed with technical reviews or license issuance until a verified payment is recorded." %}</p>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3">
+                                    <h6 class="fw-bold mb-1">{% trans "Fee Calculation" %}</h6>
+                                    <p class="small text-muted mb-0">{% trans "Fees are automatically calculated based on the project category (A, B, or C) and specific industry type." %}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3">
+                                    <h6 class="fw-bold mb-1">{% trans "Payment Verification" %}</h6>
+                                    <p class="small text-muted mb-0">{% trans "Proponents submit bank proof, which must be verified by an Authorized Admin before the workflow continues." %}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="my-5 opacity-10">
+
+                    <!-- 7. Analytics & Reporting -->
+                    <section id="analytics" class="mb-5">
+                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-graph-up-arrow"></i></span>
+                            {% trans "7. Analytics & Executive Reporting" %}
+                        </h3>
+                        <p>{% trans "The Analytics Dashboard (Intelligence Suite) provides leadership with high-level oversight of the licensing ecosystem. It features:" %}</p>
+                        <ul class="small text-muted">
+                            <li><strong>{% trans "SLA Tracking" %}:</strong> {% trans "Real-time monitoring of processing days against legal limits." %}</li>
+                            <li><strong>{% trans "Revenue Analysis" %}:</strong> {% trans "Summaries of collected vs. pending regulatory fees." %}</li>
+                            <li><strong>{% trans "Geo-Distribution" %}:</strong> {% trans "Spatial heatmaps of project activity across municipalities." %}</li>
+                            <li><strong>{% trans "Performance Metrics" %}:</strong> {% trans "Average processing time for technical screening and site inspections." %}</li>
+                        </ul>
+                    </section>
+
+                    <hr class="my-5 opacity-10">
+
                     <!-- 7. Proponent Walkthrough -->
                     <section id="proponent-guide" class="mb-5">
                         <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
@@ -274,7 +329,8 @@
                                 </h2>
                                 <div id="staffStep1" class="accordion-collapse collapse" data-bs-parent="#staffSteps">
                                     <div class="accordion-body text-muted small">
-                                        <p>{% trans "Access the 'Institutional Dashboard'. Open dossiers with 'Submitted' status. Review project classification and verify that all uploaded documents meet institutional standards." %}</p>
+                                        <p>{% trans "Access the 'Institutional Dashboard'. Open dossiers with 'Submitted' status. This is the **Mandatory Gate**: you must first click 'Screen Project' to legally categorize the project (A/B/C)." %}</p>
+                                        <p><strong>{% trans "Strict Sequence" %}:</strong> {% trans "Downstream buttons (Inspection, ToR, Consultation) will remain hidden until this screening is officially recorded." %}</p>
                                     </div>
                                 </div>
                             </div>
@@ -286,7 +342,7 @@
                                 </h2>
                                 <div id="staffStep2" class="accordion-collapse collapse" data-bs-parent="#staffSteps">
                                     <div class="accordion-body text-muted small">
-                                        <p>{% trans "Use 'Request Info' to return dossiers with errors. If compliant, use 'Schedule Inspection' to assign an official date for the field verification team." %}</p>
+                                        <p>{% trans "Use 'Request Info' to return dossiers with errors. Note that while a Public Consultation is open, 'Approve' and 'Reject' options are disabled to ensure all community input is legally considered. You must first 'Conclude Consultation' to return the dossier to 'Under Review' status." %}</p>
                                     </div>
                                 </div>
                             </div>
@@ -311,6 +367,18 @@
                                 <div id="staffStep4" class="accordion-collapse collapse" data-bs-parent="#staffSteps">
                                     <div class="accordion-body text-muted small">
                                         <p>{% trans "Senior staff verify the inspection report and finalize the approval. Clicking 'Issue License' triggers the generation of the official cryptographic certificate." %}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#staffStep5">
+                                        {% trans "Stage 5: Intelligence Oversight" %}
+                                    </button>
+                                </h2>
+                                <div id="staffStep5" class="accordion-collapse collapse" data-bs-parent="#staffSteps">
+                                    <div class="accordion-body text-muted small">
+                                        <p>{% trans "Administrators should periodically review the 'Analytics' tab to identify applications nearing their legal SLA deadline. Overdue applications will trigger system-wide alerts on the main dashboard to ensure compliance with Timor-Leste administrative law." %}</p>
                                     </div>
                                 </div>
                             </div>
@@ -348,7 +416,7 @@
             </div>
             
             <div class="text-center mt-5 mb-4">
-                <p class="text-muted small">{% trans "© 2026 Environmental Licensing System | Integrated Management Portal v5.0" %}</p>
+                <p class="text-muted small">{% trans "© 2026 Environmental Licensing System | Integrated Intelligence Suite v5.5" %}</p>
             </div>
         </div>
     </div>

@@ -9,7 +9,8 @@ A production-grade institutional web portal for the centralized management of en
 The system features a **Premium High-Contrast Design**:
 - **Institutional Hero**: A deep forest-green gradient surface with data-grid overlays for an authoritative presence, featuring **localized multi-language introductions**.
 - **Taxonomy Grid**: Refined, accent-bordered cards for categorizing environmental risks and licensing types.
-- **Workflow Pipeline**: A connected, step-by-step visual tracker for the regulatory compliance lifecycle.
+- **Workflow Pipeline**: A connected, step-by-step visual tracker (Progress Stepper) for the regulatory compliance lifecycle.
+- **Strict Linear Gates**: System-enforced sequential progression (Screening → Assessment → Inspection → Approval).
 - **Advanced SEO & Discovery**: System-wide metadata optimization with localized meta tags and Open Graph connectivity.
 
 ---
@@ -97,8 +98,6 @@ Default password for all accounts: `anla2024!`
 | `inspector01` | **Inspector** | Field verification and site inspection reports |
 | `applicant01` | **Proponent** | Project submission, document upload, GIS data management |
 
----
-
 ## 📊 Governance Workflow
 
 ```
@@ -108,20 +107,21 @@ Default password for all accounts: `anla2024!`
                                                ▼
 ┌───────┐   ┌───────────┐   ┌───────────┐   ┌─────────────────────┐   ┌──────────────┐
 │ Draft │──▶│ Submitted │──▶│ Screening │──▶│ Public Consultation │──▶│ Under Review │
-└───────┘   └───────────┘   └───────────┘   └─────────────────────┘   └──────┬───────┘
-                                  │                                          │
-                                  │          ┌──────────────────────┐        │
-                                  └─────────▶│ Under Review (B/C)  │────────┤
-                                             └──────────────────────┘        │
+└───────┘   └───────────┘   └─────┬─────┘   └──────────┬──────────┘   └──────┬───────┘
+                                  │ (Step 2 Mandatory Gate)    │              │
+                                  │                            ▼              │
+                                  │                     ┌────────────┐        │
+                                  └────────────────────▶│ Assessment │────────┤
+                                                        └────────────┘        │
                                                                      ┌───────┴───────┐
                                                                      ▼               ▼
-                                                              ┌──────────┐   ┌──────────┐
-                                                              │ Approved │   │ Rejected │
-                                                              └────┬─────┘   └──────────┘
-                                                                   ▼
-                                                            ┌──────────────┐
-                                                            │License Issued│
-                                                            └──────────────┘
+                                                               ┌──────────┐   ┌──────────┐
+                                                               │ Approved │   │ Rejected │
+                                                               └────┬─────┘   └──────────┘
+                                                                    ▼
+                                                             ┌──────────────┐
+                                                             │License Issued│
+                                                             └──────────────┘
 ```
 
 ### Workflow Statuses

@@ -21,8 +21,7 @@ stateDiagram-v2
     }
     
     state "Phase 2: Technical Assessment" as P2 {
-        Public_Consultation --> Under_Review
-        EIA_ToR_Issuance --> Under_Review
+        Public_Consultation --> Under_Review : Conclude Consultation
         Under_Review --> Inspection_Scheduled : Field Verification
         Inspection_Scheduled --> Inspection_Completed : Report Filed
     }
@@ -36,7 +35,21 @@ stateDiagram-v2
     
     License_Issued --> [*]
     Rejected --> [*]
-```
+---
+
+## 📈 Tracking Progress: The Workflow Stepper
+
+The system includes a visual **Progress Stepper** at the top of every application dossier. This stepper indicates the real-time stage of the project:
+
+1.  **Submission**: (Green = Submitted | Blue = Draft)
+2.  **Screening**: (Green = Categorized | Blue = Categorization in Progress)
+3.  **Assessment**: (Green = Review Done | Blue = Consultation/EIA Ongoing)
+4.  **Inspection**: (Green = Report Filed | Blue = Scheduled)
+5.  **Finalization**: (Green = License Issued | Blue = Approved/Denied)
+
+> [!IMPORTANT]
+> **Strict Sequential Gate**: Step 2 (Screening) is a mandatory gate. The system **hides all downstream buttons** (Inspection, Consultation, EIA) until the Screening record is officially saved by staff.
+
 
 ---
 
@@ -64,20 +77,25 @@ stateDiagram-v2
 
 ## 🛡️ For ANLA Staff & Administrators
 
+> [!CAUTION]
+> **Sequential Enforcement**: You cannot schedule inspections or open consultations until Step 1 (Screening) is completed. If you don't see these buttons, check if the project has been categorized yet.
+
 ### 1. Environmental Screening (Phase 1)
+- **Gate**: This is the **prerequisite** for all technical work.
 - **Trigger**: Application reaches `Submitted` status.
 - **Action**: Click **"Screen Project"**.
 - **Decision Matrix**:
     - **Category A**: High impact. Requires full EIA, Public Consultation, and Evaluation Committee.
     - **Category B**: Moderate impact. Requires EMP and potential consultation.
     - **Category C**: Minimal impact. Basic environmental management required.
-- **Effect**: Moves status to `Screening`.
+- **Effect**: Unlocks downstream assessment tools and moves the Progress Stepper to Step 2.
 
 ### 2. Public Consultation (MD 47/2017)
 - **Action**: Click **"Open Consultation"**.
 - **Setup**: Define start/end dates and upload the Public Notice.
+- **Concluding**: Once the consultation period is over, use the **Review** button and select **"Conclude Consultation & Resume Review"** to move the dossier back to `Under Review`.
+- **Constraint**: Final decisions (Approve/Reject) are **blocked** during this phase to ensure all public comments are technically considered before a determination is made.
 - **Public Visibility**: The project appears on the public portal for community comments.
-- **Closing**: Once the end date passes, staff reviews comments and incorporates them into the technical review.
 
 ### 3. EIA Terms of Reference (MD 46/2017)
 - **Action**: Click **"Issue EIA ToR"**.

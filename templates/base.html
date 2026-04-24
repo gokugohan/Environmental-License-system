@@ -44,6 +44,10 @@
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <!-- Custom CSS -->
     <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_green.css">
 
     <!-- Dynamic theme overrides -->
     <style>
@@ -151,6 +155,9 @@
                     {% if user.user_type in 'staff,inspector,admin' %}
                     <li class="nav-item">
                         <a class="nav-link {% if 'map' in request.path %}active{% endif %}" href="{% url 'licenses:map' %}">{% trans "Spatial Map" %}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'analytics' in request.path %}active{% endif %}" href="{% url 'licenses:analytics' %}">{% trans "Analytics" %}</a>
                     </li>
                     {% endif %}
                     <li class="nav-item">
@@ -309,9 +316,39 @@
                 body: body ? JSON.stringify(body) : undefined
             }).then(r => r.json());
         }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-initialize Flatpickr for Date and Time inputs
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            const timeInputs = document.querySelectorAll('input[type="time"]');
+
+            if (dateInputs.length > 0) {
+                flatpickr(dateInputs, {
+                    altInput: true,
+                    altFormat: "F j, Y",
+                    dateFormat: "Y-m-d",
+                    locale: "{{ LANGUAGE_CODE }}" === "pt" ? "pt" : "en",
+                    allowInput: true,
+                });
+            }
+
+            if (timeInputs.length > 0) {
+                flatpickr(timeInputs, {
+                    enableTime: true,
+                    noCalendar: true,
+                    dateFormat: "H:i",
+                    time_24hr: true,
+                    allowInput: true,
+                });
+            }
+        });
     </script>
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+
     <script src="{% static 'js/main.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </body>

@@ -21,12 +21,24 @@
                 </div>
                 <div class="card-body">
                     <form method="post">
+                        <div class="alert alert-info border-0 shadow-sm d-flex align-items-center mb-4">
+                            <i class="bi bi-info-circle-fill fs-4 me-3"></i>
+                            <div>
+                                <div class="fw-bold">{% trans "Required Regulatory Fee" %}</div>
+                                <div class="fs-5">USD {{ application.license_type.fee_amount }}</div>
+                            </div>
+                        </div>
+
                         {% csrf_token %}
                         {% for field in form %}
                         <div class="mb-3">
                             <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
-                            {% render_field field class="form-control" %}
-                            {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                            {% if field.errors %}
+                                {% render_field field class="form-control is-invalid" %}
+                                {% for error in field.errors %}<div class="invalid-feedback fw-bold">{{ error }}</div>{% endfor %}
+                            {% else %}
+                                {% render_field field class="form-control" %}
+                            {% endif %}
                         </div>
                         {% endfor %}
                         <div class="d-flex justify-content-between mt-4">

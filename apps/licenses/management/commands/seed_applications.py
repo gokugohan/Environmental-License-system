@@ -67,12 +67,8 @@ class Command(BaseCommand):
             ("Liquica Deep Sea Port", "Liquica", "Expansion of port facilities.")
         ]
 
-        # 4. Status distribution
-        statuses = [
-            'draft', 'submitted', 'under_review', 'under_review',
-            'inspection_scheduled', 'inspection_completed',
-            'approved', 'approved', 'rejected', 'license_issued'
-        ]
+        # 4. Status distribution (Force all to draft for manual workflow testing)
+        status = 'draft'
 
         count = 0
         for i, (name, muni_name, desc) in enumerate(projects):
@@ -94,8 +90,6 @@ class Command(BaseCommand):
                 suku = None
                 admin_post = None
 
-            status = statuses[i % len(statuses)]
-            
             # High Accuracy Coordinates
             center = MUNICIPALITY_CENTERS.get(muni_name, (-8.8742, 125.7275))
             lat = center[0] + random.uniform(-0.015, 0.015)
@@ -126,25 +120,7 @@ class Command(BaseCommand):
             # Set timestamps
             base_date = timezone.now() - timedelta(days=random.randint(5, 90))
             app.created_at = base_date
-            
-            if status != 'draft':
-                app.submitted_at = base_date + timedelta(days=random.randint(1, 3))
-            
-            if status in ['under_review', 'inspection_scheduled', 'inspection_completed', 'approved', 'license_issued', 'rejected']:
-                app.assigned_reviewer = staff
-            
             app.save()
-
-            if status == 'license_issued':
-                expiry = timezone.now() + timedelta(days=365 * lt.validity_years)
-                IssuedLicense.objects.create(
-                    application=app,
-                    license_number=f"LIC-{lt.code}-{timezone.now().year}-{app.id:04d}",
-                    issued_by=staff,
-                    issued_date=(timezone.now() - timedelta(days=random.randint(1, 5))).date(),
-                    expiry_date=expiry.date(),
-                    is_active=True
-                )
 
             count += 1
 

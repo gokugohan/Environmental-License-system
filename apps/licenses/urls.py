@@ -6,6 +6,7 @@ app_name = 'licenses'
 urlpatterns = [
     path('', views.dashboard, name='dashboard'),
     path('staff/', views.staff_dashboard, name='staff_dashboard'),
+    path('staff/analytics/', views.analytics_dashboard, name='analytics'),
     path('apply/', views.apply, name='apply'),
     path('applications/', views.application_list, name='application_list'),
     path('applications/<int:pk>/', views.application_detail, name='application_detail'),
@@ -47,6 +48,7 @@ urlpatterns = [
 
     # ── Phase 2: Payments ─────────────────────────────────────────────────────
     path('applications/<int:pk>/payment/', views.record_payment, name='record_payment'),
+    path('payments/<int:pk>/verify/', views.verify_payment, name='verify_payment'),
 
     # ── Phase 3: Public License Verification ──────────────────────────────────
     path('verify/', views.verify_license, name='verify_license'),

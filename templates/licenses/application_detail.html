@@ -3,6 +3,20 @@
 
 {% block title %}{{ application.application_number }}{% endblock %}
 
+{% block extra_css %}
+<style>
+    /* Sticky Sidebar */
+    @media (min-width: 992px) {
+        .els-sticky-sidebar {
+            position: sticky;
+            top: 1rem;
+            max-height: calc(100vh - 2rem);
+            overflow-y: auto;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container-fluid px-4">
     <nav aria-label="breadcrumb" class="mb-4">
@@ -11,6 +25,80 @@
             <li class="breadcrumb-item active">{{ application.application_number }}</li>
         </ol>
     </nav>
+
+    <!-- Progress Stepper -->
+    <div class="row mb-5 mt-2">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm bg-white rounded-4 overflow-hidden">
+                <div class="card-body p-0">
+                    <div class="d-flex flex-nowrap overflow-auto py-4 px-3 els-stepper">
+                        <!-- Step 1: Submission -->
+                        <div class="els-step flex-fill text-center {% if application.status != 'draft' %}completed{% else %}active{% endif %}">
+                            <div class="els-step-icon">
+                                <i class="bi {% if application.status != 'draft' %}bi-check-lg{% else %}bi-send{% endif %}"></i>
+                            </div>
+                            <div class="els-step-label">{% trans "Submission" %}</div>
+                            <div class="els-step-sublabel">
+                                {% if application.status == 'draft' %}{% trans "In Preparation" %}{% else %}{{ application.submitted_at|date:"d M Y"|default:application.created_at|date:"d M Y" }}{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="els-step-line"></div>
+
+                        <!-- Step 2: Screening -->
+                        <div class="els-step flex-fill text-center {% if screening %}completed{% elif application.status == 'submitted' %}active{% else %}pending{% endif %}">
+                            <div class="els-step-icon">
+                                <i class="bi {% if screening %}bi-check-lg{% else %}bi-funnel{% endif %}"></i>
+                            </div>
+                            <div class="els-step-label">{% trans "Screening" %}</div>
+                            <div class="els-step-sublabel">
+                                {% if screening %}{% trans "Category" %} {{ screening.category }}{% elif application.status == 'submitted' %}{% trans "Action Required" %}{% else %}{% trans "Waiting" %}{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="els-step-line"></div>
+
+                        <!-- Step 3: Assessment -->
+                        <div class="els-step flex-fill text-center {% if screening and application.status in 'under_review,inspection_scheduled,inspection_completed,approved,rejected,license_issued' %}completed{% elif screening and application.status in 'screening,public_consultation' %}active{% else %}pending{% endif %}">
+                            <div class="els-step-icon">
+                                <i class="bi {% if screening and application.status in 'under_review,inspection_scheduled,inspection_completed,approved,rejected,license_issued' %}bi-check-lg{% else %}bi-journal-text{% endif %}"></i>
+                            </div>
+                            <div class="els-step-label">{% trans "Assessment" %}</div>
+                            <div class="els-step-sublabel">
+                                {% if screening and application.status == 'public_consultation' %}{% trans "Consultation" %}{% elif screening and application.status == 'screening' %}{% trans "Categorization" %}{% elif screening and application.status in 'under_review,inspection_scheduled,inspection_completed,approved,rejected,license_issued' %}{% trans "Technical Evaluation" %}{% else %}{% trans "Waiting" %}{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="els-step-line"></div>
+
+                        <!-- Step 4: Inspection -->
+                        <div class="els-step flex-fill text-center {% if screening and application.status in 'inspection_completed,approved,rejected,license_issued' %}completed{% elif screening and application.status == 'inspection_scheduled' %}active{% else %}pending{% endif %}">
+                            <div class="els-step-icon">
+                                <i class="bi {% if application.status in 'inspection_completed,approved,rejected,license_issued' %}bi-check-lg{% else %}bi-calendar-check{% endif %}"></i>
+                            </div>
+                            <div class="els-step-label">{% trans "Inspection" %}</div>
+                            <div class="els-step-sublabel">
+                                {% if screening and application.status == 'inspection_scheduled' %}{% trans "Scheduled" %}{% elif screening and application.status in 'inspection_completed,approved,rejected,license_issued' %}{% trans "Field Visit Done" %}{% else %}{% trans "Waiting" %}{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="els-step-line"></div>
+
+                        <!-- Step 5: Finalization -->
+                        <div class="els-step flex-fill text-center {% if application.status == 'license_issued' %}completed{% elif application.status in 'approved,rejected' %}active{% else %}pending{% endif %}">
+                            <div class="els-step-icon">
+                                <i class="bi {% if application.status == 'license_issued' %}bi-award{% elif application.status == 'rejected' %}bi-x-circle{% else %}bi-check-circle{% endif %}"></i>
+                            </div>
+                            <div class="els-step-label">{% trans "Finalization" %}</div>
+                            <div class="els-step-sublabel">
+                                {% if application.status == 'license_issued' %}{% trans "Issued" %}{% elif application.status == 'approved' %}{% if application.license_type.fee_amount == 0 or verified_paid >= application.license_type.fee_amount %}{% trans "Ready for Issuance" %}{% else %}{% trans "Payment Pending" %}{% endif %}{% elif application.status == 'rejected' %}{% trans "Denied" %}{% else %}{% trans "Waiting" %}{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Application Header -->
     <div class="card border-0 shadow-sm mb-4 border-top border-4 border-{{ application.get_status_badge_color }}">
@@ -66,35 +154,51 @@
                             <i class="bi bi-clipboard2-check-fill me-1"></i>{% trans "Review" %}
                         </a>
                         {% endif %}
-                        {% if application.status == 'submitted' and not screening %}
-                        <a href="{% url 'licenses:project_screening' application.pk %}" class="btn btn-info btn-sm text-white flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
-                            <i class="bi bi-funnel-fill me-1"></i>{% trans "Screen Project" %}
+
+                        {% if application.status in 'submitted,screening' and not screening %}
+                        <a href="{% url 'licenses:project_screening' application.pk %}" class="btn btn-primary btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
+                            <i class="bi bi-funnel-fill me-1"></i>{% trans "Begin Screening" %}
                         </a>
                         {% endif %}
-                        {% if screening and not eia_tor and screening.requires_full_eia %}
-                        <a href="{% url 'licenses:issue_eia_tor' application.pk %}" class="btn btn-outline-warning btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
-                            <i class="bi bi-file-earmark-ruled me-1"></i>{% trans "Issue EIA ToR" %}
-                        </a>
+
+                        {% if screening %}
+                            {% if not eia_tor and screening.requires_full_eia %}
+                            <a href="{% url 'licenses:issue_eia_tor' application.pk %}" class="btn btn-outline-warning btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
+                                <i class="bi bi-file-earmark-ruled me-1"></i>{% trans "Issue EIA ToR" %}
+                            </a>
+                            {% endif %}
+
+                            {% if application.status in 'screening,under_review' and screening.requires_public_consultation %}
+                            <a href="{% url 'licenses:create_consultation' application.pk %}" class="btn btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm" style="background:#6f42c1;color:white;">
+                                <i class="bi bi-megaphone-fill me-1"></i>{% trans "Open Consultation" %}
+                            </a>
+                            {% endif %}
+                            
+                            {% if application.status == 'public_consultation' %}
+                            <a href="{% url 'licenses:staff_review' application.pk %}?decision=conclude_consultation" class="btn btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm" style="background:#6f42c1;color:white;">
+                                <i class="bi bi-check2-circle me-1"></i>{% trans "Conclude Consultation" %}
+                            </a>
+                            {% endif %}
+
+                            {% if application.status in 'screening,under_review,inspection_completed,inspection_scheduled' %}
+                            <a href="{% url 'licenses:schedule_inspection' application.pk %}" class="btn btn-info btn-sm text-white flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
+                                <i class="bi bi-calendar-plus-fill me-1"></i>{% trans "Schedule Inspection" %}
+                            </a>
+                            {% endif %}
                         {% endif %}
-                        {% if application.status in 'screening,under_review' and screening and screening.requires_public_consultation %}
-                        <a href="{% url 'licenses:create_consultation' application.pk %}" class="btn btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm" style="background:#fd7e14;color:white;">
-                            <i class="bi bi-megaphone-fill me-1"></i>{% trans "Open Consultation" %}
-                        </a>
-                        {% endif %}
-                        {% if application.status in 'submitted,screening,under_review,inspection_completed,inspection_scheduled' %}
-                        <a href="{% url 'licenses:schedule_inspection' application.pk %}" class="btn btn-info btn-sm text-white flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
-                            <i class="bi bi-calendar-plus-fill me-1"></i>{% trans "Schedule Inspection" %}
-                        </a>
-                        {% endif %}
-                        {% if application.status != 'draft' %}
-                        <a href="{% url 'licenses:record_payment' application.pk %}" class="btn btn-outline-success btn-sm flex-grow-1 flex-md-grow-0 fw-bold">
-                            <i class="bi bi-currency-dollar me-1"></i>{% trans "Record Payment" %}
-                        </a>
-                        {% endif %}
+
                         {% if application.status == 'approved' %}
-                        <a href="{% url 'licenses:issue_license' application.pk %}" class="btn btn-success btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
-                            <i class="bi bi-award-fill me-1"></i>{% trans "Issue License" %}
-                        </a>
+                            {% if application.license_type.fee_amount > 0 and active_paid < application.license_type.fee_amount %}
+                            <a href="{% url 'licenses:record_payment' application.pk %}" class="btn btn-outline-success btn-sm flex-grow-1 flex-md-grow-0 fw-bold">
+                                <i class="bi bi-currency-dollar me-1"></i>{% trans "Record Payment" %}
+                            </a>
+                            {% endif %}
+                            
+                            {% if application.license_type.fee_amount == 0 or verified_paid >= application.license_type.fee_amount %}
+                            <a href="{% url 'licenses:issue_license' application.pk %}" class="btn btn-success btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
+                                <i class="bi bi-award-fill me-1"></i>{% trans "Issue License" %}
+                            </a>
+                            {% endif %}
                         {% endif %}
                         {% endif %}
                         
@@ -133,10 +237,23 @@
                         </div>
                         <div class="col-md-6">
                             <label class="text-muted small">{% trans "Risk Level" %}</label>
-                            <p class="mb-0">
+                            <div class="d-flex align-items-center gap-2">
                                 <span class="badge bg-{{ application.license_type.get_risk_badge }}">
                                     {{ application.license_type.get_risk_level_display }}
                                 </span>
+                                {% if application.license_type.fee_amount == 0 %}
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success small">{% trans "Fee Exempt" %}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="text-muted small">{% trans "Regulatory Fee" %}</label>
+                            <p class="mb-0 fw-bold {% if application.license_type.fee_amount == 0 %}text-success{% else %}text-dark{% endif %}">
+                                {% if application.license_type.fee_amount == 0 %}
+                                    {% trans "Free of Charge" %} (Decree-Law 5/2011)
+                                {% else %}
+                                    USD {{ application.license_type.fee_amount }}
+                                {% endif %}
                             </p>
                         </div>
                         <div class="col-12">
@@ -407,79 +524,95 @@
             {% endif %}
         </div>
 
-        <!-- Sidebar -->
+        <!-- Sidebar (Sticky) -->
         <div class="col-lg-4">
-            <!-- Map Location -->
-            {% if application.latitude and application.longitude %}
-            <div class="card border-0 shadow-sm mb-3">
-                <div class="card-body p-0 overflow-hidden" style="border-radius: 0.5rem;">
-                    <div id="detail-map" style="height: 240px; width: 100%;"></div>
-                    <div class="p-3 bg-light border-top">
-                        <h6 class="fw-bold mb-1 small"><i class="bi bi-geo-alt-fill text-success me-1"></i>{% trans "Geographic Site" %}</h6>
-                        <div class="text-muted font-monospace" style="font-size: 0.75rem;">
-                            {{ application.latitude }}, {{ application.longitude }}
+            <div class="els-sticky-sidebar">
+                <!-- Map Location -->
+                {% if application.latitude and application.longitude %}
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body p-0 overflow-hidden" style="border-radius: 0.5rem;">
+                        <div id="detail-map" style="height: 240px; width: 100%;"></div>
+                        <div class="p-3 bg-light border-top">
+                            <h6 class="fw-bold mb-1 small"><i class="bi bi-geo-alt-fill text-success me-1"></i>{% trans "Geographic Site" %}</h6>
+                            <div class="text-muted font-monospace" style="font-size: 0.75rem;">
+                                {{ application.latitude }}, {{ application.longitude }}
+                            </div>
                         </div>
                     </div>
+                </div>
+                {% endif %}
+
+                <!-- Applicant Info -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-person text-success me-2"></i>{% trans "Contact Information" %}</h6>
+                        <dl class="mb-0 small">
+                            <dt class="text-muted">{% trans "Contact Person" %}</dt>
+                            <dd class="mb-2">{{ application.contact_person }}</dd>
+                            <dt class="text-muted">{% trans "Email" %}</dt>
+                            <dd class="mb-2"><a href="mailto:{{ application.contact_email }}">{{ application.contact_email }}</a></dd>
+                            <dt class="text-muted">{% trans "Phone" %}</dt>
+                            <dd class="mb-2">{{ application.contact_phone }}</dd>
+                        </dl>
+                    </div>
+                </div>
+                <!-- Timeline -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-success me-2"></i>{% trans "Timeline" %}</h6>
+                        <div class="small">
+                            <div class="d-flex gap-2 mb-2">
+                                <i class="bi bi-circle-fill text-success mt-1" style="font-size:8px;"></i>
+                                <div>
+                                    <div class="fw-semibold">{% trans "Created" %}</div>
+                                    <div class="text-muted">{{ application.created_at|date:"d M Y H:i" }}</div>
+                                </div>
+                            </div>
+                            {% if application.submitted_at %}
+                            <div class="d-flex gap-2 mb-2">
+                                <i class="bi bi-circle-fill text-primary mt-1" style="font-size:8px;"></i>
+                                <div>
+                                    <div class="fw-semibold">{% trans "Submitted" %}</div>
+                                    <div class="text-muted">{{ application.submitted_at|date:"d M Y H:i" }}</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if issued_license %}
+                            <div class="d-flex gap-2 mb-2">
+                                <i class="bi bi-circle-fill text-success mt-1" style="font-size:8px;"></i>
+                                <div>
+                                    <div class="fw-semibold">{% trans "License Issued" %}</div>
+                                    <div class="text-muted">{{ issued_license.issued_date|date:"d M Y" }}</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+            {% if is_staff and application.status in 'submitted,screening' and not screening %}
+            <div class="card border-0 shadow-sm mb-3 bg-info bg-opacity-10 border border-info border-opacity-25">
+                <div class="card-body p-4 text-center">
+                    <i class="bi bi-funnel-fill text-info fs-1 mb-3"></i>
+                    <h6 class="fw-bold text-info">{% trans "Screening Pending" %}</h6>
+                    <p class="small text-muted mb-3">{% trans "This application requires environmental categorization (A/B/C) before further review." %}</p>
+                    <a href="{% url 'licenses:project_screening' application.pk %}" class="btn btn-info btn-sm text-white fw-bold w-100">
+                        {% trans "Begin Screening Now" %}
+                    </a>
+                </div>
+            </div>
+            {% elif is_staff and application.status == 'public_consultation' %}
+            <div class="card border-0 shadow-sm mb-3 bg-opacity-10 border border-opacity-25" style="background:#6f42c1;border-color:#6f42c1;">
+                <div class="card-body p-4 text-center">
+                    <i class="bi bi-megaphone-fill fs-1 mb-3 text-white"></i>
+                    <h6 class="fw-bold text-white">{% trans "Public Consultation Open" %}</h6>
+                    <p class="small text-white mb-3">{% trans "The community feedback period is active. Review comments as they arrive." %}</p>
+                    <a href="{% url 'licenses:staff_review' application.pk %}?decision=conclude_consultation" class="btn btn-sm text-white fw-bold w-100" style="background:#6f42c1;">
+                        {% trans "Conclude Consultation" %}
+                    </a>
                 </div>
             </div>
             {% endif %}
-
-            <!-- Applicant Info -->
-            <div class="card border-0 shadow-sm mb-3">
-                <div class="card-body p-4">
-                    <h6 class="fw-bold mb-3"><i class="bi bi-person text-success me-2"></i>{% trans "Contact Information" %}</h6>
-                    <dl class="mb-0">
-                        <dt class="text-muted small">{% trans "Contact Person" %}</dt>
-                        <dd class="mb-2">{{ application.contact_person }}</dd>
-                        <dt class="text-muted small">{% trans "Email" %}</dt>
-                        <dd class="mb-2"><a href="mailto:{{ application.contact_email }}">{{ application.contact_email }}</a></dd>
-                        <dt class="text-muted small">{% trans "Phone" %}</dt>
-                        <dd class="mb-2">{{ application.contact_phone }}</dd>
-                        {% if application.company_name %}
-                        <dt class="text-muted small">{% trans "Company" %}</dt>
-                        <dd class="mb-0">{{ application.company_name }}
-                            {% if application.company_registration_no %}
-                            <br><small class="text-muted">{{ application.company_registration_no }}</small>
-                            {% endif %}
-                        </dd>
-                        {% endif %}
-                    </dl>
-                </div>
-            </div>
-
-            <!-- Timeline -->
-            <div class="card border-0 shadow-sm mb-3">
-                <div class="card-body p-4">
-                    <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-success me-2"></i>{% trans "Timeline" %}</h6>
-                    <div class="small">
-                        <div class="d-flex gap-2 mb-2">
-                            <i class="bi bi-circle-fill text-success mt-1" style="font-size:8px;"></i>
-                            <div>
-                                <div class="fw-semibold">{% trans "Created" %}</div>
-                                <div class="text-muted">{{ application.created_at|date:"d M Y H:i" }}</div>
-                            </div>
-                        </div>
-                        {% if application.submitted_at %}
-                        <div class="d-flex gap-2 mb-2">
-                            <i class="bi bi-circle-fill text-primary mt-1" style="font-size:8px;"></i>
-                            <div>
-                                <div class="fw-semibold">{% trans "Submitted" %}</div>
-                                <div class="text-muted">{{ application.submitted_at|date:"d M Y H:i" }}</div>
-                            </div>
-                        </div>
-                        {% endif %}
-                        {% if issued_license %}
-                        <div class="d-flex gap-2 mb-2">
-                            <i class="bi bi-circle-fill text-success mt-1" style="font-size:8px;"></i>
-                            <div>
-                                <div class="fw-semibold">{% trans "License Issued" %}</div>
-                                <div class="text-muted">{{ issued_license.issued_date|date:"d M Y" }}</div>
-                            </div>
-                        </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
 
             <!-- Environmental Screening Result -->
             {% if screening %}
@@ -520,11 +653,54 @@
             </div>
             {% endif %}
 
+            <!-- Payment Status -->
+            {% if application.status in 'approved,license_issued' or application.license_type.fee_amount == 0 %}
+            <div class="card border-0 shadow-sm mb-3 border-start border-4 border-{% if application.license_type.fee_amount == 0 or total_paid >= application.license_type.fee_amount %}success{% else %}warning{% endif %}">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-wallet2 me-2"></i>{% trans "Payment Status" %}</h6>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small">{% trans "Regulatory Fee" %}</span>
+                        <span class="fw-bold small">USD {{ application.license_type.fee_amount }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small">{% trans "Total Recorded" %}</span>
+                        <span class="fw-bold small">USD {{ total_paid|floatformat:2 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">{% trans "Total Verified" %}</span>
+                        <span class="fw-bold small text-success">USD {{ verified_paid|floatformat:2 }}</span>
+                    </div>
+                    
+                    <hr class="my-3 opacity-10">
+                    
+                    <div class="text-center">
+                        {% if application.license_type.fee_amount == 0 %}
+                            <div class="badge bg-success bg-opacity-10 text-success border border-success w-100 py-2">
+                                <i class="bi bi-patch-check-fill me-1"></i>{% trans "Fee Exempt (Decree-Law 5/2011)" %}
+                            </div>
+                        {% elif verified_paid >= application.license_type.fee_amount %}
+                            <div class="badge bg-success w-100 py-2">
+                                <i class="bi bi-check-circle-fill me-1"></i>{% trans "Payment Verified" %}
+                            </div>
+                        {% elif total_paid >= application.license_type.fee_amount %}
+                            <div class="badge bg-info text-white w-100 py-2">
+                                <i class="bi bi-hourglass-split me-1"></i>{% trans "Verification Pending" %}
+                            </div>
+                        {% else %}
+                            <div class="badge bg-warning text-dark w-100 py-2">
+                                <i class="bi bi-clock-history me-1"></i>{% trans "Awaiting Payment" %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
             <!-- Public Consultations -->
             {% if consultations %}
-            <div class="card border-0 shadow-sm mb-3 border-start border-4" style="border-color:#fd7e14!important;">
+            <div class="card border-0 shadow-sm mb-3 border-start border-4 border-purple" style="border-color:#6f42c1!important;">
                 <div class="card-body p-4">
-                    <h6 class="fw-bold mb-3"><i class="bi bi-megaphone-fill me-2" style="color:#fd7e14;"></i>{% trans "Public Consultations" %}</h6>
+                    <h6 class="fw-bold mb-3" style="color:#6f42c1;"><i class="bi bi-megaphone-fill me-2"></i>{% trans "Public Consultations" %}</h6>
                     {% for c in consultations %}
                     <div class="{% if not forloop.last %}mb-3 pb-3 border-bottom{% endif %}">
                         <div class="d-flex justify-content-between align-items-start">
@@ -545,12 +721,31 @@
                 <div class="card-body p-4">
                     <h6 class="fw-bold mb-3"><i class="bi bi-currency-dollar text-success me-2"></i>{% trans "Payments" %}</h6>
                     {% for p in payments %}
-                    <div class="d-flex justify-content-between align-items-center {% if not forloop.last %}mb-2 pb-2 border-bottom{% endif %}">
-                        <div>
-                            <div class="small fw-semibold">USD {{ p.amount }}</div>
-                            <div class="text-muted" style="font-size:0.7rem;">{{ p.receipt_number }} · {{ p.payment_date|date:"d M Y" }}</div>
+                    <div class="{% if not forloop.last %}mb-3 pb-3 border-bottom{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <div>
+                                <div class="small fw-semibold">USD {{ p.amount }}</div>
+                                <div class="text-muted" style="font-size:0.7rem;">{{ p.receipt_number }} · {{ p.payment_date|date:"d M Y" }}</div>
+                            </div>
+                            <span class="badge {% if p.status == 'verified' %}bg-success{% elif p.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}" style="font-size:0.6rem;">{{ p.get_status_display }}</span>
                         </div>
-                        <span class="badge {% if p.status == 'verified' %}bg-success{% elif p.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ p.get_status_display }}</span>
+                        
+                        {% if p.status == 'pending' and is_staff and request.user.user_type == 'admin' or request.user.is_superuser %}
+                        <div class="d-flex gap-1 mt-2">
+                            <form method="post" action="{% url 'licenses:verify_payment' p.pk %}" class="flex-grow-1">
+                                {% csrf_token %}
+                                <button type="submit" name="action" value="verify" class="btn btn-sm btn-success w-100 py-1 fw-bold" style="font-size:0.65rem;">
+                                    <i class="bi bi-check-lg"></i> {% trans "Verify Receipt" %}
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'licenses:verify_payment' p.pk %}" class="flex-grow-1">
+                                {% csrf_token %}
+                                <button type="submit" name="action" value="reject" class="btn btn-sm btn-outline-danger w-100 py-1 fw-bold" style="font-size:0.65rem;">
+                                    <i class="bi bi-x"></i> {% trans "Reject" %}
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
                     </div>
                     {% endfor %}
                 </div>
@@ -683,5 +878,78 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+<style>
+    /* Stepper Styling */
+    .els-stepper {
+        scrollbar-width: none;
+    }
+    .els-stepper::-webkit-scrollbar {
+        display: none;
+    }
+    .els-step {
+        min-width: 140px;
+        position: relative;
+    }
+    .els-step-icon {
+        width: 42px;
+        height: 42px;
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        color: #adb5bd;
+        font-size: 1.2rem;
+        transition: all 0.3s ease;
+        z-index: 2;
+        position: relative;
+    }
+    .els-step-label {
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: #495057;
+        margin-bottom: 2px;
+    }
+    .els-step-sublabel {
+        font-size: 0.7rem;
+        color: #adb5bd;
+    }
+
+    /* States */
+    .els-step.completed .els-step-icon {
+        background: #198754;
+        border-color: #198754;
+        color: white;
+        box-shadow: 0 4px 10px rgba(25, 135, 84, 0.2);
+    }
+    .els-step.completed .els-step-label {
+        color: #198754;
+    }
+
+    .els-step.active .els-step-icon {
+        background: #0d6efd;
+        border-color: #0d6efd;
+        color: white;
+        box-shadow: 0 4px 10px rgba(13, 110, 253, 0.2);
+        transform: scale(1.1);
+    }
+    .els-step.active .els-step-label {
+        color: #0d6efd;
+    }
+
+    .els-step-line {
+        flex-grow: 1;
+        height: 2px;
+        background: #e9ecef;
+        margin-top: 21px;
+        min-width: 40px;
+        z-index: 1;
+    }
+    .els-step.completed + .els-step-line {
+        background: #198754;
+    }
+</style>
 {% endblock %}
 {% endblock %}

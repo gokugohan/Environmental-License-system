@@ -22,6 +22,19 @@
                 </div>
                 <div class="card-body p-4">
                     <form method="post" novalidate>
+                        {% if is_payment_blocked %}
+                        <div class="alert alert-danger border-0 shadow-sm d-flex align-items-start mb-4">
+                            <i class="bi bi-exclamation-octagon-fill fs-4 me-3 mt-1"></i>
+                            <div>
+                                <div class="fw-bold">{% trans "Technical Review Blocked" %}</div>
+                                <div class="small">
+                                    {% trans "According to Decree-Law 5/2011, the technical review process cannot officially begin until the administrative fee is verified by the Finance/Admin department." %}
+                                    <strong>{% trans "Only internal comments are allowed at this stage." %}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
                         {% csrf_token %}
                         <div class="mb-3">
                             <label class="form-label fw-semibold">{% trans "Decision / Action" %} <span class="text-danger">*</span></label>

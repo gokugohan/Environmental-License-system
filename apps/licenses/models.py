@@ -253,6 +253,38 @@ class LicenseApplication(models.Model):
         verbose_name_plural = _('License Applications')
         ordering = ['-created_at']
 
+    @property
+    def sla_days_elapsed(self):
+        """Returns number of calendar days since submission."""
+        if not self.submitted_at:
+            return 0
+        from django.utils import timezone
+        end_time = self.updated_at if self.status in ['approved', 'rejected', 'license_issued'] else timezone.now()
+        delta = end_time - self.submitted_at
+        return delta.days
+
+    @property
+    def sla_status(self):
+        """Returns 'on_track', 'approaching', or 'overdue' based on LicenseType limits."""
+        if self.status in ['draft', 'approved', 'rejected', 'license_issued']:
+            return 'completed'
+        
+        elapsed = self.sla_days_elapsed
+        limit = self.license_type.processing_days or 30
+        
+        if elapsed > limit:
+            return 'overdue'
+        if elapsed > (limit * 0.8):
+            return 'approaching'
+        return 'on_track'
+
+    @property
+    def sla_percentage(self):
+        """Returns completion percentage of the allowed processing time."""
+        if not self.submitted_at: return 0
+        limit = self.license_type.processing_days or 30
+        return min(100, round((self.sla_days_elapsed / limit) * 100))
+
     def __str__(self):
         return f'{self.application_number} – {self.project_name}'
 
@@ -373,6 +405,7 @@ class ApplicationReview(models.Model):
         ('begin_screening', _('Begin Screening')),
         ('request_info', _('Request Additional Information')),
         ('begin_consultation', _('Begin Public Consultation')),
+        ('conclude_consultation', _('Conclude Consultation & Resume Review')),
         ('schedule_inspection', _('Schedule Inspection')),
         ('approve', _('Approve Application')),
         ('reject', _('Reject Application')),
@@ -384,6 +417,7 @@ class ApplicationReview(models.Model):
         'begin_screening': 'screening',
         'request_info': 'additional_info_required',
         'begin_consultation': 'public_consultation',
+        'conclude_consultation': 'under_review',
         'schedule_inspection': 'inspection_scheduled',
         'approve': 'approved',
         'reject': 'rejected',
@@ -824,6 +858,11 @@ class PublicConsultation(models.Model):
         verbose_name=_('Created By'),
     )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Created At'))
+
+    @property
+    def is_expired(self):
+        from django.utils import timezone
+        return timezone.now().date() > self.consultation_end_date
 
     class Meta:
         verbose_name = _('Public Consultation')

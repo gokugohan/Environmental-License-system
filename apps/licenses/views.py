@@ -10,13 +10,13 @@ from django.views.decorators.http import require_POST
 from .models import (
     LicenseApplication, ApplicationDocument, ApplicationReview,
     Inspection, IssuedLicense, LicenseType, LicenseCategory,
-    ApplicantResponse, ApplicationAuditLog, LicenseNumberTemplate,
+    ApplicantResponse, ApplicationAuditLog, LicenseNumberTemplate, Payment,
 )
 from .forms import (
     LicenseApplicationForm, ApplicationDocumentForm, ApplicationReviewForm,
     InspectionForm, InspectionReportForm, IssuedLicenseForm, ApplicationSearchForm,
     ApplicantResponseForm, RevokeLicenseForm, RenewLicenseForm,
-    LicenseNumberTemplateForm,
+    LicenseNumberTemplateForm, PaymentForm,
 )
 from .notifications import (
     notify_application_submitted, notify_status_changed,
@@ -32,7 +32,7 @@ def is_staff_member(user):
     NOTE: Named is_staff_member (not is_staff) to avoid shadowing Django's
     built-in AbstractUser.is_staff boolean field.
     """
-    return user.user_type in ['staff', 'inspector', 'admin']
+    return user.is_superuser or user.user_type in ['staff', 'inspector', 'admin']
 
 
 @login_required
@@ -70,8 +70,12 @@ def staff_dashboard(request):
         return redirect('licenses:dashboard')
 
     search_form = ApplicationSearchForm(request.GET)
+    from django.db.models import Sum, Q
     applications = LicenseApplication.objects.select_related(
-        'applicant', 'license_type', 'license_type__category'
+        'applicant', 'license_type', 'municipality'
+    ).annotate(
+        total_paid=Sum('payments__amount'),
+        verified_paid=Sum('payments__amount', filter=Q(payments__status='verified'))
     ).order_by('-created_at')
 
     if search_form.is_valid():
@@ -115,6 +119,17 @@ def staff_dashboard(request):
     paginator = Paginator(applications, 25)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
+
+    # SLA Overdue tracking
+    active_apps = LicenseApplication.objects.filter(
+        status__in=['submitted', 'screening', 'under_review', 'inspection_scheduled'],
+        submitted_at__isnull=False
+    )
+    overdue_count = 0
+    for app in active_apps:
+        if app.sla_status == 'overdue':
+            overdue_count += 1
+    stats['overdue_sla'] = overdue_count
 
     context = {
         'applications': page_obj,
@@ -224,10 +239,14 @@ def application_detail(request, pk):
 
     # Phase 1 & 2 context data
     from .models import ProjectScreening, PublicConsultation, EIATermsOfReference, Payment
+    from django.db.models import Sum
     screening = ProjectScreening.objects.filter(application=application).first()
     consultations = PublicConsultation.objects.filter(application=application).order_by('-consultation_start_date')
     eia_tor = EIATermsOfReference.objects.filter(application=application).first()
     payments = Payment.objects.filter(application=application).order_by('-payment_date')
+    total_paid = payments.aggregate(total=Sum('amount'))['total'] or 0
+    verified_paid = payments.filter(status='verified').aggregate(total=Sum('amount'))['total'] or 0
+    active_paid = payments.exclude(status='rejected').aggregate(total=Sum('amount'))['total'] or 0
 
     context = {
         'application': application,
@@ -244,6 +263,9 @@ def application_detail(request, pk):
         'consultations': consultations,
         'eia_tor': eia_tor,
         'payments': payments,
+        'total_paid': total_paid,
+        'verified_paid': verified_paid,
+        'active_paid': active_paid,
     }
     return render(request, 'licenses/application_detail.html', context)
 
@@ -348,17 +370,27 @@ def staff_review(request, pk):
 
     application = get_object_or_404(LicenseApplication, pk=pk)
 
-    if request.method == 'POST':
+    # ── LEGAL GATE: Enforce Decree-Law 5/2011 Payment Verification ──────────────────
+    # Block access to the review form entirely if payment is not verified.
+    if application.license_type.fee_amount > 0 and application.status not in ['draft', 'approved', 'license_issued', 'rejected']:
+        from django.db.models import Sum
+        verified_paid = application.payments.filter(status='verified').aggregate(total=Sum('amount'))['total'] or 0
+        if verified_paid < application.license_type.fee_amount:
+            messages.error(
+                request, 
+                _('Regulatory Block: This application requires an administrative fee. Technical review cannot be accessed until the payment is verified.')
+            )
+            return redirect('licenses:application_detail', pk=pk)
         form = ApplicationReviewForm(request.POST, application=application)
         if form.is_valid():
             decision = form.cleaned_data['decision']
 
             # ── Workflow guard: block illegal transitions ──────────────────────
-            if not can_transition(application.status, decision):
+            if not can_transition(application, decision):
                 messages.error(
                     request,
                     _('Action not allowed: %(reason)s') % {
-                        'reason': get_blocked_message(application.status)
+                        'reason': get_blocked_message(application)
                     },
                 )
                 return redirect('licenses:application_detail', pk=pk)
@@ -385,10 +417,29 @@ def staff_review(request, pk):
                 new_status=new_status or old_status,
             )
 
-            messages.success(request, _('Review submitted and application status updated.'))
+            messages.success(request, _('Review submitted and status updated.'))
+            
+            # UX Improvement: If staff chose "Begin Screening", take them directly to the Screening Form
+            if decision == 'begin_screening':
+                return redirect('licenses:project_screening', pk=pk)
+                
             return redirect('licenses:application_detail', pk=pk)
     else:
-        form = ApplicationReviewForm(application=application)
+        # Pre-select decision if provided in URL (e.g. ?decision=conclude_consultation)
+        initial = {}
+        pre_decision = request.GET.get('decision')
+        if pre_decision:
+            initial['decision'] = pre_decision
+            
+        form = ApplicationReviewForm(application=application, initial=initial)
+
+    # Check for payment block for template feedback
+    is_payment_blocked = False
+    if application.license_type.fee_amount > 0 and application.status not in ['draft', 'approved', 'license_issued', 'rejected']:
+        from django.db.models import Sum
+        verified_paid = application.payments.filter(status='verified').aggregate(total=Sum('amount'))['total'] or 0
+        if verified_paid < application.license_type.fee_amount:
+            is_payment_blocked = True
 
     # Assign reviewer if just submitted
     if application.status == 'submitted':
@@ -399,6 +450,7 @@ def staff_review(request, pk):
     context = {
         'application': application,
         'form': form,
+        'is_payment_blocked': is_payment_blocked,
     }
     return render(request, 'licenses/staff_review.html', context)
 
@@ -526,6 +578,24 @@ def issue_license(request, pk):
 
     if hasattr(application, 'issued_license'):
         messages.warning(request, _('A license has already been issued for this application.'))
+        return redirect('licenses:application_detail', pk=pk)
+
+    # Enforce payment verification before issuance
+    from django.db.models import Sum
+    from .models import Payment
+    verified_paid = Payment.objects.filter(
+        application=application, status='verified'
+    ).aggregate(total=Sum('amount'))['total'] or 0
+    
+    fee_required = application.license_type.fee_amount
+    if fee_required > 0 and verified_paid < fee_required:
+        messages.error(
+            request, 
+            _('Legal Block: License cannot be issued. Verified payments (USD %(paid)s) do not cover the required fee (USD %(fee)s).') % {
+                'paid': verified_paid,
+                'fee': fee_required
+            }
+        )
         return redirect('licenses:application_detail', pk=pk)
 
     if request.method == 'POST':
@@ -1155,7 +1225,7 @@ def record_payment(request, pk):
         return redirect('licenses:application_detail', pk=pk)
     from .forms import PaymentForm
     if request.method == 'POST':
-        form = PaymentForm(request.POST)
+        form = PaymentForm(request.POST, application=application)
         if form.is_valid():
             payment = form.save(commit=False)
             payment.application = application
@@ -1170,13 +1240,49 @@ def record_payment(request, pk):
             messages.success(request, _('Payment recorded. Receipt: %(receipt)s') % {'receipt': payment.receipt_number})
             return redirect('licenses:application_detail', pk=pk)
     else:
-        form = PaymentForm()
+        # Pre-fill with current date for convenience
+        form = PaymentForm(application=application, initial={'payment_date': timezone.now().date()})
 
     return render(request, 'licenses/record_payment.html', {
         'form': form,
         'application': application,
         'payments': application.payments.all(),
     })
+
+
+@login_required
+def verify_payment(request, pk):
+    """Admin/Finance verifies a payment record."""
+    # Only admins or special finance roles (simulated by admin for now) can verify
+    if not request.user.is_superuser and request.user.user_type != 'admin':
+        messages.error(request, _('Permission denied: Only administrative staff can verify payments.'))
+        return redirect('licenses:dashboard')
+
+    payment = get_object_or_404(Payment.objects.select_related('application'), pk=pk)
+    
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        if action == 'verify':
+            payment.status = 'verified'
+            payment.verified_by = request.user
+            payment.verified_at = timezone.now()
+            payment.save()
+            
+            ApplicationAuditLog.log(
+                payment.application, 'payment_verified', request.user,
+                details=_('Payment receipt %(receipt)s verified.') % {'receipt': payment.receipt_number}
+            )
+            messages.success(request, _('Payment verified successfully.'))
+        elif action == 'reject':
+            payment.status = 'rejected'
+            payment.save()
+            ApplicationAuditLog.log(
+                payment.application, 'payment_rejected', request.user,
+                details=_('Payment receipt %(receipt)s rejected.') % {'receipt': payment.receipt_number}
+            )
+            messages.warning(request, _('Payment rejected.'))
+            
+    return redirect('licenses:application_detail', pk=payment.application.pk)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1196,4 +1302,57 @@ def verify_license(request):
     return render(request, 'licenses/verify_license.html', {
         'query': query,
         'license': license_obj,
+    })
+
+
+@login_required
+def analytics_dashboard(request):
+    """Management reporting and analytics dashboard."""
+    if not request.user.is_superuser and request.user.user_type != 'admin':
+        messages.error(request, _('Permission denied: Only administrative staff can access analytics.'))
+        return redirect('licenses:staff_dashboard')
+
+    from django.db.models import Sum, Avg, Count, F
+    from .models import Payment, LicenseApplication, StatusTransitionLog, Municipality
+
+    # 1. Financial Overview
+    financials = Payment.objects.filter(status='verified').aggregate(
+        total_revenue=Sum('amount'),
+        avg_payment=Avg('amount'),
+        count=Count('id')
+    )
+
+    # 2. Status Distribution
+    status_dist = list(LicenseApplication.objects.values('status').annotate(
+        count=Count('id')
+    ).order_by('-count'))
+
+    # 3. Geographic Distribution
+    geo_dist = list(Municipality.objects.annotate(
+        app_count=Count('applications')
+    ).filter(app_count__gt=0).values('name', 'app_count').order_by('-app_count'))
+
+    # 4. Processing Performance (SLA)
+    # Average duration per status (from transition logs)
+    sla_stats = list(StatusTransitionLog.objects.filter(exited_at__isnull=False).values('status').annotate(
+        avg_hours=Avg('duration_hours'),
+        count=Count('id')
+    ).order_by('-avg_hours'))
+
+    # 5. Active SLA Tracking
+    active_apps = LicenseApplication.objects.filter(
+        status__in=['submitted', 'screening', 'under_review', 'inspection_scheduled'],
+        submitted_at__isnull=False
+    ).select_related('license_type', 'assigned_reviewer')
+    
+    overdue_apps = [a for a in active_apps if a.sla_status == 'overdue']
+    approaching_apps = [a for a in active_apps if a.sla_status == 'approaching']
+
+    return render(request, 'licenses/reports.html', {
+        'financials': financials,
+        'status_dist': status_dist,
+        'geo_dist': geo_dist,
+        'sla_stats': sla_stats,
+        'overdue_apps': overdue_apps,
+        'approaching_apps': approaching_apps,
     })

@@ -114,7 +114,7 @@ class ApplicationReviewForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if self.application:
             from apps.licenses.workflow import get_allowed_decisions
-            allowed = get_allowed_decisions(self.application.status)
+            allowed = get_allowed_decisions(self.application)
             # Filter choices to only those allowed by workflow
             original_choices = ApplicationReview.DECISION_CHOICES
             self.fields['decision'].choices = [
@@ -329,3 +329,20 @@ class PaymentForm(forms.ModelForm):
             'payment_date': forms.DateInput(attrs={'type': 'date'}),
             'notes': forms.Textarea(attrs={'rows': 2}),
         }
+
+    def __init__(self, *args, **kwargs):
+        self.application = kwargs.pop('application', None)
+        super().__init__(*args, **kwargs)
+
+    def clean_amount(self):
+        amount = self.cleaned_data.get('amount')
+        if self.application and amount is not None:
+            required_fee = self.application.license_type.fee_amount
+            if amount != required_fee:
+                raise forms.ValidationError(
+                    _('Payment Rejected: The amount (USD %(amount)s) must exactly match the required regulatory fee (USD %(required)s).') % {
+                        'amount': amount,
+                        'required': required_fee
+                    }
+                )
+        return amount
