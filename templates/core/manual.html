@@ -5,461 +5,1197 @@
 
 {% block content %}
 <div class="container-fluid px-4 py-5">
-    <!-- Header Section -->
+
+    <!-- Header -->
     <div class="row mb-5">
         <div class="col-lg-8">
             <h1 class="display-5 fw-bold text-dark mb-3">{% trans "User Manual & System Handbook" %}</h1>
             <p class="lead text-muted">
-                {% trans "Welcome to the Environmental Licensing System (ELS) Handbook. This guide provides comprehensive instructions for proponents and authorized staff on navigating the environmental compliance pipeline in Timor-Leste." %}
+                {% trans "Complete guide for applicants, staff, inspectors, and administrators of the Environmental License Management System (ELMS), Timor-Leste." %}
             </p>
         </div>
         <div class="col-lg-4 d-flex align-items-center justify-content-lg-end">
             <div class="badge bg-primary-subtle text-primary p-3 rounded-pill">
-                <i class="bi bi-journal-text me-2"></i> {% trans "Current Version: v5.5.0 (Intelligence Suite)" %}
+                <i class="bi bi-journal-text me-2"></i> {% trans "ELS — Decree-Law 5/2011" %}
             </div>
         </div>
     </div>
 
     <div class="row g-4">
-        <!-- Sticky Sidebar Navigation -->
+
+        <!-- ── Sticky Sidebar ──────────────────────────────────────── -->
         <div class="col-lg-3">
-            <div class="card border-0 shadow-sm sticky-top" style="top: 100px;">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 100px; max-height: 85vh; overflow-y: auto;">
                 <div class="card-body p-0">
-                    <div class="list-group list-group-flush rounded-3">
-                        <a href="#overview" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
-                            <i class="bi bi-info-circle text-primary"></i> {% trans "1. System Overview" %}
-                        </a>
-                        <a href="#getting-started" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
-                            <i class="bi bi-door-open text-primary"></i> {% trans "2. Getting Started" %}
-                        </a>
-                        <a href="#licensing-process" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
-                            <i class="bi bi-diagram-3 text-primary"></i> {% trans "3. The Licensing Process" %}
-                        </a>
-                        <a href="#dashboard" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
-                            <i class="bi bi-speedometer2 text-primary"></i> {% trans "4. Managing Dashboard" %}
-                        </a>
-                        <a href="#spatial-data" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
-                            <i class="bi bi-geo-alt text-primary"></i> {% trans "5. Spatial & GIS Data" %}
-                        </a>
-                        <a href="#financials" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
-                            <i class="bi bi-cash-coin text-primary"></i> {% trans "6. Financial Compliance" %}
-                        </a>
-                        <a href="#analytics" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
-                            <i class="bi bi-graph-up-arrow text-primary"></i> {% trans "7. Analytics & Reports" %}
-                        </a>
-                        <a href="#proponent-guide" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
-                            <i class="bi bi-person-walking text-primary"></i> {% trans "8. Proponent Walkthrough" %}
-                        </a>
-                        <a href="#staff-guide" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
-                            <i class="bi bi-person-badge text-primary"></i> {% trans "9. Staff & Inspector Guide" %}
-                        </a>
-                        <a href="#support" class="list-group-item list-group-item-action py-3 px-4 fw-medium d-flex align-items-center gap-3">
-                            <i class="bi bi-headset text-primary"></i> {% trans "10. Support & FAQ" %}
-                        </a>
+                    <div class="list-group list-group-flush rounded-3 small">
+                        <a href="#overview"          class="list-group-item list-group-item-action py-2 px-4 fw-medium d-flex align-items-center gap-2"><i class="bi bi-info-circle text-primary"></i> {% trans "1. System Overview" %}</a>
+                        <a href="#getting-started"   class="list-group-item list-group-item-action py-2 px-4 fw-medium d-flex align-items-center gap-2"><i class="bi bi-door-open text-primary"></i> {% trans "2. Getting Started" %}</a>
+                        <a href="#public"            class="list-group-item list-group-item-action py-2 px-4 fw-medium d-flex align-items-center gap-2"><i class="bi bi-globe text-primary"></i> {% trans "3. Public Features" %}</a>
+                        <a href="#applicant"         class="list-group-item list-group-item-action py-2 px-4 fw-medium d-flex align-items-center gap-2"><i class="bi bi-person-walking text-primary"></i> {% trans "4. Applicant Guide" %}</a>
+                        <a href="#staff"             class="list-group-item list-group-item-action py-2 px-4 fw-medium d-flex align-items-center gap-2"><i class="bi bi-person-badge text-primary"></i> {% trans "5. Staff Guide" %}</a>
+                        <a href="#inspector"         class="list-group-item list-group-item-action py-2 px-4 fw-medium d-flex align-items-center gap-2"><i class="bi bi-clipboard2-check text-primary"></i> {% trans "6. Inspector Guide" %}</a>
+                        <a href="#admin"             class="list-group-item list-group-item-action py-2 px-4 fw-medium d-flex align-items-center gap-2"><i class="bi bi-shield-lock text-primary"></i> {% trans "7. Admin Guide" %}</a>
+                        <a href="#reference"         class="list-group-item list-group-item-action py-2 px-4 fw-medium d-flex align-items-center gap-2"><i class="bi bi-book text-primary"></i> {% trans "8. Reference" %}</a>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Main Content Section -->
+        <!-- ── Main Content ───────────────────────────────────────── -->
         <div class="col-lg-9">
             <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
                 <div class="card-body p-5">
-                    
-                    <!-- 1. Overview -->
-                    <section id="overview" class="mb-5">
-                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
-                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-info-circle"></i></span>
-                            {% trans "1. System Overview" %}
-                        </h3>
-                        <p>{% trans "The Environmental Licensing System (ELS) is the official digital portal for the administration of environmental compliance in Timor-Leste. It centralizes project registration, risk categorization, site inspections, and the issuance of formal environmental licenses." %}</p>
-                        <div class="p-3 bg-light rounded-3 mb-4 border-start border-4 border-primary">
-                            <h6 class="fw-bold mb-1">{% trans "What is an EIA?" %}</h6>
-                            <p class="small mb-0 text-muted">
-                                <strong>{% trans "EIA" %}</strong> {% trans "stands for" %} <strong>{% trans "Environmental Impact Assessment" %}</strong>. 
-                                {% trans "It is a technical study mandated by Decree-Law 5/2011 for high-risk projects (Category A). It evaluates potential impacts on nature and communities and proposes mitigation strategies." %}
-                            </p>
-                        </div>
-                        <div class="alert alert-info border-0 shadow-sm d-flex gap-3 mt-4">
-                            <i class="bi bi-shield-check fs-4"></i>
-                            <div>
-                                <h6 class="fw-bold mb-1">{% trans "Institutional Integrity" %}</h6>
-                                <p class="mb-0 small">{% trans "ELS ensures all dossiers are processed according to national environmental legislation, maintaining a transparent audit trail for every application." %}</p>
-                            </div>
-                        </div>
-                    </section>
 
-                    <hr class="my-5 opacity-10">
 
-                    <!-- 2. Getting Started -->
-                    <section id="getting-started" class="mb-5">
-                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
-                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-door-open"></i></span>
-                            {% trans "2. Getting Started" %}
-                        </h3>
-                        <div class="row g-4">
-                            <div class="col-md-6">
-                                <div class="p-4 bg-light rounded-4 h-100">
-                                    <h6 class="fw-bold text-uppercase tiny-text tracking-wider opacity-50 mb-3">{% trans "Registration" %}</h6>
-                                    <p class="small">{% trans "Applicants must register using their official identity details. For proponents representing companies, ensure the organization field is correctly populated to enable institutional tracking." %}</p>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="p-4 bg-light rounded-4 h-100">
-                                    <h6 class="fw-bold text-uppercase tiny-text tracking-wider opacity-50 mb-3">{% trans "Authentication" %}</h6>
-                                    <p class="small">{% trans "Access is secured via individual credentials. Staff and Inspectors will be assigned roles and jurisdictions by the System Administrator." %}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
+<!-- ════════════════════════════════════════════════════════
+     1. SYSTEM OVERVIEW
+     ════════════════════════════════════════════════════════ -->
+<section id="overview" class="mb-5">
+    <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+        <span class="els-step-icon"><i class="bi bi-info-circle"></i></span>
+        {% trans "1. System Overview" %}
+    </h3>
+    <p>{% trans "The Environmental License Management System (ELMS) is the official digital portal of the Republic of Timor-Leste for applying for, reviewing, and issuing environmental licenses under Decree-Law 5/2011." %}</p>
 
-                    <hr class="my-5 opacity-10">
-
-                    <!-- 3. Licensing Process -->
-                    <section id="licensing-process" class="mb-5">
-                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
-                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-diagram-3"></i></span>
-                            {% trans "3. The Licensing Process" %}
-                        </h3>
-                        
-                        <div class="els-pipeline-vertical">
-                            <!-- Step 1 -->
-                            <div class="d-flex gap-4 mb-5">
-                                <div class="els-step-circle">1</div>
-                                <div>
-                                    <h5 class="fw-bold mb-2">{% trans "Submission & Initial Review" %}</h5>
-                                    <p class="text-muted">{% trans "Complete the digital application form with precise GPS coordinates and mandatory documents. Once submitted, the dossier enters the official regulatory pipeline." %}</p>
-                                </div>
-                            </div>
-                            <!-- Step 2 -->
-                            <div class="d-flex gap-4 mb-5">
-                                <div class="els-step-circle">2</div>
-                                <div>
-                                    <h5 class="fw-bold mb-2">{% trans "Environmental Screening (Phase 1)" %}</h5>
-                                    <p class="text-muted">{% trans "Technical staff categorize your project (Category A, B, or C) per Decree-Law 5/2011. This determination dictates if a full EIA and Public Consultation are required." %}</p>
-                                </div>
-                            </div>
-                            <!-- Step 3 -->
-                            <div class="d-flex gap-4 mb-5">
-                                <div class="els-step-circle">3</div>
-                                <div>
-                                    <h5 class="fw-bold mb-2">{% trans "Consultation & Scoping" %}</h5>
-                                    <p class="text-muted">{% trans "For Category A/B projects, staff issue a Terms of Reference (ToR) and open a Public Consultation period for community feedback." %}</p>
-                                </div>
-                            </div>
-                            <!-- Step 4 -->
-                            <div class="d-flex gap-4 mb-5">
-                                <div class="els-step-circle">4</div>
-                                <div>
-                                    <h5 class="fw-bold mb-2">{% trans "Technical Assessment & Inspection" %}</h5>
-                                    <p class="text-muted">{% trans "Reviewers analyze impact reports while inspectors perform field verification to ensure site conditions match the submitted data." %}</p>
-                                </div>
-                            </div>
-                            <!-- Step 5 -->
-                            <div class="d-flex gap-4">
-                                <div class="els-step-circle">5</div>
-                                <div>
-                                    <h5 class="fw-bold mb-2">{% trans "Payment & Final Certification" %}</h5>
-                                    <p class="text-muted">{% trans "Upon approval, required fees must be paid. The system then generates a secure Environmental License with a unique verification code and QR identifier." %}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    <hr class="my-5 opacity-10">
-
-                    <!-- 4. Dashboard -->
-                    <section id="dashboard" class="mb-5">
-                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
-                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-speedometer2"></i></span>
-                            {% trans "4. Managing Your Dashboard" %}
-                        </h3>
-                        <p>{% trans "Your Control Center provides a real-time ledger of all your applications. You can track status badges such as:" %}</p>
-                        <div class="row g-3">
-                            <div class="col-md-3">
-                                <span class="badge bg-primary w-100 p-2 mb-2">{% trans "Submitted" %}</span>
-                                <p class="tiny-text opacity-70 px-2">{% trans "Awaiting initial technical screening." %}</p>
-                            </div>
-                            <div class="col-md-3">
-                                <span class="badge bg-info w-100 p-2 mb-2">{% trans "Screening" %}</span>
-                                <p class="tiny-text opacity-70 px-2">{% trans "Category determination (A/B/C) in progress." %}</p>
-                            </div>
-                            <div class="col-md-3">
-                                <span class="badge bg-warning text-dark w-100 p-2 mb-2">{% trans "Public Consultation" %}</span>
-                                <p class="tiny-text opacity-70 px-2">{% trans "Project is open for community participation." %}</p>
-                            </div>
-                            <div class="col-md-3">
-                                <span class="badge bg-success w-100 p-2 mb-2">{% trans "License Issued" %}</span>
-                                <p class="tiny-text opacity-70 px-2">{% trans "Certificate is active and verified." %}</p>
-                            </div>
-                        </div>
-                    </section>
-
-                    <hr class="my-5 opacity-10">
-
-                    <!-- 5. Spatial Data -->
-                    <section id="spatial-data" class="mb-5">
-                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
-                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-geo-alt"></i></span>
-                            {% trans "5. Spatial & GIS Data" %}
-                        </h3>
-                        <p>{% trans "Accurate geographic data is mandatory. The integrated Spatial Map allows staff to visualize projects in their regional context, ensuring no overlaps with protected areas or other administrative boundaries." %}</p>
-                        <div class="p-4 border border-dashed rounded-4 text-center mt-4">
-                            <div class="mb-3"><i class="bi bi-pin-map fs-1 opacity-20"></i></div>
-                            <p class="mb-0 text-muted">{% trans "Ensure your GPS coordinates are in Decimal Degrees format (e.g., -8.556, 125.578)." %}</p>
-                        </div>
-                    </section>
-
-                    <hr class="my-5 opacity-10">
-
-                    <!-- 6. Financial Compliance -->
-                    <section id="financials" class="mb-5">
-                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
-                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-cash-coin"></i></span>
-                            {% trans "6. Financial Compliance" %}
-                        </h3>
-                        <p>{% trans "Regulatory fees are mandatory per Decree-Law and vary by project category. The system enforces a **Financial Gate**: staff cannot proceed with technical reviews or license issuance until a verified payment is recorded." %}</p>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="p-3 bg-light rounded-3">
-                                    <h6 class="fw-bold mb-1">{% trans "Fee Calculation" %}</h6>
-                                    <p class="small text-muted mb-0">{% trans "Fees are automatically calculated based on the project category (A, B, or C) and specific industry type." %}</p>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="p-3 bg-light rounded-3">
-                                    <h6 class="fw-bold mb-1">{% trans "Payment Verification" %}</h6>
-                                    <p class="small text-muted mb-0">{% trans "Proponents submit bank proof, which must be verified by an Authorized Admin before the workflow continues." %}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    <hr class="my-5 opacity-10">
-
-                    <!-- 7. Analytics & Reporting -->
-                    <section id="analytics" class="mb-5">
-                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
-                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-graph-up-arrow"></i></span>
-                            {% trans "7. Analytics & Executive Reporting" %}
-                        </h3>
-                        <p>{% trans "The Analytics Dashboard (Intelligence Suite) provides leadership with high-level oversight of the licensing ecosystem. It features:" %}</p>
-                        <ul class="small text-muted">
-                            <li><strong>{% trans "SLA Tracking" %}:</strong> {% trans "Real-time monitoring of processing days against legal limits." %}</li>
-                            <li><strong>{% trans "Revenue Analysis" %}:</strong> {% trans "Summaries of collected vs. pending regulatory fees." %}</li>
-                            <li><strong>{% trans "Geo-Distribution" %}:</strong> {% trans "Spatial heatmaps of project activity across municipalities." %}</li>
-                            <li><strong>{% trans "Performance Metrics" %}:</strong> {% trans "Average processing time for technical screening and site inspections." %}</li>
-                        </ul>
-                    </section>
-
-                    <hr class="my-5 opacity-10">
-
-                    <!-- 7. Proponent Walkthrough -->
-                    <section id="proponent-guide" class="mb-5">
-                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
-                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-person-walking"></i></span>
-                            {% trans "7. Proponent Walkthrough" %}
-                        </h3>
-                        <div class="accordion border-0 shadow-sm" id="proponentSteps">
-                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#propStep1">
-                                        {% trans "Step 1: Initiation & Project Classification" %}
-                                    </button>
-                                </h2>
-                                <div id="propStep1" class="accordion-collapse collapse" data-bs-parent="#proponentSteps">
-                                    <div class="accordion-body text-muted small">
-                                        <p>{% trans "Navigate to 'New Application'. Select the license category (e.g., Building & Construction). The system will show the initial risk level and mandatory dossier requirements." %}</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#propStep2">
-                                        {% trans "Step 2: Geographic Pinning" %}
-                                    </button>
-                                </h2>
-                                <div id="propStep2" class="accordion-collapse collapse" data-bs-parent="#proponentSteps">
-                                    <div class="accordion-body text-muted small">
-                                        <p>{% trans "On the map, click the exact location of your project. The system will capture the Latitude and Longitude. Ensure the Municipality, Administrative Post, and Suku dropdowns match the location accurately." %}</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#propStep3">
-                                        {% trans "Step 3: Dossier Upload" %}
-                                    </button>
-                                </h2>
-                                <div id="propStep3" class="accordion-collapse collapse" data-bs-parent="#proponentSteps">
-                                    <div class="accordion-body text-muted small">
-                                        <p>{% trans "Upload high-quality PDF scans of all required documents (Environmental Impact Assessment, Land Titles, Company registration). Incomplete dossiers will be returned by the review team." %}</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#propStep4">
-                                        {% trans "Step 4: Formal Submission & Fees" %}
-                                    </button>
-                                </h2>
-                                <div id="propStep4" class="accordion-collapse collapse" data-bs-parent="#proponentSteps">
-                                    <div class="accordion-body text-muted small">
-                                        <p>{% trans "Click 'Submit Dossier'. You will receive a unique Reference Number (e.g., ELS-2024-0042). Track the status on your Dashboard for updates on when to proceed with fee payments." %}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    <hr class="my-5 opacity-10">
-
-                    <!-- 8. Staff Guide -->
-                    <section id="staff-guide" class="mb-5">
-                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
-                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-person-badge"></i></span>
-                            {% trans "8. Staff & Inspector Guide" %}
-                        </h3>
-                        <div class="accordion border-0 shadow-sm" id="staffSteps">
-                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#staffStep1">
-                                        {% trans "Stage 1: Technical Screening" %}
-                                    </button>
-                                </h2>
-                                <div id="staffStep1" class="accordion-collapse collapse" data-bs-parent="#staffSteps">
-                                    <div class="accordion-body text-muted small">
-                                        <p>{% trans "Access the 'Institutional Dashboard'. Open dossiers with 'Submitted' status. This is the **Mandatory Gate**: you must first click 'Screen Project' to legally categorize the project (A/B/C)." %}</p>
-                                        <p><strong>{% trans "Strict Sequence" %}:</strong> {% trans "Downstream buttons (Inspection, ToR, Consultation) will remain hidden until this screening is officially recorded." %}</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#staffStep2">
-                                        {% trans "Stage 2: Feedback & Scheduling" %}
-                                    </button>
-                                </h2>
-                                <div id="staffStep2" class="accordion-collapse collapse" data-bs-parent="#staffSteps">
-                                    <div class="accordion-body text-muted small">
-                                        <p>{% trans "Use 'Request Info' to return dossiers with errors. Note that while a Public Consultation is open, 'Approve' and 'Reject' options are disabled to ensure all community input is legally considered. You must first 'Conclude Consultation' to return the dossier to 'Under Review' status." %}</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#staffStep3">
-                                        {% trans "Stage 3: Inspection Reporting" %}
-                                    </button>
-                                </h2>
-                                <div id="staffStep3" class="accordion-collapse collapse" data-bs-parent="#staffSteps">
-                                    <div class="accordion-body text-muted small">
-                                        <p>{% trans "After the site visit, inspectors must log their report within the system, including Key Findings and Final Recommendation (Pass/Fail/Conditional)." %}</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#staffStep4">
-                                        {% trans "Stage 4: License Issuance" %}
-                                    </button>
-                                </h2>
-                                <div id="staffStep4" class="accordion-collapse collapse" data-bs-parent="#staffSteps">
-                                    <div class="accordion-body text-muted small">
-                                        <p>{% trans "Senior staff verify the inspection report and finalize the approval. Clicking 'Issue License' triggers the generation of the official cryptographic certificate." %}</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#staffStep5">
-                                        {% trans "Stage 5: Intelligence Oversight" %}
-                                    </button>
-                                </h2>
-                                <div id="staffStep5" class="accordion-collapse collapse" data-bs-parent="#staffSteps">
-                                    <div class="accordion-body text-muted small">
-                                        <p>{% trans "Administrators should periodically review the 'Analytics' tab to identify applications nearing their legal SLA deadline. Overdue applications will trigger system-wide alerts on the main dashboard to ensure compliance with Timor-Leste administrative law." %}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    <hr class="my-5 opacity-10">
-
-                    <!-- 9. Support -->
-                    <section id="support" class="mb-4">
-                        <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
-                            <span class="els-logo-icon-sm" style="width: 40px; height: 40px;"><i class="bi bi-headset"></i></span>
-                            {% trans "9. Support & Technical Assistance" %}
-                        </h3>
-                        <p>{% trans "If you encounter technical issues or have legal questions regarding your categorization, please use the contact channels below:" %}</p>
-                        <div class="list-group list-group-flush mt-4">
-                            <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center py-3">
-                                <div>
-                                    <h6 class="mb-0 fw-bold">{% trans "Technical Helpdesk" %}</h6>
-                                    <span class="tiny-text opacity-60">{% trans "Portal errors and access issues" %}</span>
-                                </div>
-                                <span class="text-primary fw-medium">helpdesk@els.gov.tl</span>
-                            </div>
-                            <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center py-3">
-                                <div>
-                                    <h6 class="mb-0 fw-bold">{% trans "Legal Compliance" %}</h6>
-                                    <span class="tiny-text opacity-60">{% trans "Clarifications on Categorization" %}</span>
-                                </div>
-                                <span class="text-primary fw-medium">legal@anla.gov.tl</span>
-                            </div>
-                        </div>
-                    </section>
-
-                </div>
+    <div class="row g-3 mt-2">
+        <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 h-100">
+                <h6 class="fw-bold"><i class="bi bi-people me-2 text-primary"></i>{% trans "Who uses the system?" %}</h6>
+                <ul class="small text-muted mb-0">
+                    <li><strong>{% trans "Applicants" %}</strong> — {% trans "businesses, individuals and organizations that submit license applications" %}</li>
+                    <li><strong>{% trans "Staff" %}</strong> — {% trans "system officers who review, screen and approve applications" %}</li>
+                    <li><strong>{% trans "Inspectors" %}</strong> — {% trans "system field officers who conduct site inspections" %}</li>
+                    <li><strong>{% trans "Administrators" %}</strong> — {% trans "configure the system, manage users and settings" %}</li>
+                    <li><strong>{% trans "General Public" %}</strong> — {% trans "participate in consultations and verify licenses without an account" %}</li>
+                </ul>
             </div>
-            
-            <div class="text-center mt-5 mb-4">
-                <p class="text-muted small">{% trans "© 2026 Environmental Licensing System | Integrated Intelligence Suite v5.5" %}</p>
+        </div>
+        <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 h-100">
+                <h6 class="fw-bold"><i class="bi bi-translate me-2 text-primary"></i>{% trans "Languages" %}</h6>
+                <p class="small text-muted mb-2">{% trans "The portal is fully available in three languages. Use the switcher in the top bar on every page." %}</p>
+                <div class="d-flex gap-2">
+                    <span class="badge bg-primary-subtle text-primary">English</span>
+                    <span class="badge bg-primary-subtle text-primary">Português</span>
+                    <span class="badge bg-primary-subtle text-primary">Tetun</span>
+                </div>
             </div>
         </div>
     </div>
-</div>
+
+    <div class="p-3 bg-light rounded-3 border-start border-4 border-primary mt-4">
+        <h6 class="fw-bold mb-1"><i class="bi bi-shield-check me-2 text-primary"></i>{% trans "What is an EIA?" %}</h6>
+        <p class="small mb-0 text-muted">{% trans "An Environmental Impact Assessment (EIA) is a technical study mandated for high-risk projects (Category A). It evaluates potential impacts on nature and communities and proposes mitigation strategies. Decree-Law 5/2011 defines which projects require a full EIA." %}</p>
+    </div>
+
+    <!-- Workflow Diagram -->
+    <h5 class="fw-bold mt-5 mb-2">{% trans "The Regulatory Lifecycle" %}</h5>
+    <p class="text-muted small mb-4">{% trans "Applications follow a strictly sequential path through three regulatory phases. Each gate must be completed before downstream actions become available." %}</p>
+
+    <div class="els-wf-wrap mb-5">
+
+        <!-- Phase 1: Legal Categorization -->
+        <div class="els-wf-phase els-wf-phase-primary">
+            <div class="els-wf-phase-label text-primary">
+                <i class="bi bi-1-circle-fill me-1"></i>{% trans "Phase 1 — Legal Categorization" %}
+            </div>
+            <div class="d-flex flex-wrap align-items-start gap-2">
+                <div class="els-node-wf" style="background:#e3f2fd;color:#1565c0;border-color:#90caf9">
+                    <i class="bi bi-file-earmark me-1"></i>{% trans "Draft" %}
+                </div>
+                <span class="els-wf-arr">→</span>
+                <div class="els-node-wf" style="background:#e8eaf6;color:#283593;border-color:#9fa8da">
+                    <i class="bi bi-send me-1"></i>{% trans "Submitted" %}
+                </div>
+                <span class="els-wf-arr">→</span>
+                <div class="els-node-wf" style="background:#e0f7fa;color:#006064;border-color:#80deea">
+                    <i class="bi bi-funnel me-1"></i>{% trans "Screening" %}
+                    <span class="badge bg-warning text-dark els-gate-badge">{% trans "GATE" %}</span>
+                </div>
+                <span class="els-wf-arr">→</span>
+                <div class="d-flex flex-column gap-2">
+                    <div class="els-node-wf els-node-optional" style="background:#f3e5f5;color:#4a148c;border-color:#ce93d8">
+                        <i class="bi bi-people me-1"></i>{% trans "Public Consultation" %} <em class="els-optional-tag">{% trans "if required" %}</em>
+                    </div>
+                    <div class="els-node-wf els-node-optional" style="background:#e8f5e9;color:#1b5e20;border-color:#a5d6a7">
+                        <i class="bi bi-file-text me-1"></i>{% trans "EIA Terms of Reference" %} <em class="els-optional-tag">{% trans "Cat A/B" %}</em>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="els-wf-phase-conn">↓</div>
+
+        <!-- Phase 2: Technical Assessment -->
+        <div class="els-wf-phase els-wf-phase-info">
+            <div class="els-wf-phase-label text-info">
+                <i class="bi bi-2-circle-fill me-1"></i>{% trans "Phase 2 — Technical Assessment" %}
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="els-node-wf" style="background:#e0f7fa;color:#006064;border-color:#80deea">
+                    <i class="bi bi-eye me-1"></i>{% trans "Under Review" %}
+                </div>
+                <span class="els-wf-arr">→</span>
+                <div class="els-node-wf" style="background:#fff3e0;color:#e65100;border-color:#ffcc80">
+                    <i class="bi bi-calendar-check me-1"></i>{% trans "Inspection Scheduled" %}
+                </div>
+                <span class="els-wf-arr">→</span>
+                <div class="els-node-wf" style="background:#e8f5e9;color:#2e7d32;border-color:#a5d6a7">
+                    <i class="bi bi-clipboard-check me-1"></i>{% trans "Inspection Completed" %}
+                </div>
+            </div>
+        </div>
+
+        <div class="els-wf-phase-conn">↓</div>
+
+        <!-- Phase 3: Final Determination -->
+        <div class="els-wf-phase els-wf-phase-success">
+            <div class="els-wf-phase-label text-success">
+                <i class="bi bi-3-circle-fill me-1"></i>{% trans "Phase 3 — Final Determination" %}
+            </div>
+            <div class="d-flex flex-wrap gap-4 align-items-start">
+                <div>
+                    <div class="tiny-text text-muted fw-semibold mb-2 text-uppercase">{% trans "If approved" %}</div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <div class="els-node-wf" style="background:#e8f5e9;color:#1b5e20;border-color:#81c784">
+                            <i class="bi bi-check-circle me-1"></i>{% trans "Approved" %}
+                        </div>
+                        <span class="els-wf-arr">→</span>
+                        <div class="els-node-wf" style="background:#fffde7;color:#f57f17;border-color:#fff176">
+                            <i class="bi bi-cash-coin me-1"></i>{% trans "Payment Pending" %}
+                        </div>
+                        <span class="els-wf-arr">→</span>
+                        <div class="els-node-wf fw-bold" style="background:#1b5e20;color:#fff;border-color:#1b5e20">
+                            <i class="bi bi-award me-1"></i>{% trans "License Issued" %}
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="tiny-text text-muted fw-semibold mb-2 text-uppercase">{% trans "If rejected" %}</div>
+                    <div class="els-node-wf" style="background:#ffebee;color:#b71c1c;border-color:#ef9a9a">
+                        <i class="bi bi-x-circle me-1"></i>{% trans "Rejected" %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<hr class="my-5 opacity-10">
+
+
+<!-- ════════════════════════════════════════════════════════
+     2. GETTING STARTED
+     ════════════════════════════════════════════════════════ -->
+<section id="getting-started" class="mb-5">
+    <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+        <span class="els-step-icon"><i class="bi bi-door-open"></i></span>
+        {% trans "2. Getting Started" %}
+    </h3>
+
+    <h5 class="fw-bold mt-3 mb-3">{% trans "2.1 Creating an Account" %}</h5>
+    <div class="alert alert-warning border-0 d-flex gap-3 mb-3">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <p class="mb-0 small">{% trans "New accounts are inactive until an ELMS administrator activates them. After registering, contact ELMS to request activation." %}</p>
+    </div>
+    <ol class="small text-muted">
+        <li class="mb-2">{% trans "Click <strong>Get Started</strong> or <strong>Start New Application</strong> on the home page." %}</li>
+        <li class="mb-2">{% trans "Fill in the Registration form:" %}</li>
+    </ol>
+    <div class="table-responsive mb-3">
+        <table class="table table-sm table-bordered small">
+            <thead class="table-light"><tr><th>{% trans "Field" %}</th><th>{% trans "Required" %}</th><th>{% trans "Notes" %}</th></tr></thead>
+            <tbody>
+                <tr><td>{% trans "First Name" %}</td><td><span class="badge bg-danger">{% trans "Yes" %}</span></td><td></td></tr>
+                <tr><td>{% trans "Last Name" %}</td><td><span class="badge bg-danger">{% trans "Yes" %}</span></td><td></td></tr>
+                <tr><td>{% trans "Username" %}</td><td><span class="badge bg-danger">{% trans "Yes" %}</span></td><td>{% trans "Letters, numbers, @/./+/-/_ only. No spaces." %}</td></tr>
+                <tr><td>{% trans "Email Address" %}</td><td><span class="badge bg-danger">{% trans "Yes" %}</span></td><td>{% trans "Used for system notifications" %}</td></tr>
+                <tr><td>{% trans "Phone / National ID / Organization / Address / Municipality" %}</td><td><span class="badge bg-secondary">{% trans "No" %}</span></td><td>{% trans "Recommended for contact and institutional tracking" %}</td></tr>
+                <tr><td>{% trans "Password" %}</td><td><span class="badge bg-danger">{% trans "Yes" %}</span></td><td>{% trans "Minimum 8 characters; must not be entirely numeric" %}</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <ol start="3" class="small text-muted">
+        <li>{% trans "Click <strong>Create Account</strong>. Contact ELMS to activate your account." %}</li>
+    </ol>
+
+    <h5 class="fw-bold mt-4 mb-3">{% trans "2.2 Logging In" %}</h5>
+    <ol class="small text-muted">
+        <li class="mb-2">{% trans "Click <strong>Login</strong> in the top navigation bar." %}</li>
+        <li class="mb-2">{% trans "Enter your <strong>Username or Email Address</strong> and <strong>Password</strong>." %}</li>
+        <li>{% trans "Click <strong>Sign In</strong>. You are redirected to your Dashboard." %}</li>
+    </ol>
+
+    <h5 class="fw-bold mt-4 mb-3">{% trans "2.3 Managing Your Profile" %}</h5>
+    <ol class="small text-muted">
+        <li class="mb-2">{% trans "Click your <strong>username</strong> (top-right) → <strong>My Profile</strong>." %}</li>
+        <li class="mb-2">{% trans "Update: First Name, Last Name, Email, Phone, National ID, Municipality, Organization, Address, or Profile Picture." %}</li>
+        <li>{% trans "Click <strong>Save Changes</strong>." %}</li>
+    </ol>
+</section>
+
+<hr class="my-5 opacity-10">
+
+
+<!-- ════════════════════════════════════════════════════════
+     3. PUBLIC FEATURES
+     ════════════════════════════════════════════════════════ -->
+<section id="public" class="mb-5">
+    <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+        <span class="els-step-icon"><i class="bi bi-globe"></i></span>
+        {% trans "3. Public Features (No Login Required)" %}
+    </h3>
+
+    <div class="accordion border-0 shadow-sm" id="publicAccordion">
+
+        <!-- 3.1 Pathway Finder -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#pub1">
+                    <i class="bi bi-signpost-2 me-2 text-primary"></i> {% trans "3.1 Regulatory Pathway Finder" %}
+                </button>
+            </h2>
+            <div id="pub1" class="accordion-collapse collapse" data-bs-parent="#publicAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "The home page Pathway Finder helps you identify the correct license type before registering." %}</p>
+                    <ol>
+                        <li class="mb-1">{% trans "Click a <strong>sector tile</strong> (Agriculture, Construction, Mining, etc.)." %}</li>
+                        <li class="mb-1">{% trans "Choose the project scale: <strong>Standard Operation</strong> or <strong>Major Project</strong>." %}</li>
+                        <li class="mb-1">{% trans "The <strong>Regulatory Ledger</strong> table filters to show applicable license types with their risk classification, processing time, and fee." %}</li>
+                        <li>{% trans "Click <strong>Proceed</strong> on your target license type. You will be directed to Login or Register, then the application form opens with that license type pre-selected." %}</li>
+                    </ol>
+                    <p class="mb-0">{% trans "You can also type in the search box to filter license types by keyword." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3.2 Public Consultations -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#pub2">
+                    <i class="bi bi-chat-square-text me-2 text-primary"></i> {% trans "3.2 Public Consultations" %}
+                </button>
+            </h2>
+            <div id="pub2" class="accordion-collapse collapse" data-bs-parent="#publicAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "ELMS publishes public notices for projects requiring community consultation (typically Category A and B)." %}</p>
+                    <ol>
+                        <li class="mb-1">{% trans "Navigate to <strong>Public Consultations</strong> (footer link)." %}</li>
+                        <li class="mb-1">{% trans "Click <strong>View & Comment</strong> on any open consultation." %}</li>
+                        <li class="mb-1">{% trans "Fill in the comment form: Your Name (required), Organization (optional), Comment (required)." %}</li>
+                        <li>{% trans "Click <strong>Submit Comment</strong>. Staff responses appear below your comment." %}</li>
+                    </ol>
+                    <div class="alert alert-info border-0 p-2 mt-2"><i class="bi bi-info-circle me-1"></i> {% trans "Comments can only be submitted while the consultation status is Open." %}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3.3 License Verification -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#pub3">
+                    <i class="bi bi-patch-check me-2 text-primary"></i> {% trans "3.3 License Verification" %}
+                </button>
+            </h2>
+            <div id="pub3" class="accordion-collapse collapse" data-bs-parent="#publicAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Any person can verify whether an environmental license is genuine and currently valid — no account needed." %}</p>
+                    <ol>
+                        <li class="mb-1">{% trans "Navigate to <strong>Verify License</strong> (footer link)." %}</li>
+                        <li class="mb-1">{% trans "Enter the <strong>License Number</strong> (e.g. ELS-CON-STD-2026-0003) or the Verification Code printed on the certificate." %}</li>
+                        <li>{% trans "Click <strong>Verify License</strong>. The result shows:" %}</li>
+                    </ol>
+                    <div class="row g-2 mt-1">
+                        <div class="col-md-4"><span class="badge bg-success w-100 p-2">{% trans "VALID LICENSE" %}</span><p class="tiny-text mt-1">{% trans "Active and genuine" %}</p></div>
+                        <div class="col-md-4"><span class="badge bg-warning text-dark w-100 p-2">{% trans "EXPIRED" %}</span><p class="tiny-text mt-1">{% trans "Past its validity date" %}</p></div>
+                        <div class="col-md-4"><span class="badge bg-danger w-100 p-2">{% trans "REVOKED" %}</span><p class="tiny-text mt-1">{% trans "Cancelled by ELMS" %}</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<hr class="my-5 opacity-10">
+
+
+<!-- ════════════════════════════════════════════════════════
+     4. APPLICANT GUIDE
+     ════════════════════════════════════════════════════════ -->
+<section id="applicant" class="mb-5">
+    <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+        <span class="els-step-icon"><i class="bi bi-person-walking"></i></span>
+        {% trans "4. Applicant Guide" %}
+    </h3>
+
+    <div class="accordion border-0 shadow-sm" id="applicantAccordion">
+
+        <!-- 4.1 Dashboard -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#app1">
+                    <i class="bi bi-speedometer2 me-2 text-primary"></i> {% trans "4.1 Applicant Dashboard" %}
+                </button>
+            </h2>
+            <div id="app1" class="accordion-collapse collapse show" data-bs-parent="#applicantAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "After login, the <strong>Applicant Control Center</strong> shows:" %}</p>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4"><div class="p-2 bg-light rounded text-center"><strong>{% trans "Total" %}</strong><br><span class="tiny-text">{% trans "All applications" %}</span></div></div>
+                        <div class="col-md-4"><div class="p-2 bg-light rounded text-center"><strong>{% trans "Drafts" %}</strong><br><span class="tiny-text">{% trans "Not yet submitted" %}</span></div></div>
+                        <div class="col-md-4"><div class="p-2 bg-light rounded text-center"><strong>{% trans "Under Review" %}</strong><br><span class="tiny-text">{% trans "Being processed" %}</span></div></div>
+                        <div class="col-md-4"><div class="p-2 bg-light rounded text-center"><strong>{% trans "Approved" %}</strong><br><span class="tiny-text">{% trans "Formally approved" %}</span></div></div>
+                        <div class="col-md-4"><div class="p-2 bg-light rounded text-center"><strong>{% trans "Declined" %}</strong><br><span class="tiny-text">{% trans "Rejected applications" %}</span></div></div>
+                        <div class="col-md-4"><div class="p-2 bg-light rounded text-center"><strong>{% trans "Active Licenses" %}</strong><br><span class="tiny-text">{% trans "Currently valid" %}</span></div></div>
+                    </div>
+                    <p class="mb-0">{% trans "The <strong>Application Ledger</strong> lists all your applications. The <strong>License Vault</strong> at the bottom shows all your issued licenses with download buttons." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4.2 New Application -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#app2">
+                    <i class="bi bi-plus-circle me-2 text-primary"></i> {% trans "4.2 Starting a New Application" %}
+                </button>
+            </h2>
+            <div id="app2" class="accordion-collapse collapse" data-bs-parent="#applicantAccordion">
+                <div class="accordion-body text-muted small">
+                    <p><strong>{% trans "Method A:" %}</strong> {% trans "Click <strong>New Application</strong> in the navigation bar." %}<br>
+                    <strong>{% trans "Method B:" %}</strong> {% trans "Use the home page Pathway Finder and click <strong>Proceed</strong> — the form opens with the license type pre-selected." %}</p>
+
+                    <h6 class="fw-bold text-dark mt-3">{% trans "Section 1 — Project Classification" %}</h6>
+                    <p>{% trans "Select the <strong>Regulatory License Type</strong> from the dropdown. Licenses are grouped by category and display their code and fee." %}</p>
+
+                    <h6 class="fw-bold text-dark mt-3">{% trans "Section 2 — Geo-Spatial & Project Data" %}</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light"><tr><th>{% trans "Field" %}</th><th>{% trans "Req." %}</th><th>{% trans "Notes" %}</th></tr></thead>
+                            <tbody>
+                                <tr><td>{% trans "Official Project Name" %}</td><td><span class="badge bg-danger">{% trans "Yes" %}</span></td><td></td></tr>
+                                <tr><td>{% trans "Technical Description" %}</td><td><span class="badge bg-danger">{% trans "Yes" %}</span></td><td>{% trans "Nature, scope and purpose" %}</td></tr>
+                                <tr><td>{% trans "Municipality / Post / Suku" %}</td><td><span class="badge bg-secondary">{% trans "No" %}</span></td><td>{% trans "Cascading dropdowns" %}</td></tr>
+                                <tr><td>{% trans "GPS Coordinates (Map)" %}</td><td><span class="badge bg-secondary">{% trans "No" %}</span></td><td>{% trans "Click the embedded map to pin location; latitude &amp; longitude auto-fill" %}</td></tr>
+                                <tr><td>{% trans "Area (ha) / Investment (USD) / Workforce" %}</td><td><span class="badge bg-secondary">{% trans "No" %}</span></td><td></td></tr>
+                                <tr><td>{% trans "Project Start / End Date" %}</td><td><span class="badge bg-secondary">{% trans "No" %}</span></td><td></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h6 class="fw-bold text-dark mt-3">{% trans "Section 3 — Proponent Entity Data" %}</h6>
+                    <p>{% trans "Company/Proponent Name, Registration Number, Authorized Contact, Phone, Official Email, Environmental Impact Summary, Mitigation Measures, Applicant Notes — all optional." %}</p>
+
+                    <p class="mt-3 mb-0">{% trans "Click <strong>Initialize Dossier</strong>. The application is saved as a <strong>Draft</strong> and you are taken to the detail page." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4.3 Uploading Documents -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#app3">
+                    <i class="bi bi-paperclip me-2 text-primary"></i> {% trans "4.3 Uploading Documents" %}
+                </button>
+            </h2>
+            <div id="app3" class="accordion-collapse collapse" data-bs-parent="#applicantAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "At least <strong>one document</strong> is required before you can submit. Documents can be uploaded while the application is in <strong>Draft</strong> or <strong>Additional Info Required</strong> status." %}</p>
+                    <ol>
+                        <li class="mb-1">{% trans "Open the application detail page → scroll to the <strong>Documents</strong> panel." %}</li>
+                        <li class="mb-1">{% trans "Select <strong>Document Type</strong> (see Reference §8.3), enter a <strong>Title</strong>, choose the <strong>File</strong> (max 20 MB — PDF, DOC, XLS, JPG, PNG, ZIP, KML, etc.), and optionally add Notes." %}</li>
+                        <li>{% trans "Click <strong>Upload Document</strong>. Repeat for each file. A <strong>Delete</strong> button appears while the application is still editable." %}</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4.4 Submitting -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#app4">
+                    <i class="bi bi-send me-2 text-primary"></i> {% trans "4.4 Submitting the Application" %}
+                </button>
+            </h2>
+            <div id="app4" class="accordion-collapse collapse" data-bs-parent="#applicantAccordion">
+                <div class="accordion-body text-muted small">
+                    <ol>
+                        <li class="mb-1">{% trans "Once at least one document is uploaded, click <strong>Submit Application</strong> on the detail page." %}</li>
+                        <li class="mb-1">{% trans "Confirm the dialog. Status changes from <strong>Draft</strong> → <strong>Submitted</strong>." %}</li>
+                        <li>{% trans "staff receive an email notification. You cannot edit the application after this point unless ELMS requests additional information." %}</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4.5 Tracking -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#app5">
+                    <i class="bi bi-binoculars me-2 text-primary"></i> {% trans "4.5 Tracking Your Application" %}
+                </button>
+            </h2>
+            <div id="app5" class="accordion-collapse collapse" data-bs-parent="#applicantAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "The application detail page shows a <strong>5-step progress stepper</strong>:" %}</p>
+                    <div class="d-flex align-items-center gap-2 flex-wrap my-2">
+                        <span class="badge bg-primary">1 {% trans "Submission" %}</span>
+                        <i class="bi bi-arrow-right"></i>
+                        <span class="badge bg-primary">2 {% trans "Screening" %}</span>
+                        <i class="bi bi-arrow-right"></i>
+                        <span class="badge bg-primary">3 {% trans "Assessment" %}</span>
+                        <i class="bi bi-arrow-right"></i>
+                        <span class="badge bg-primary">4 {% trans "Inspection" %}</span>
+                        <i class="bi bi-arrow-right"></i>
+                        <span class="badge bg-primary">5 {% trans "Finalization" %}</span>
+                    </div>
+                    <p class="mt-2">{% trans "The <strong>Reviews &amp; Feedback</strong> thread shows all staff comments (those marked visible to you). Click <strong>Reply</strong> to respond. The sidebar shows screening result, payment status, EIA ToR, consultations, assigned reviewer, and the full <strong>Audit Trail</strong>." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4.6 Responding / Resubmitting -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#app6">
+                    <i class="bi bi-arrow-counterclockwise me-2 text-primary"></i> {% trans "4.6 Responding to Feedback & Resubmitting" %}
+                </button>
+            </h2>
+            <div id="app6" class="accordion-collapse collapse" data-bs-parent="#applicantAccordion">
+                <div class="accordion-body text-muted small">
+                    <ol>
+                        <li class="mb-1">{% trans "When status becomes <strong>Additional Info Required</strong>, a yellow banner appears on the detail page." %}</li>
+                        <li class="mb-1">{% trans "Read the staff feedback in the Reviews thread. Click <strong>Reply</strong> to send a response." %}</li>
+                        <li class="mb-1">{% trans "Upload additional supporting documents if needed (the upload form re-enables)." %}</li>
+                        <li>{% trans "Click <strong>Resubmit Application</strong>. Status returns to <strong>Submitted</strong> and staff are notified." %}</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4.7 Payments -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#app7">
+                    <i class="bi bi-cash-coin me-2 text-primary"></i> {% trans "4.7 Payments" %}
+                </button>
+            </h2>
+            <div id="app7" class="accordion-collapse collapse" data-bs-parent="#applicantAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Fees are paid directly to ELMS (bank transfer or in-person). staff record and verify the payment in the system. You can monitor payment status in the <strong>Payment Status</strong> sidebar card on the application detail page." %}</p>
+                    <div class="row g-2">
+                        <div class="col-md-3"><span class="badge bg-warning text-dark w-100">{% trans "Pending" %}</span><p class="tiny-text mt-1">{% trans "Recorded, awaiting verification" %}</p></div>
+                        <div class="col-md-3"><span class="badge bg-success w-100">{% trans "Verified" %}</span><p class="tiny-text mt-1">{% trans "Confirmed by Admin" %}</p></div>
+                        <div class="col-md-3"><span class="badge bg-danger w-100">{% trans "Rejected" %}</span><p class="tiny-text mt-1">{% trans "Contact ELMS" %}</p></div>
+                        <div class="col-md-3"><span class="badge bg-secondary w-100">{% trans "Fee Exempt" %}</span><p class="tiny-text mt-1">{% trans "No fee for this type" %}</p></div>
+                    </div>
+                    <div class="alert alert-warning border-0 p-2 mt-3"><i class="bi bi-exclamation-triangle me-1"></i> {% trans "Technical review is legally blocked until payment is verified (Decree-Law 5/2011)." %}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4.8 Licenses -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#app8">
+                    <i class="bi bi-award me-2 text-primary"></i> {% trans "4.8 Your Issued Licenses" %}
+                </button>
+            </h2>
+            <div id="app8" class="accordion-collapse collapse" data-bs-parent="#applicantAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "When your license is issued you receive an email notification. From the Dashboard License Vault or the application detail, click <strong>View License / Download PDF</strong>." %}</p>
+                    <p>{% trans "The <strong>Official License Certificate</strong> displays: License Number, Holder, Type, Project, Municipality, Issue &amp; Expiry dates, License Conditions, and a Verification URL. Click <strong>Download PDF</strong> or <strong>Print</strong>." %}</p>
+                    <div class="row g-2 mt-1">
+                        <div class="col-md-3"><span class="badge bg-success w-100">{% trans "Active" %}</span></div>
+                        <div class="col-md-3"><span class="badge bg-warning text-dark w-100">{% trans "Expiring Soon" %}</span></div>
+                        <div class="col-md-3"><span class="badge bg-secondary w-100">{% trans "Expired" %}</span></div>
+                        <div class="col-md-3"><span class="badge bg-danger w-100">{% trans "Revoked" %}</span></div>
+                    </div>
+                    <p class="mt-2 mb-0">{% trans "Click <strong>My Licenses</strong> (user dropdown) to see the complete archive of all your licenses." %}</p>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /applicantAccordion -->
+</section>
+
+<hr class="my-5 opacity-10">
+
+
+<!-- ════════════════════════════════════════════════════════
+     5. STAFF GUIDE
+     ════════════════════════════════════════════════════════ -->
+<section id="staff" class="mb-5">
+    <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+        <span class="els-step-icon"><i class="bi bi-person-badge"></i></span>
+        {% trans "5. Staff Guide" %}
+    </h3>
+
+    <div class="accordion border-0 shadow-sm" id="staffAccordion">
+
+        <!-- 5.1 Staff Dashboard -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#st1">
+                    <i class="bi bi-speedometer2 me-2 text-primary"></i> {% trans "5.1 Staff Dashboard" %}
+                </button>
+            </h2>
+            <div id="st1" class="accordion-collapse collapse show" data-bs-parent="#staffAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "The <strong>Staff Command Center</strong> shows seven counters (Total, Awaiting Review, Scheduled Inspections, Approved Today, Certificates Issued, SLA Overdue, Declined) and a <strong>Today's Inspections</strong> alert banner if any inspections are due." %}</p>
+                    <p>{% trans "The Application Ledger table lists all applications system-wide with Financial Status column (Pending / Verified / Fee Exempt / Awaiting Audit / Partial)." %}</p>
+                    <div class="alert alert-info border-0 p-2"><i class="bi bi-info-circle me-1"></i> {% trans "The <strong>Review</strong> button is grayed out until the required fee is verified — this enforces the Decree-Law 5/2011 payment-first requirement." %}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5.2 Search & Filter -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#st2">
+                    <i class="bi bi-funnel me-2 text-primary"></i> {% trans "5.2 Searching and Filtering" %}
+                </button>
+            </h2>
+            <div id="st2" class="accordion-collapse collapse" data-bs-parent="#staffAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Use the Filter Bar above the ledger to narrow results:" %}</p>
+                    <ul>
+                        <li><strong>{% trans "Search text" %}</strong> — {% trans "application number, project name, applicant name or company" %}</li>
+                        <li><strong>{% trans "Workflow Status" %}</strong> — {% trans "e.g. Submitted, Inspection Completed" %}</li>
+                        <li><strong>{% trans "Jurisdiction / Municipality" %}</strong></li>
+                        <li><strong>{% trans "License Type" %}</strong></li>
+                    </ul>
+                    <p class="mb-0">{% trans "Results are paginated at 25 per page." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5.3 Review Decisions -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#st3">
+                    <i class="bi bi-clipboard2-check me-2 text-primary"></i> {% trans "5.3 Submitting a Review" %}
+                </button>
+            </h2>
+            <div id="st3" class="accordion-collapse collapse" data-bs-parent="#staffAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Click the <strong>Review</strong> button on the application detail or Staff Dashboard. Fill in Decision, Comments (required), and optionally tick <strong>Visible to Applicant</strong>." %}</p>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light"><tr><th>{% trans "Decision" %}</th><th>{% trans "Status Change" %}</th><th>{% trans "When Available" %}</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>{% trans "Begin Screening" %}</strong></td><td>→ Screening</td><td>{% trans "Submitted" %}</td></tr>
+                                <tr><td><strong>{% trans "Request Additional Info" %}</strong></td><td>→ Additional Info Required</td><td>{% trans "Screening, Under Review" %}</td></tr>
+                                <tr><td><strong>{% trans "Begin Public Consultation" %}</strong></td><td>→ Public Consultation</td><td>{% trans "Screening, Under Review" %}</td></tr>
+                                <tr><td><strong>{% trans "Conclude Consultation" %}</strong></td><td>→ Under Review</td><td>{% trans "Public Consultation" %}</td></tr>
+                                <tr><td><strong>{% trans "Schedule Inspection" %}</strong></td><td>→ Inspection Scheduled</td><td>{% trans "Screening, Under Review" %}</td></tr>
+                                <tr><td><strong>{% trans "Approve Application" %}</strong></td><td>→ Approved</td><td>{% trans "Screening, Under Review, Inspection Completed" %}</td></tr>
+                                <tr><td><strong>{% trans "Reject Application" %}</strong></td><td>→ Rejected</td><td>{% trans "Screening, Under Review, Inspection Completed" %}</td></tr>
+                                <tr><td><strong>{% trans "Internal Comment" %}</strong></td><td>{% trans "No change" %}</td><td>{% trans "All statuses" %}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="alert alert-info border-0 p-2 mt-2"><i class="bi bi-info-circle me-1"></i> {% trans "Selecting <strong>Begin Screening</strong> automatically redirects you to the Screening form." %}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5.4 Environmental Screening -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#st4">
+                    <i class="bi bi-tree me-2 text-primary"></i> {% trans "5.4 Environmental Screening" %}
+                </button>
+            </h2>
+            <div id="st4" class="accordion-collapse collapse" data-bs-parent="#staffAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Click <strong>Begin Screening</strong> on the application detail (or it opens automatically after the review decision)." %}</p>
+                    <ul>
+                        <li><strong>{% trans "Environmental Category" %}</strong> (required): A, B, or C — see Reference §8.2</li>
+                        <li><strong>{% trans "Justification" %}</strong> (required): Why this category was assigned</li>
+                        <li><strong>{% trans "Annex Reference" %}</strong> (optional): Annex &amp; item from Decree-Law 5/2011</li>
+                    </ul>
+                    <p class="mb-0">{% trans "Screening must be completed before any downstream decisions (approval, inspection, etc.) are available." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5.5 EIA ToR -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#st5">
+                    <i class="bi bi-file-earmark-text me-2 text-primary"></i> {% trans "5.5 EIA Terms of Reference (Category A)" %}
+                </button>
+            </h2>
+            <div id="st5" class="accordion-collapse collapse" data-bs-parent="#staffAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "After a Category A screening, click <strong>Issue EIA ToR</strong> on the application detail. Fill in: Submission Deadline (required), Scope Description (required), Required Sections, Additional Requirements." %}</p>
+                    <p class="mb-0">{% trans "The ToR is saved to the application sidebar and logged in the audit trail." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5.6 Public Consultation -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#st6">
+                    <i class="bi bi-megaphone me-2 text-primary"></i> {% trans "5.6 Public Consultation" %}
+                </button>
+            </h2>
+            <div id="st6" class="accordion-collapse collapse" data-bs-parent="#staffAccordion">
+                <div class="accordion-body text-muted small">
+                    <p><strong>{% trans "Opening:" %}</strong> {% trans "Click <strong>Open Consultation</strong> on the application detail. Fill in Notice Title, Description, Start/End Dates, Venue, and set Status to <strong>Open</strong>. The notice appears in the public list immediately." %}</p>
+                    <p><strong>{% trans "Monitoring:" %}</strong> {% trans "Comments from the public appear in the Consultations card on the application sidebar." %}</p>
+                    <p class="mb-0"><strong>{% trans "Concluding:" %}</strong> {% trans "Submit a review with decision <strong>Conclude Consultation &amp; Resume Review</strong>. Status returns to <strong>Under Review</strong>." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5.7 Record Payment -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#st7">
+                    <i class="bi bi-receipt me-2 text-primary"></i> {% trans "5.7 Recording Payments" %}
+                </button>
+            </h2>
+            <div id="st7" class="accordion-collapse collapse" data-bs-parent="#staffAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Click <strong>Record Payment</strong> on the application detail. Fields:" %}</p>
+                    <ul>
+                        <li><strong>{% trans "Amount (USD)" %}</strong> — {% trans "must exactly match the required regulatory fee" %}</li>
+                        <li><strong>{% trans "Payment Date" %}</strong></li>
+                        <li><strong>{% trans "Payment Method" %}</strong> — Bank Transfer, Cash, or Cheque</li>
+                        <li><strong>{% trans "Reference Number" %}</strong> — bank transaction reference</li>
+                        <li><strong>{% trans "Notes" %}</strong> (optional)</li>
+                    </ul>
+                    <p class="mb-0">{% trans "The payment is saved as <strong>Pending</strong>. An Admin must verify it before the Review button becomes active (see Admin Guide §7.3)." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5.8 Schedule Inspection -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#st8">
+                    <i class="bi bi-calendar-check me-2 text-primary"></i> {% trans "5.8 Scheduling Inspections" %}
+                </button>
+            </h2>
+            <div id="st8" class="accordion-collapse collapse" data-bs-parent="#staffAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Click <strong>Schedule Inspection</strong> on the application detail. Fields:" %}</p>
+                    <ul>
+                        <li><strong>{% trans "Inspector" %}</strong> (required) — select from staff/inspectors/admins</li>
+                        <li><strong>{% trans "Scheduled Date" %}</strong> (required) — must be today or a future date</li>
+                        <li><strong>{% trans "Scheduled Time" %}</strong> (optional)</li>
+                        <li><strong>{% trans "Location / Access Notes" %}</strong> (optional)</li>
+                    </ul>
+                    <p class="mb-0">{% trans "Status changes to <strong>Inspection Scheduled</strong>. Email notifications go to applicant and inspector. To reschedule, click <strong>Reschedule</strong> next to the inspection entry." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5.9 Issue License -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#st9">
+                    <i class="bi bi-award me-2 text-primary"></i> {% trans "5.9 Issuing a License" %}
+                </button>
+            </h2>
+            <div id="st9" class="accordion-collapse collapse" data-bs-parent="#staffAccordion">
+                <div class="accordion-body text-muted small">
+                    <div class="alert alert-info border-0 p-2 mb-3"><i class="bi bi-info-circle me-1"></i> {% trans "A license can only be issued when status is <strong>Approved</strong> AND the fee is <strong>Verified</strong>." %}</div>
+                    <p>{% trans "Click <strong>Issue License</strong> on the application detail. Fill in:" %}</p>
+                    <ul>
+                        <li><strong>{% trans "Issue Date" %}</strong> (required) — defaults to today</li>
+                        <li><strong>{% trans "Expiry Date" %}</strong> (required) — based on the license type's validity period</li>
+                        <li><strong>{% trans "License Conditions" %}</strong> (optional) — restrictions or requirements</li>
+                    </ul>
+                    <p>{% trans "Confirm the dialog. Status changes to <strong>License Issued</strong>. The applicant receives an email with license details. The certificate is immediately downloadable." %}</p>
+                    <div class="alert alert-warning border-0 p-2"><i class="bi bi-exclamation-triangle me-1"></i> {% trans "License issuance is irreversible. A license can be revoked but not deleted." %}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5.10 Renew / Revoke -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#st10">
+                    <i class="bi bi-arrow-repeat me-2 text-primary"></i> {% trans "5.10 Renewing and Revoking Licenses" %}
+                </button>
+            </h2>
+            <div id="st10" class="accordion-collapse collapse" data-bs-parent="#staffAccordion">
+                <div class="accordion-body text-muted small">
+                    <p><strong>{% trans "Renewal:" %}</strong> {% trans "Open the license page → click <strong>Renew License</strong> (blue). Enter New Expiry Date and optional Renewal Notes. Click <strong>Confirm Renewal</strong>." %}</p>
+                    <p class="mb-0"><strong>{% trans "Revocation:" %}</strong> {% trans "Open the license page → click <strong>Revoke License</strong> (red). Enter mandatory <strong>Reason for Revocation</strong>. Click <strong>Confirm Revocation</strong>. The license becomes REVOKED immediately — the public verification endpoint reflects this." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5.11 Map -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#st11">
+                    <i class="bi bi-map me-2 text-primary"></i> {% trans "5.11 Spatial Map" %}
+                </button>
+            </h2>
+            <div id="st11" class="accordion-collapse collapse" data-bs-parent="#staffAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Click <strong>Spatial Map</strong> in the navigation bar. The full-screen map shows color-coded pins for all applications with GPS coordinates." %}</p>
+                    <ul>
+                        <li>{% trans "Left legend panel: status colors; click a status to toggle visibility." %}</li>
+                        <li>{% trans "Left application list: updates as you filter; click an entry to fly to that pin." %}</li>
+                        <li>{% trans "Map pins: click to see a popup with application number, name, type, district, and a View link." %}</li>
+                        <li>{% trans "Staff see all applications; applicants see only their own." %}</li>
+                    </ul>
+                    <p class="mb-0 text-muted tiny-text">{% trans "Applications without GPS coordinates do not appear on the map. Encourage applicants to pin the exact site location." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5.12 Analytics -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#st12">
+                    <i class="bi bi-graph-up-arrow me-2 text-primary"></i> {% trans "5.12 Analytics Dashboard" %}
+                </button>
+            </h2>
+            <div id="st12" class="accordion-collapse collapse" data-bs-parent="#staffAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Click <strong>Analytics</strong> in the navigation bar." %}</p>
+                    <ul>
+                        <li><strong>{% trans "Summary Cards" %}</strong>: Total Revenue (verified), Avg Fee Collected, Overdue Applications, SLA Risk count</li>
+                        <li><strong>{% trans "Status Distribution" %}</strong>: Doughnut chart of applications per status</li>
+                        <li><strong>{% trans "Geographic Activity" %}</strong>: Bar chart of application volumes per municipality</li>
+                        <li><strong>{% trans "SLA Performance Table" %}</strong>: Average processing hours per workflow status</li>
+                        <li><strong>{% trans "SLA Violations Table" %}</strong>: Overdue applications with <strong>Expedite</strong> and <strong>Review</strong> action buttons</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /staffAccordion -->
+</section>
+
+<hr class="my-5 opacity-10">
+
+
+<!-- ════════════════════════════════════════════════════════
+     6. INSPECTOR GUIDE
+     ════════════════════════════════════════════════════════ -->
+<section id="inspector" class="mb-5">
+    <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+        <span class="els-step-icon"><i class="bi bi-clipboard2-check"></i></span>
+        {% trans "6. Inspector Guide" %}
+    </h3>
+    <p class="text-muted small">{% trans "Inspectors share the same access level as Staff. The primary task unique to the inspector role is filing inspection reports." %}</p>
+
+    <div class="accordion border-0 shadow-sm" id="inspectorAccordion">
+
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#ins1">
+                    <i class="bi bi-file-earmark-medical me-2 text-primary"></i> {% trans "6.1 Submitting an Inspection Report" %}
+                </button>
+            </h2>
+            <div id="ins1" class="accordion-collapse collapse show" data-bs-parent="#inspectorAccordion">
+                <div class="accordion-body text-muted small">
+                    <div class="alert alert-info border-0 p-2 mb-3"><i class="bi bi-info-circle me-1"></i> {% trans "The report button is only enabled <strong>on or after</strong> the scheduled inspection date." %}</div>
+                    <ol>
+                        <li class="mb-1">{% trans "Open the application detail page." %}</li>
+                        <li class="mb-1">{% trans "In the <strong>Inspections</strong> panel, click <strong>Submit Report</strong>." %}</li>
+                        <li class="mb-1">{% trans "Fill in:" %}
+                            <ul class="mt-1">
+                                <li><strong>{% trans "Inspection Outcome" %}</strong> (required) — Pass / Fail / Conditional</li>
+                                <li><strong>{% trans "Inspection Report" %}</strong> — full narrative of the site visit</li>
+                                <li><strong>{% trans "Key Findings" %}</strong> — summary of important observations</li>
+                                <li><strong>{% trans "Recommendations" %}</strong> — suggested actions or conditions</li>
+                            </ul>
+                        </li>
+                        <li>{% trans "Click <strong>Submit Report</strong>. Status changes to <strong>Inspection Completed</strong>. Staff can then proceed to approve or reject." %}</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#ins2">
+                    <i class="bi bi-calendar-x me-2 text-primary"></i> {% trans "6.2 Rescheduling an Inspection" %}
+                </button>
+            </h2>
+            <div id="ins2" class="accordion-collapse collapse" data-bs-parent="#inspectorAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "On the application detail page, click <strong>Reschedule</strong> next to the scheduled inspection entry. Update the date, time, or location notes. Click <strong>Save</strong>." %}</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<hr class="my-5 opacity-10">
+
+
+<!-- ════════════════════════════════════════════════════════
+     7. ADMIN GUIDE
+     ════════════════════════════════════════════════════════ -->
+<section id="admin" class="mb-5">
+    <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+        <span class="els-step-icon"><i class="bi bi-shield-lock"></i></span>
+        {% trans "7. Admin Guide" %}
+    </h3>
+    <p class="text-muted small">{% trans "Admin accounts have all Staff capabilities plus full system configuration access." %}</p>
+
+    <div class="accordion border-0 shadow-sm" id="adminAccordion">
+
+        <!-- 7.1 Users -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#adm1">
+                    <i class="bi bi-people me-2 text-primary"></i> {% trans "7.1 User Management" %}
+                </button>
+            </h2>
+            <div id="adm1" class="accordion-collapse collapse show" data-bs-parent="#adminAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Access via: username dropdown → <strong>Site Settings</strong> → <strong>Users</strong> tab." %}</p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3">
+                                <h6 class="fw-bold mb-2">{% trans "Adding a User" %}</h6>
+                                <p class="mb-0">{% trans "Click <strong>Add User</strong>. Fill in Username, First/Last Name, Email, Role (Applicant / Staff / Inspector / Administrator), Phone, Organization, Password. Click <strong>Create User</strong>." %}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3">
+                                <h6 class="fw-bold mb-2">{% trans "Activating a New Registrant" %}</h6>
+                                <p class="mb-0">{% trans "Find the inactive account in the User Ledger. Click the <strong>pause/play icon</strong> to activate it. The user can now log in." %}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3">
+                                <h6 class="fw-bold mb-2">{% trans "Editing a User" %}</h6>
+                                <p class="mb-0">{% trans "Click the <strong>pencil icon</strong> next to the user. Update fields and click <strong>Update User</strong>." %}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-3">
+                                <h6 class="fw-bold mb-2">{% trans "Deleting a User" %}</h6>
+                                <p class="mb-0">{% trans "Click the <strong>trash icon</strong> and confirm. Consider deactivating instead of deleting to preserve data integrity." %}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7.2 Geography -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#adm2">
+                    <i class="bi bi-geo me-2 text-primary"></i> {% trans "7.2 Geography Management" %}
+                </button>
+            </h2>
+            <div id="adm2" class="accordion-collapse collapse" data-bs-parent="#adminAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Three-level hierarchy: <strong>Municipality → Administrative Post → Suku (Village)</strong>. These populate the cascading location dropdowns in the application form." %}</p>
+                    <p>{% trans "Access via: <strong>Site Settings → Geography tab</strong>. The panel shows a drilldown column layout. Click a Municipality to reveal its Posts; click a Post to reveal its Sukus." %}</p>
+                    <p class="mb-0">{% trans "Use <strong>Add Municipality / Add Post / Add Suku</strong> buttons to create entries. Each entry requires a short <strong>Code</strong> and a <strong>Name</strong>. Edit or delete with the pencil/trash icons." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7.3 Verify Payments -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#adm3">
+                    <i class="bi bi-cash-stack me-2 text-primary"></i> {% trans "7.3 Verifying Payments" %}
+                </button>
+            </h2>
+            <div id="adm3" class="accordion-collapse collapse" data-bs-parent="#adminAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Only Admin accounts can verify payment records." %}</p>
+                    <ol>
+                        <li class="mb-1">{% trans "Open the application detail page of any application with a <strong>Pending</strong> payment." %}</li>
+                        <li class="mb-1">{% trans "In the Payments section, click <strong>Verify Receipt</strong> (green) to confirm, or <strong>Reject</strong> (red) to reject." %}</li>
+                    </ol>
+                    <p class="mb-0">{% trans "After verification the payment becomes <strong>Verified</strong> and the Staff Review button on the application unlocks." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7.4 Site Settings -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#adm4">
+                    <i class="bi bi-gear me-2 text-primary"></i> {% trans "7.4 Site Settings" %}
+                </button>
+            </h2>
+            <div id="adm4" class="accordion-collapse collapse" data-bs-parent="#adminAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Access via: username dropdown → <strong>Site Settings</strong>. After making changes in any tab, click <strong>Commit Changes</strong>." %}</p>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light"><tr><th>{% trans "Tab" %}</th><th>{% trans "Key Settings" %}</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>{% trans "General" %}</strong></td><td>{% trans "Site name, short name, institution name, tagline, homepage intro — in EN/PT/TET. Enable/disable registration." %}</td></tr>
+                                <tr><td><strong>{% trans "Branding & Colors" %}</strong></td><td>{% trans "Logo upload, favicon, primary color, accent color, navbar text color (live preview bar)." %}</td></tr>
+                                <tr><td><strong>{% trans "Contact Info" %}</strong></td><td>{% trans "Email, phone, office hours, website, address, Facebook, Twitter/X URLs." %}</td></tr>
+                                <tr><td><strong>{% trans "Email Notifications" %}</strong></td><td>{% trans "From address, signature, and four toggles: notify on submission / status change / inspection scheduled / license issued." %}</td></tr>
+                                <tr><td><strong>{% trans "Map Settings" %}</strong></td><td>{% trans "Default map center latitude/longitude and zoom level." %}</td></tr>
+                                <tr><td><strong>{% trans "Content" %}</strong></td><td>{% trans "About page text, footer text, Terms and Conditions." %}</td></tr>
+                                <tr><td><strong>{% trans "PDF / License" %}</strong></td><td>{% trans "License certificate footer text and public verification URL." %}</td></tr>
+                                <tr><td><strong>{% trans "SEO" %}</strong></td><td>{% trans "Meta description and keywords in EN/PT/TET." %}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7.5 License Number Templates -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#adm5">
+                    <i class="bi bi-123 me-2 text-primary"></i> {% trans "7.5 License Number Format Templates" %}
+                </button>
+            </h2>
+            <div id="adm5" class="accordion-collapse collapse" data-bs-parent="#adminAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Access via: username dropdown → <strong>License Formats</strong>. Each license type can have one active template." %}</p>
+                    <p>{% trans "<strong>Available tokens:</strong>" %} <code>{PREFIX}</code>, <code>{YEAR}</code>, <code>{YY}</code>, <code>{MONTH}</code>, <code>{TYPE_CODE}</code>, <code>{CATEGORY_CODE}</code>, <code>{MUN_CODE}</code>, <code>{SEQ}</code>, <code>{SEQ:N}</code></p>
+                    <p>{% trans "<strong>Example:</strong>" %} <code>{PREFIX}-{TYPE_CODE}-{CATEGORY_CODE}-{YEAR}-{SEQ:4}</code> → <code>ELS-CON-STD-2026-0003</code></p>
+                    <p class="mb-0">{% trans "A <strong>Live Preview</strong> is shown before saving. Click <strong>New Format</strong> to create, or the pencil icon to edit." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7.6 Django Admin -->
+        <div class="accordion-item border-0 mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#adm6">
+                    <i class="bi bi-terminal me-2 text-primary"></i> {% trans "7.6 Django Admin Panel" %}
+                </button>
+            </h2>
+            <div id="adm6" class="accordion-collapse collapse" data-bs-parent="#adminAccordion">
+                <div class="accordion-body text-muted small">
+                    <p>{% trans "Click <strong>Admin Panel</strong> from the username dropdown (superusers only). This opens Django's built-in admin interface for direct database access." %}</p>
+                    <div class="alert alert-warning border-0 p-2"><i class="bi bi-exclamation-triangle me-1"></i> {% trans "Changes made in the Admin Panel bypass workflow validation and audit trail. Use with caution." %}</div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /adminAccordion -->
+</section>
+
+<hr class="my-5 opacity-10">
+
+
+<!-- ════════════════════════════════════════════════════════
+     8. REFERENCE
+     ════════════════════════════════════════════════════════ -->
+<section id="reference" class="mb-4">
+    <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+        <span class="els-step-icon"><i class="bi bi-book"></i></span>
+        {% trans "8. Reference" %}
+    </h3>
+
+    <!-- 8.1 Status Descriptions -->
+    <h5 class="fw-bold mb-3">{% trans "8.1 Application Status Descriptions" %}</h5>
+    <div class="table-responsive mb-5">
+        <table class="table table-sm table-bordered small">
+            <thead class="table-light">
+                <tr><th>{% trans "Status" %}</th><th>{% trans "Badge" %}</th><th>{% trans "Description" %}</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>{% trans "Draft" %}</strong></td><td><span class="badge bg-secondary">{% trans "Draft" %}</span></td><td>{% trans "Created but not yet submitted. Applicant can still edit." %}</td></tr>
+                <tr><td><strong>{% trans "Submitted" %}</strong></td><td><span class="badge bg-primary">{% trans "Submitted" %}</span></td><td>{% trans "Submitted by the applicant. Awaiting staff action." %}</td></tr>
+                <tr><td><strong>{% trans "Screening" %}</strong></td><td><span class="badge bg-info">{% trans "Screening" %}</span></td><td>{% trans "Environmental categorization (A/B/C) in progress." %}</td></tr>
+                <tr><td><strong>{% trans "Under Review" %}</strong></td><td><span class="badge bg-info">{% trans "Under Review" %}</span></td><td>{% trans "Active technical review by staff." %}</td></tr>
+                <tr><td><strong>{% trans "Additional Info Required" %}</strong></td><td><span class="badge bg-warning text-dark">{% trans "Info Required" %}</span></td><td>{% trans "ELMS has requested more information. Applicant must respond and resubmit." %}</td></tr>
+                <tr><td><strong>{% trans "Public Consultation" %}</strong></td><td><span class="badge bg-warning text-dark">{% trans "Consultation" %}</span></td><td>{% trans "Community consultation period is open." %}</td></tr>
+                <tr><td><strong>{% trans "Inspection Scheduled" %}</strong></td><td><span class="badge bg-info">{% trans "Inspection Scheduled" %}</span></td><td>{% trans "Site inspection has been arranged. Awaiting the inspection date." %}</td></tr>
+                <tr><td><strong>{% trans "Inspection Completed" %}</strong></td><td><span class="badge bg-info">{% trans "Inspection Completed" %}</span></td><td>{% trans "Site inspection conducted and report filed." %}</td></tr>
+                <tr><td><strong>{% trans "Approved" %}</strong></td><td><span class="badge bg-success">{% trans "Approved" %}</span></td><td>{% trans "Formally approved. License issuance pending." %}</td></tr>
+                <tr><td><strong>{% trans "Rejected" %}</strong></td><td><span class="badge bg-danger">{% trans "Rejected" %}</span></td><td>{% trans "Application denied. Applicant notified." %}</td></tr>
+                <tr><td><strong>{% trans "License Issued" %}</strong></td><td><span class="badge bg-success">{% trans "License Issued" %}</span></td><td>{% trans "Official environmental license issued." %}</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 8.2 Screening Categories -->
+    <h5 class="fw-bold mb-3">{% trans "8.2 Environmental Screening Categories" %}</h5>
+    <div class="row g-3 mb-5">
+        <div class="col-md-4">
+            <div class="p-3 border border-danger rounded-3 h-100">
+                <h6 class="fw-bold text-danger">{% trans "Category A — Full EIA" %}</h6>
+                <p class="small text-muted mb-1">{% trans "High / Very High risk. Mandatory full Environmental Impact Assessment and Public Consultation required." %}</p>
+                <span class="tiny-text">{% trans "Typical processing: 90–180 days" %}</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 border border-warning rounded-3 h-100">
+                <h6 class="fw-bold text-warning">{% trans "Category B — Limited Assessment" %}</h6>
+                <p class="small text-muted mb-1">{% trans "Medium risk. Limited environmental assessment; possible public consultation." %}</p>
+                <span class="tiny-text">{% trans "Typical processing: 45–90 days" %}</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 border border-success rounded-3 h-100">
+                <h6 class="fw-bold text-success">{% trans "Category C — Basic Review" %}</h6>
+                <p class="small text-muted mb-1">{% trans "Low risk. Basic environmental review; no full EIA required." %}</p>
+                <span class="tiny-text">{% trans "Typical processing: 15–45 days" %}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8.3 Document Types -->
+    <h5 class="fw-bold mb-3">{% trans "8.3 Document Types" %}</h5>
+    <div class="table-responsive mb-5">
+        <table class="table table-sm table-bordered small">
+            <thead class="table-light"><tr><th>{% trans "Type" %}</th><th>{% trans "Typical Use" %}</th></tr></thead>
+            <tbody>
+                <tr><td>{% trans "Project Proposal" %}</td><td>{% trans "Main project description document" %}</td></tr>
+                <tr><td>{% trans "EIA Report" %}</td><td>{% trans "Full Environmental Impact Assessment (Category A)" %}</td></tr>
+                <tr><td>{% trans "Land Ownership Certificate" %}</td><td>{% trans "Proof of land rights or lease" %}</td></tr>
+                <tr><td>{% trans "Company Registration Certificate" %}</td><td>{% trans "Business entity proof" %}</td></tr>
+                <tr><td>{% trans "Technical Drawings / Plans" %}</td><td>{% trans "Engineering plans, blueprints, site layouts" %}</td></tr>
+                <tr><td>{% trans "Proof of Financial Capacity" %}</td><td>{% trans "Bank statements, financial guarantees" %}</td></tr>
+                <tr><td>{% trans "Permit from Other Agency" %}</td><td>{% trans "Related permits from other government bodies" %}</td></tr>
+                <tr><td>{% trans "Location Map / GPS Coordinates" %}</td><td>{% trans "Site map, GIS data (KML, GeoJSON)" %}</td></tr>
+                <tr><td>{% trans "Site Photos" %}</td><td>{% trans "Current site photography" %}</td></tr>
+                <tr><td>{% trans "Other Supporting Document" %}</td><td>{% trans "Any document that does not fit the above categories" %}</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 8.4 Role Matrix -->
+    <h5 class="fw-bold mb-3">{% trans "8.4 User Roles — Capability Summary" %}</h5>
+    <div class="table-responsive mb-5">
+        <table class="table table-sm table-bordered small text-center">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-start">{% trans "Capability" %}</th>
+                    <th>{% trans "Applicant" %}</th>
+                    <th>{% trans "Staff" %}</th>
+                    <th>{% trans "Inspector" %}</th>
+                    <th>{% trans "Admin" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td class="text-start">{% trans "Submit applications" %}</td><td>✓</td><td></td><td></td><td></td></tr>
+                <tr><td class="text-start">{% trans "Review & approve applications" %}</td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+                <tr><td class="text-start">{% trans "Environmental screening" %}</td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+                <tr><td class="text-start">{% trans "Schedule inspections" %}</td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+                <tr><td class="text-start">{% trans "Submit inspection reports" %}</td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+                <tr><td class="text-start">{% trans "Record payments" %}</td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+                <tr><td class="text-start">{% trans "Verify payments" %}</td><td></td><td></td><td></td><td>✓</td></tr>
+                <tr><td class="text-start">{% trans "Issue / renew / revoke licenses" %}</td><td></td><td>✓</td><td></td><td>✓</td></tr>
+                <tr><td class="text-start">{% trans "Manage users & geography" %}</td><td></td><td></td><td></td><td>✓</td></tr>
+                <tr><td class="text-start">{% trans "Configure site settings" %}</td><td></td><td></td><td></td><td>✓</td></tr>
+                <tr><td class="text-start">{% trans "View analytics" %}</td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+                <tr><td class="text-start">{% trans "View spatial map" %}</td><td>{% trans "Own only" %}</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Support -->
+    <h5 class="fw-bold mb-3">{% trans "Support & Technical Assistance" %}</h5>
+    <div class="list-group list-group-flush">
+        <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center py-3">
+            <div>
+                <h6 class="mb-0 fw-bold">{% trans "Technical Helpdesk" %}</h6>
+                <span class="tiny-text opacity-60">{% trans "Portal errors and access issues" %}</span>
+            </div>
+            <span class="text-primary fw-medium">helpdesk@els.gov.tl</span>
+        </div>
+        <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center py-3">
+            <div>
+                <h6 class="mb-0 fw-bold">{% trans "Legal Compliance" %}</h6>
+                <span class="tiny-text opacity-60">{% trans "Clarifications on categorization and Decree-Law 5/2011" %}</span>
+            </div>
+            <span class="text-primary fw-medium">legal@anla.gov.tl</span>
+        </div>
+    </div>
+
+</section>
+
+
+                </div><!-- /card-body -->
+            </div><!-- /card -->
+
+            <div class="text-center mt-5 mb-4">
+                <p class="text-muted small">{% trans "© 2026 Environmental License Management System (ELMS), Timor-Leste. Decree-Law 5/2011." %}</p>
+            </div>
+        </div><!-- /col-lg-9 -->
+    </div><!-- /row -->
+</div><!-- /container-fluid -->
 
 <style>
-    .els-step-circle {
-        width: 32px;
-        height: 32px;
-        background: var(--els-primary);
-        color: white;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: bold;
-        flex-shrink: 0;
-        margin-top: 4px;
-        box-shadow: 0 4px 6px -1px var(--els-primary)40;
-    }
-    .els-pipeline-vertical {
-        position: relative;
-        padding-left: 16px;
-    }
-    .els-pipeline-vertical::before {
-        content: '';
-        position: absolute;
-        left: 16px;
-        top: 32px;
-        bottom: 0;
-        width: 2px;
-        background: #eee;
-        z-index: 0;
-    }
-    .els-pipeline-vertical > div {
-        position: relative;
-        z-index: 1;
-    }
-    .border-dashed {
-        border-style: dashed !important;
-    }
-    .ls-1 { letter-spacing: 1px; }
-    .tiny-text { font-size: 0.7rem; }
-    .tracking-wider { letter-spacing: 0.1em; }
+.els-wf-phase {
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid;
+}
+.els-wf-phase-primary { background: #f8f9ff; border-color: #3f51b5; }
+.els-wf-phase-info    { background: #f0fbfc; border-color: #0288d1; }
+.els-wf-phase-success { background: #f1f8f1; border-color: #2e7d32; }
+.els-wf-phase-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+}
+.els-wf-phase-conn {
+    text-align: center;
+    font-size: 1.5rem;
+    color: #bbb;
+    line-height: 1;
+    margin: 3px 0;
+}
+.els-node-wf {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1.5px solid;
+    font-size: 0.78rem;
+    white-space: nowrap;
+}
+.els-node-optional { opacity: 0.88; }
+.els-optional-tag {
+    font-size: 0.65rem;
+    opacity: 0.65;
+    margin-left: 4px;
+}
+.els-gate-badge {
+    font-size: 0.6rem !important;
+    padding: 1px 5px !important;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+.els-wf-arr {
+    color: #aaa;
+    font-size: 1rem;
+    align-self: center;
+    margin-top: 2px;
+}
+.els-step-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    background: var(--els-primary-subtle, #e8f5e9);
+    color: var(--els-primary, #1b5e20);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+.border-dashed { border-style: dashed !important; }
+.tiny-text { font-size: 0.72rem; }
+.tracking-wider { letter-spacing: 0.1em; }
 </style>
 {% endblock %}

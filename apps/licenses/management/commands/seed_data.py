@@ -31,9 +31,9 @@ class Command(BaseCommand):
         settings.meta_description_pt = 'Portal Oficial de Licenciamento Ambiental de Timor-Leste. Submeta e acompanhe licenças industriais, de construção e ambientais online.'
         settings.meta_description_tet = 'Portál Ofisiál Lisensamentu Ambientál Timor-Leste nian. Submeta no akompaña lisensa industriál, konstrusaun no ambientál sira en-liña.'
         
-        settings.meta_keywords = 'environmental license, timor-leste, ANLA, pollution control, industrial permit, environmental impact assessment'
-        settings.meta_keywords_pt = 'licença ambiental, timor-leste, ANLA, controlo de poluição, licença industrial, avaliação de impacto ambiental'
-        settings.meta_keywords_tet = 'lisensa ambientál, timor-leste, ANLA, kontrolu poluisaun, lisensa industriál, avaliasaun impaktu ambientál'
+        settings.meta_keywords = 'environmental license, timor-leste, ELMS, pollution control, industrial permit, environmental impact assessment'
+        settings.meta_keywords_pt = 'licença ambiental, timor-leste, ELMS, controlo de poluição, licença industrial, avaliação de impacto ambiental'
+        settings.meta_keywords_tet = 'lisensa ambientál, timor-leste, ELMS, kontrolu poluisaun, lisensa industriál, avaliasaun impaktu ambientál'
 
         # Contact Information
         settings.contact_email = 'info@anla.gov.tl'
@@ -45,26 +45,31 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS('  [OK] Site Settings updated/seeded'))
 
         # 2. Users
+        # (username, email, first_name, last_name, user_type, is_superuser)
         users_to_create = [
-            ('admin', 'admin@goku.test', 'Administrator', 'admin', True),
-            ('staff01', 'staff@goku.test', 'Official Staff', 'staff', False),
-            ('inspector01', 'inspector@goku.test', 'Field Inspector', 'inspector', False),
-            ('applicant01', 'applicant@company.com', 'Project Proponent', 'applicant', False),
+            ('admin',       'admin@els.gov.tl',       'System',    'Administrator', 'admin',    True),
+            ('director01',  'director@els.gov.tl',    'Director',  'General',       'director', False),
+            ('staff01',     'staff@els.gov.tl',       'Technical', 'Officer',       'staff',    False),
+            ('inspector01', 'inspector@els.gov.tl',   'Field',     'Inspector',     'inspector',False),
+            ('applicant01', 'applicant@company.com',  'Project',   'Proponent',     'applicant',False),
         ]
 
-        password = 'anla2024!'
-        for username, email, full_name, user_type, is_super in users_to_create:
+        password = 'els2024!'
+        for username, email, first_name, last_name, user_type, is_super in users_to_create:
             user, created = User.objects.get_or_create(username=username, defaults={
                 'email': email,
-                'first_name': full_name,
+                'first_name': first_name,
+                'last_name': last_name,
                 'user_type': user_type,
-                'is_staff': True if user_type in ['staff', 'inspector', 'admin'] else False,
-                'is_superuser': is_super
+                'is_staff': is_super,
+                'is_superuser': is_super,
             })
             if created:
                 user.set_password(password)
                 user.save()
-                self.stdout.write(self.style.SUCCESS(f'  [OK] User "{username}" created'))
+                self.stdout.write(self.style.SUCCESS(f'  [OK] User "{username}" ({user_type}) created'))
+            else:
+                self.stdout.write(f'  [--] User "{username}" already exists, skipping')
 
         # 3. License Categories
         categories_data = [
@@ -206,4 +211,9 @@ class Command(BaseCommand):
         call_command('seed_geography')
 
         self.stdout.write(self.style.SUCCESS('\nSystem seeding completed successfully.'))
-        self.stdout.write(self.style.HTTP_INFO(f'Demo Admin Account: admin / {password}'))
+        self.stdout.write(self.style.HTTP_INFO(f'\nDemo accounts (password: {password}):'))
+        self.stdout.write(self.style.HTTP_INFO(f'  admin       / {password}  — Administrator (superuser)'))
+        self.stdout.write(self.style.HTTP_INFO(f'  director01  / {password}  — Director / Approver'))
+        self.stdout.write(self.style.HTTP_INFO(f'  staff01     / {password}  — Staff (technical officer)'))
+        self.stdout.write(self.style.HTTP_INFO(f'  inspector01 / {password}  — Inspector'))
+        self.stdout.write(self.style.HTTP_INFO(f'  applicant01 / {password}  — Applicant (project proponent)'))

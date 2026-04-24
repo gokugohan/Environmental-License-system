@@ -1,0 +1,115 @@
+{% load i18n %}
+{# Shared settings sidebar — include with {% include 'core/_settings_nav.html' %} #}
+{# Requires: current_section in context ('site'|'licenses'|'geography'|'users') #}
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-2">
+        <p class="text-muted tiny-text fw-bold text-uppercase tracking-wider px-3 pt-2 mb-2">
+            <i class="bi bi-sliders2 me-1"></i>{% trans "Admin Settings" %}
+        </p>
+        <div class="nav flex-column nav-pills gap-1" id="settings-section-nav">
+
+            <a href="{% url 'core:settings_site' %}"
+               class="nav-link text-start px-3 py-2 d-flex align-items-center gap-2 {% if current_section == 'site' %}active{% endif %}">
+                <span class="settings-nav-icon bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-gear-fill"></i>
+                </span>
+                <div class="lh-sm">
+                    <div class="small fw-semibold">{% trans "Site Configuration" %}</div>
+                    <div class="settings-nav-desc">{% trans "Branding, email, map, SEO" %}</div>
+                </div>
+            </a>
+
+            <a href="{% url 'core:settings_licenses' %}"
+               class="nav-link text-start px-3 py-2 d-flex align-items-center gap-2 {% if current_section == 'licenses' %}active{% endif %}">
+                <span class="settings-nav-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-file-earmark-check-fill"></i>
+                </span>
+                <div class="lh-sm">
+                    <div class="small fw-semibold">{% trans "License Types" %}</div>
+                    <div class="settings-nav-desc">{% trans "Categories, fees, risk levels" %}</div>
+                </div>
+            </a>
+
+            <a href="{% url 'core:settings_geography' %}"
+               class="nav-link text-start px-3 py-2 d-flex align-items-center gap-2 {% if current_section == 'geography' %}active{% endif %}">
+                <span class="settings-nav-icon bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-geo-alt-fill"></i>
+                </span>
+                <div class="lh-sm">
+                    <div class="small fw-semibold">{% trans "Geography" %}</div>
+                    <div class="settings-nav-desc">{% trans "Municipalities, posts, sukus" %}</div>
+                </div>
+            </a>
+
+            <a href="{% url 'core:settings_users' %}"
+               class="nav-link text-start px-3 py-2 d-flex align-items-center gap-2 {% if current_section == 'users' %}active{% endif %}">
+                <span class="settings-nav-icon bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-people-fill"></i>
+                </span>
+                <div class="lh-sm">
+                    <div class="small fw-semibold">{% trans "Users & Roles" %}</div>
+                    <div class="settings-nav-desc">{% trans "Accounts, roles, permissions" %}</div>
+                </div>
+            </a>
+
+            <hr class="my-1 mx-3 border-light">
+
+            <a href="{% url 'licenses:license_number_formats' %}"
+               class="nav-link text-start px-3 py-2 d-flex align-items-center gap-2">
+                <span class="settings-nav-icon bg-secondary bg-opacity-10 text-secondary">
+                    <i class="bi bi-hash"></i>
+                </span>
+                <div class="lh-sm">
+                    <div class="small fw-semibold">{% trans "Number Formats" %}</div>
+                    <div class="settings-nav-desc d-flex align-items-center gap-1">
+                        {% trans "License numbering" %} <i class="bi bi-box-arrow-up-right" style="font-size:0.6rem;"></i>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{% url 'admin:index' %}"
+               class="nav-link text-start px-3 py-2 d-flex align-items-center gap-2">
+                <span class="settings-nav-icon bg-danger bg-opacity-10 text-danger">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </span>
+                <div class="lh-sm">
+                    <div class="small fw-semibold">{% trans "Django Admin" %}</div>
+                    <div class="settings-nav-desc d-flex align-items-center gap-1">
+                        {% trans "Low-level access" %} <i class="bi bi-box-arrow-up-right" style="font-size:0.6rem;"></i>
+                    </div>
+                </div>
+            </a>
+
+        </div>
+    </div>
+</div>
+
+<style>
+#settings-section-nav .nav-link {
+    color: #374151;
+    border-radius: 0.5rem;
+    transition: background 0.15s, color 0.15s;
+}
+#settings-section-nav .nav-link:hover {
+    background: #f3f4f6;
+    color: #111827;
+}
+#settings-section-nav .nav-link.active {
+    background: rgba(var(--bs-primary-rgb), 0.07) !important;
+    color: var(--bs-primary) !important;
+    box-shadow: inset 3px 0 0 0 var(--bs-primary);
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+.settings-nav-icon {
+    width: 32px; height: 32px; min-width: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+}
+.settings-nav-desc {
+    font-size: 0.67rem;
+    color: #9ca3af;
+    font-weight: 400;
+}
+</style>

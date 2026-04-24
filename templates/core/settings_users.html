@@ -1,0 +1,487 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+
+{% block title %}{% trans "User Management" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex justify-content-between align-items-end mb-4 pb-3 border-bottom">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb small mb-1">
+                    <li class="breadcrumb-item"><a href="{% url 'core:settings_landing' %}" class="text-decoration-none">{% trans "Admin Settings" %}</a></li>
+                    <li class="breadcrumb-item active">{% trans "User Management" %}</li>
+                </ol>
+            </nav>
+            <h2 class="fw-bold mb-1 fs-3"><i class="bi bi-people-fill me-2 text-info"></i>{% trans "Users & Roles" %}</h2>
+            <p class="text-muted small mb-0">{% trans "Create and manage system accounts, assign roles, and review what each role can do." %}</p>
+        </div>
+        <a href="{% url 'licenses:staff_dashboard' %}" class="btn btn-outline-secondary btn-sm shadow-sm">
+            <i class="bi bi-arrow-left me-1"></i>{% trans "Dashboard" %}
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-3">
+            {% include 'core/_settings_nav.html' %}
+        </div>
+
+        <div class="col-lg-9">
+
+            <!-- Stats by role -->
+            <div class="row g-3 mb-4">
+                {% for ut_val, ut_label, ut_count, ut_color, ut_icon in role_stats %}
+                <div class="col-6 col-xl">
+                    <div class="card border-0 shadow-sm text-center py-3">
+                        <div class="fs-2 fw-bold text-{{ ut_color }}" id="stat-{{ ut_val }}">{{ ut_count }}</div>
+                        <div class="tiny-text fw-bold text-uppercase tracking-wider mt-1 text-muted">
+                            <i class="bi {{ ut_icon }} me-1"></i>{{ ut_label }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- User table -->
+            <div class="card border-0 shadow-sm overflow-hidden">
+                <div class="card-header bg-white border-bottom pt-3 px-4 pb-3 d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-people-fill text-primary me-2"></i>{% trans "System Users" %}</h5>
+                        <div class="input-group input-group-sm" style="width:220px;">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" id="user-search" class="form-control border-start-0 ps-0" placeholder="{% trans 'Search users…' %}">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm fw-semibold"
+                            id="btn-add-user" data-create-url="{% url 'core:user_create' %}"
+                            onclick="openUserCanvas()">
+                        <i class="bi bi-person-plus me-1"></i>{% trans "Add User" %}
+                    </button>
+                </div>
+                <div class="table-responsive" style="max-height:600px;overflow-y:auto;">
+                    <table class="table table-hover mb-0" id="user-table">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th class="px-4">{% trans "User" %}</th>
+                                <th>{% trans "Email" %}</th>
+                                <th>{% trans "Role" %}</th>
+                                <th>{% trans "Status" %}</th>
+                                <th>{% trans "Joined" %}</th>
+                                <th class="text-end px-4">{% trans "Actions" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-tbody">
+                            {% for u in users %}
+                            <tr id="user-row-{{ u.pk }}"
+                                data-id="{{ u.pk }}"
+                                data-username="{{ u.username|escapejs }}"
+                                data-email="{{ u.email|escapejs }}"
+                                data-first="{{ u.first_name|escapejs }}"
+                                data-last="{{ u.last_name|escapejs }}"
+                                data-type="{{ u.user_type }}"
+                                data-active="{{ u.is_active|yesno:'true,false' }}"
+                                data-phone="{{ u.phone|escapejs }}"
+                                data-org="{{ u.organization|escapejs }}"
+                                data-update-url="{% url 'core:user_update' u.pk %}"
+                                data-delete-url="{% url 'core:user_delete' u.pk %}">
+                                <td class="px-4">
+                                    <div class="fw-semibold small">{{ u.get_full_name_or_username }}</div>
+                                    <div class="tiny-text text-muted">@{{ u.username }}</div>
+                                </td>
+                                <td><span class="small">{{ u.email|default:"—" }}</span></td>
+                                <td>
+                                    <span class="badge rounded-pill px-3
+                                        {% if u.user_type == 'admin' %}bg-danger
+                                        {% elif u.user_type == 'director' %}bg-success
+                                        {% elif u.user_type == 'staff' %}bg-primary
+                                        {% elif u.user_type == 'inspector' %}bg-info text-dark
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ u.get_user_type_display }}
+                                    </span>
+                                </td>
+                                <td id="user-status-{{ u.pk }}">
+                                    {% if u.is_active %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20">{% trans "Active" %}</span>
+                                    {% else %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-20">{% trans "Inactive" %}</span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="small text-muted">{{ u.date_joined|date:"d M Y" }}</span></td>
+                                <td class="text-end px-4">
+                                    <div class="btn-group btn-group-sm shadow-sm">
+                                        <button type="button" class="btn btn-outline-primary py-1" title="{% trans 'Edit' %}" onclick="editUser({{ u.pk }})">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary py-1 border-start-0"
+                                                title="{% if u.is_active %}{% trans 'Deactivate' %}{% else %}{% trans 'Activate' %}{% endif %}"
+                                                onclick="toggleUser({{ u.pk }}, {{ u.is_active|yesno:'true,false' }})">
+                                            <i class="bi bi-{% if u.is_active %}pause-circle{% else %}play-circle{% endif %}"></i>
+                                        </button>
+                                        {% if u.pk != request.user.pk %}
+                                        <button type="button" class="btn btn-outline-danger py-1 border-start-0" title="{% trans 'Delete' %}" onclick="deleteUser({{ u.pk }}, '{{ u.get_full_name_or_username|escapejs }}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center py-5 text-muted">{% trans "No users found." %}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Permissions Overview -->
+        <div class="col-12 mt-2">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom pt-3 px-4 pb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-check text-success fs-5"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0">{% trans "Role Permissions Matrix" %}</h5>
+                        <p class="text-muted small mb-0">{% trans "What each role can do in the system. Change a user's role via the Edit button above." %}</p>
+                    </div>
+                </div>
+                <div class="card-body px-4 pb-4 pt-3">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-0 align-middle text-center" id="permissions-matrix">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-start ps-3" style="min-width:210px;">{% trans "Capability" %}</th>
+                                    <th><span class="badge bg-secondary rounded-pill px-2">{% trans "Applicant" %}</span></th>
+                                    <th><span class="badge bg-primary rounded-pill px-2">{% trans "Staff" %}</span></th>
+                                    <th><span class="badge bg-info text-dark rounded-pill px-2">{% trans "Inspector" %}</span></th>
+                                    <th><span class="badge bg-success rounded-pill px-2">{% trans "Director" %}</span></th>
+                                    <th><span class="badge bg-danger rounded-pill px-2">{% trans "Admin" %}</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="table-light">
+                                    <td colspan="6" class="text-start ps-3 fw-semibold small text-muted text-uppercase py-2">{% trans "Applications" %}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "Submit new applications" %}</td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td><td></td><td></td><td></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "View own applications" %}</td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td><td></td><td></td><td></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "View all applications (staff)" %}</td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "Request additional information" %}</td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                </tr>
+                                <tr class="table-light">
+                                    <td colspan="6" class="text-start ps-3 fw-semibold small text-muted text-uppercase py-2">{% trans "Review & Assessment" %}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "Environmental screening (categorization)" %}</td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "Open public consultation" %}</td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "Issue EIA Terms of Reference" %}</td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "Schedule site inspections" %}</td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "File inspection reports" %}</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                </tr>
+                                <tr class="table-light">
+                                    <td colspan="6" class="text-start ps-3 fw-semibold small text-muted text-uppercase py-2">
+                                        {% trans "Final Decisions & Licensing" %}
+                                        <span class="badge bg-success ms-2 fw-normal normal-case" style="text-transform:none;font-size:0.65rem;">{% trans "Director / Competent Authority only — DL 5/2011" %}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "Formally approve or reject applications" %}</td>
+                                    <td></td><td></td><td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "Record fee payments" %}</td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "Verify / reject payment receipts" %}</td>
+                                    <td></td><td></td><td></td><td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "Issue / renew / revoke licenses" %}</td>
+                                    <td></td><td></td><td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td></td>
+                                </tr>
+                                <tr class="table-light">
+                                    <td colspan="6" class="text-start ps-3 fw-semibold small text-muted text-uppercase py-2">{% trans "Administration" %}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "View analytics & reports" %}</td>
+                                    <td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "Manage users & roles" %}</td>
+                                    <td></td><td></td><td></td><td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "Configure site settings & license types" %}</td>
+                                    <td></td><td></td><td></td><td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start ps-3 small">{% trans "Access Django Admin panel" %}</td>
+                                    <td></td><td></td><td></td><td></td>
+                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="alert alert-light border mt-3 mb-0 small d-flex align-items-start gap-2">
+                        <i class="bi bi-info-circle text-primary mt-1 flex-shrink-0"></i>
+                        <span>{% trans "To change a user's role, click the" %} <i class="bi bi-pencil"></i> <strong>{% trans "Edit" %}</strong> {% trans "button on their row and select a new role from the dropdown. Role changes take effect immediately on next login." %}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- User Offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="userOffcanvas" style="width:440px;">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title fw-bold" id="userOffcanvasTitle">{% trans "Add User" %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="alert alert-danger d-none mb-3" id="user-error"></div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Username" %} <span class="text-danger">*</span></label>
+            <input type="text" id="u-username" class="form-control" autocomplete="off">
+        </div>
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="form-label fw-semibold">{% trans "First Name" %}</label>
+                <input type="text" id="u-first" class="form-control">
+            </div>
+            <div class="col-6">
+                <label class="form-label fw-semibold">{% trans "Last Name" %}</label>
+                <input type="text" id="u-last" class="form-control">
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Email" %}</label>
+            <input type="email" id="u-email" class="form-control" autocomplete="off">
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Role" %} <span class="text-danger">*</span></label>
+            <select id="u-type" class="form-select">
+                <option value="applicant">{% trans "Applicant" %}</option>
+                <option value="staff">{% trans "Staff" %}</option>
+                <option value="inspector">{% trans "Inspector" %}</option>
+                <option value="director">{% trans "Director / Approver" %}</option>
+                <option value="admin">{% trans "Administrator" %}</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Phone" %}</label>
+            <input type="text" id="u-phone" class="form-control" placeholder="+670 XXX XXXX">
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Organization" %}</label>
+            <input type="text" id="u-org" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Password" %} <span class="text-danger" id="u-pwd-required">*</span></label>
+            <div class="input-group">
+                <input type="password" id="u-password" class="form-control" autocomplete="new-password" placeholder="{% trans 'Min. 6 characters' %}">
+                <button type="button" class="btn btn-outline-secondary" onclick="togglePwd()" tabindex="-1">
+                    <i class="bi bi-eye" id="pwd-icon"></i>
+                </button>
+            </div>
+            <div class="form-text d-none" id="u-pwd-hint">{% trans "Leave blank to keep current password." %}</div>
+        </div>
+    </div>
+    <div class="border-top p-3 d-flex gap-2">
+        <button type="button" class="btn btn-primary flex-grow-1 fw-semibold" id="user-save-btn" onclick="userSave()">
+            <i class="bi bi-check-circle me-1"></i>{% trans "Save User" %}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">{% trans "Cancel" %}</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.tiny-text { font-size: 0.72rem; }
+.tracking-wider { letter-spacing: 0.1em; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var _uCanvas = null, _editUserId = null, _editUserUrl = null;
+
+function getUserCanvas() {
+    if (!_uCanvas) _uCanvas = new bootstrap.Offcanvas(document.getElementById('userOffcanvas'));
+    return _uCanvas;
+}
+function resetUserForm() {
+    _editUserId = null; _editUserUrl = null;
+    document.getElementById('userOffcanvasTitle').textContent = '{% trans "Add User" %}';
+    document.getElementById('user-error').classList.add('d-none');
+    ['u-username','u-first','u-last','u-email','u-phone','u-org','u-password'].forEach(id => {
+        document.getElementById(id).value = '';
+    });
+    document.getElementById('u-type').value = 'applicant';
+    document.getElementById('u-username').disabled = false;
+    document.getElementById('u-pwd-required').style.display = 'inline';
+    document.getElementById('u-pwd-hint').classList.add('d-none');
+}
+function openUserCanvas() { resetUserForm(); getUserCanvas().show(); }
+function togglePwd() {
+    var p = document.getElementById('u-password'), i = document.getElementById('pwd-icon');
+    p.type = p.type === 'password' ? 'text' : 'password';
+    i.classList.toggle('bi-eye', p.type === 'password');
+    i.classList.toggle('bi-eye-slash', p.type === 'text');
+}
+function editUser(id) {
+    resetUserForm();
+    _editUserId = id;
+    var row = document.getElementById('user-row-' + id);
+    if (!row) return;
+    _editUserUrl = row.dataset.updateUrl;
+    document.getElementById('userOffcanvasTitle').textContent = '{% trans "Edit User" %}';
+    document.getElementById('u-username').value = row.dataset.username || '';
+    document.getElementById('u-username').disabled = true;
+    document.getElementById('u-email').value = row.dataset.email || '';
+    document.getElementById('u-first').value = row.dataset.first || '';
+    document.getElementById('u-last').value = row.dataset.last || '';
+    document.getElementById('u-type').value = row.dataset.type || 'applicant';
+    document.getElementById('u-phone').value = row.dataset.phone || '';
+    document.getElementById('u-org').value = row.dataset.org || '';
+    document.getElementById('u-pwd-required').style.display = 'none';
+    document.getElementById('u-pwd-hint').classList.remove('d-none');
+    getUserCanvas().show();
+}
+function userSave() {
+    var btn = document.getElementById('user-save-btn');
+    var err = document.getElementById('user-error');
+    err.classList.add('d-none'); btn.disabled = true;
+    var data = {
+        username: document.getElementById('u-username').value,
+        first_name: document.getElementById('u-first').value,
+        last_name: document.getElementById('u-last').value,
+        email: document.getElementById('u-email').value,
+        user_type: document.getElementById('u-type').value,
+        phone: document.getElementById('u-phone').value,
+        organization: document.getElementById('u-org').value,
+        password: document.getElementById('u-password').value,
+    };
+    var createUrl = document.getElementById('btn-add-user').dataset.createUrl;
+    var url = _editUserUrl || createUrl;
+    apiFetch(url, 'POST', data).then(res => {
+        btn.disabled = false;
+        if (res.error) { err.textContent = res.error; err.classList.remove('d-none'); return; }
+        getUserCanvas().hide();
+        anlaToast('success', _editUserId ? '{% trans "User updated" %}' : '{% trans "User created" %}');
+        setTimeout(() => location.reload(), 900);
+    }).catch(() => {
+        btn.disabled = false;
+        err.textContent = '{% trans "Network error" %}'; err.classList.remove('d-none');
+    });
+}
+function toggleUser(id, currentActive) {
+    var row = document.getElementById('user-row-' + id);
+    if (!row) return;
+    anlaConfirm({
+        title: currentActive ? '{% trans "Deactivate User?" %}' : '{% trans "Activate User?" %}',
+        text: currentActive ? '{% trans "They will not be able to log in." %}' : '{% trans "They will be able to log in again." %}',
+        confirmButtonText: '{% trans "Yes, toggle status" %}'
+    }).then(confirmed => {
+        if (!confirmed) return;
+        apiFetch(row.dataset.updateUrl, 'POST', { is_active: !currentActive }).then(res => {
+            if (res.error) { anlaToast('error', res.error); }
+            else { anlaToast('success', '{% trans "User status updated" %}'); setTimeout(() => location.reload(), 800); }
+        });
+    });
+}
+function deleteUser(id, name) {
+    var row = document.getElementById('user-row-' + id);
+    if (!row) return;
+    anlaConfirm({
+        title: '{% trans "Delete User?" %}',
+        html: `{% trans "Delete" %} <strong>${name}</strong>?<br>{% trans "This cannot be undone." %}`,
+        confirmButtonColor: '#dc3545',
+        confirmButtonText: '{% trans "Yes, delete permanently" %}'
+    }).then(confirmed => {
+        if (!confirmed) return;
+        apiFetch(row.dataset.deleteUrl, 'DELETE').then(res => {
+            if (res.error) { anlaToast('error', res.error); }
+            else { row.remove(); anlaToast('success', '{% trans "User deleted." %}'); }
+        });
+    });
+}
+document.getElementById('user-search').addEventListener('input', function () {
+    var q = this.value.toLowerCase();
+    document.querySelectorAll('#user-tbody tr').forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

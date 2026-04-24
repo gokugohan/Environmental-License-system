@@ -89,14 +89,15 @@ python manage.py runserver
 ---
 
 ## 🔑 Demo Access
-Default password for all accounts: `anla2024!`
+Default password for all accounts: `els2024!`
 
 | Identity | Role | Purpose |
 |---|---|---|
-| `admin` | **Administrator** | Full system oversight, SEO/branding, fee schedules, number formats |
-| `staff01` | **ANLA Staff** | Screening, technical review, consultation management, EIA scoping |
+| `admin` | **Administrator** | System configuration, users, settings, geography — no workflow access |
+| `director01` | **Director / Approver** | Formal approval/rejection of applications, license issuance/revocation (DL 5/2011 competent authority) |
+| `staff01` | **Staff** | Screening, technical review, consultation management, EIA scoping, payment recording |
 | `inspector01` | **Inspector** | Field verification and site inspection reports |
-| `applicant01` | **Proponent** | Project submission, document upload, GIS data management |
+| `applicant01` | **Applicant** | Project submission, document upload, GIS data management |
 
 ## 📊 Governance Workflow
 
@@ -131,7 +132,7 @@ Default password for all accounts: `anla2024!`
 | `draft` | Application being prepared by proponent |
 | `submitted` | Formally submitted, awaiting staff action |
 | `screening` | Environmental category determination (A/B/C) in progress |
-| `under_review` | Technical review by ANLA staff |
+| `under_review` | Technical review by staff |
 | `additional_info_required` | Feedback loop — applicant must respond |
 | `public_consultation` | Public notice period open for community input |
 | `inspection_scheduled` | Site inspection planned |

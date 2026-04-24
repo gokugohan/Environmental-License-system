@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+
+{% block title %}{% trans "Geography" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex justify-content-between align-items-end mb-4 pb-3 border-bottom">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb small mb-1">
+                    <li class="breadcrumb-item"><a href="{% url 'core:settings_landing' %}" class="text-decoration-none">{% trans "Admin Settings" %}</a></li>
+                    <li class="breadcrumb-item active">{% trans "Geography" %}</li>
+                </ol>
+            </nav>
+            <h2 class="fw-bold mb-1 fs-3"><i class="bi bi-geo-alt-fill me-2 text-warning"></i>{% trans "Geography" %}</h2>
+            <p class="text-muted small mb-0">{% trans "Manage the hierarchical geographic reference data: Municipalities, Administrative Posts, and Sukus." %}</p>
+        </div>
+        <a href="{% url 'licenses:staff_dashboard' %}" class="btn btn-outline-secondary btn-sm shadow-sm">
+            <i class="bi bi-arrow-left me-1"></i>{% trans "Dashboard" %}
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-3">
+            {% include 'core/_settings_nav.html' %}
+        </div>
+
+        <div class="col-lg-9">
+
+            <!-- Stats -->
+            <div class="row g-3 mb-4">
+                <div class="col-4">
+                    <div class="card border-0 shadow-sm text-center py-3">
+                        <div class="fs-2 fw-bold text-success" id="stat-muni">{{ muni_count }}</div>
+                        <div class="text-muted tiny-text fw-bold text-uppercase tracking-wider mt-1">{% trans "Municipalities" %}</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card border-0 shadow-sm text-center py-3">
+                        <div class="fs-2 fw-bold text-primary" id="stat-post">{{ post_count }}</div>
+                        <div class="text-muted tiny-text fw-bold text-uppercase tracking-wider mt-1">{% trans "Admin. Posts" %}</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card border-0 shadow-sm text-center py-3">
+                        <div class="fs-2 fw-bold text-warning" id="stat-suku">{{ suku_count }}</div>
+                        <div class="text-muted tiny-text fw-bold text-uppercase tracking-wider mt-1">{% trans "Sukus" %}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Municipality panel -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom pt-3 px-4 pb-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-geo-alt-fill text-success me-2"></i>{% trans "Municipalities" %}</h5>
+                    <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="openGeoCanvas('muni')">
+                        <i class="bi bi-plus me-1"></i>{% trans "Add" %}
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height:400px;overflow-y:auto;">
+                        <table class="table table-hover mb-0" id="muni-table">
+                            <thead class="table-light sticky-top">
+                                <tr><th>{% trans "Code" %}</th><th>{% trans "Name" %}</th><th>{% trans "Posts" %}</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                                {% for m in municipalities %}
+                                <tr id="muni-row-{{ m.pk }}" class="geo-muni-row cursor-pointer" onclick="selectMuni({{ m.pk }}, '{{ m.name|escapejs }}')">
+                                    <td><code>{{ m.code }}</code></td>
+                                    <td class="fw-semibold">{{ m.name }}</td>
+                                    <td><span class="badge bg-light text-dark">{{ m.posts.count }}</span></td>
+                                    <td class="text-end pe-3" onclick="event.stopPropagation()">
+                                        <button type="button" class="btn btn-link btn-sm text-primary py-0" onclick="openGeoCanvas('muni', {{ m.pk }}, '{{ m.name|escapejs }}', '{{ m.code }}')"><i class="bi bi-pencil"></i></button>
+                                        <button type="button" class="btn btn-link btn-sm text-danger py-0" onclick="geoDelete('muni', {{ m.pk }}, '{{ m.name|escapejs }}')"><i class="bi bi-trash"></i></button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr id="muni-empty"><td colspan="4" class="text-center text-muted py-4">{% trans "No municipalities yet." %}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Posts panel (cascading) -->
+            <div class="card border-0 shadow-sm mb-4 d-none" id="panel-post">
+                <div class="card-header bg-white border-bottom pt-3 px-4 pb-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-pin-map text-primary me-2"></i>{% trans "Posts in" %} <span id="selected-muni-name" class="text-primary"></span>
+                    </h5>
+                    <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="openGeoCanvas('post', null, '', '', _selectedMuniId)">
+                        <i class="bi bi-plus me-1"></i>{% trans "Add Post" %}
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height:400px;overflow-y:auto;">
+                        <table class="table table-hover mb-0" id="post-table">
+                            <thead class="table-light sticky-top">
+                                <tr><th>{% trans "Code" %}</th><th>{% trans "Name" %}</th><th>{% trans "Municipality" %}</th><th>{% trans "Sukus" %}</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                                {% for m in municipalities %}{% for p in m.posts.all %}
+                                <tr id="post-row-{{ p.pk }}" class="geo-post-row cursor-pointer" data-muni-id="{{ m.pk }}" onclick="selectPost({{ p.pk }}, '{{ p.name|escapejs }}')">
+                                    <td><code>{{ p.code }}</code></td>
+                                    <td class="fw-semibold">{{ p.name }}</td>
+                                    <td class="text-muted small">{{ m.name }}</td>
+                                    <td><span class="badge bg-light text-dark">{{ p.sukus.count }}</span></td>
+                                    <td class="text-end pe-3" onclick="event.stopPropagation()">
+                                        <button type="button" class="btn btn-link btn-sm text-primary py-0" onclick="openGeoCanvas('post', {{ p.pk }}, '{{ p.name|escapejs }}', '{{ p.code }}', {{ m.pk }})"><i class="bi bi-pencil"></i></button>
+                                        <button type="button" class="btn btn-link btn-sm text-danger py-0" onclick="geoDelete('post', {{ p.pk }}, '{{ p.name|escapejs }}')"><i class="bi bi-trash"></i></button>
+                                    </td>
+                                </tr>
+                                {% endfor %}{% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suku panel (cascading) -->
+            <div class="card border-0 shadow-sm mb-4 d-none" id="panel-suku">
+                <div class="card-header bg-white border-bottom pt-3 px-4 pb-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-house-door text-warning me-2"></i>{% trans "Sukus in" %} <span id="selected-post-name" class="text-warning"></span>
+                    </h5>
+                    <button type="button" class="btn btn-warning btn-sm text-dark" onclick="openGeoCanvas('suku', null, '', '', _selectedPostId)">
+                        <i class="bi bi-plus me-1"></i>{% trans "Add Suku" %}
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height:400px;overflow-y:auto;">
+                        <table class="table table-hover mb-0" id="suku-table">
+                            <thead class="table-light sticky-top">
+                                <tr><th>{% trans "Code" %}</th><th>{% trans "Name" %}</th><th>{% trans "Post" %}</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                                {% for m in municipalities %}{% for p in m.posts.all %}{% for s in p.sukus.all %}
+                                <tr id="suku-row-{{ s.pk }}" class="geo-suku-row" data-post-id="{{ p.pk }}">
+                                    <td><code>{{ s.code }}</code></td>
+                                    <td class="fw-semibold">{{ s.name }}</td>
+                                    <td class="text-muted small">{{ p.name }}</td>
+                                    <td class="text-end pe-3">
+                                        <button type="button" class="btn btn-link btn-sm text-primary py-0" onclick="openGeoCanvas('suku', {{ s.pk }}, '{{ s.name|escapejs }}', '{{ s.code }}', {{ p.pk }})"><i class="bi bi-pencil"></i></button>
+                                        <button type="button" class="btn btn-link btn-sm text-danger py-0" onclick="geoDelete('suku', {{ s.pk }}, '{{ s.name|escapejs }}')"><i class="bi bi-trash"></i></button>
+                                    </td>
+                                </tr>
+                                {% endfor %}{% endfor %}{% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Geography Offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="geoOffcanvas" style="width:420px;">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title fw-bold" id="geoOffcanvasTitle">{% trans "Add" %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="alert alert-danger d-none mb-3" id="geo-error"></div>
+
+        <div id="geo-fields-muni" class="d-none">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{% trans "Name" %}</label>
+                <input type="text" id="geo-muni-name" class="form-control" placeholder="e.g. Dili">
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{% trans "Code" %}</label>
+                <input type="text" id="geo-muni-code" class="form-control" style="text-transform:uppercase" maxlength="20" placeholder="e.g. DL">
+                <div class="form-text">{% trans "Short unique identifier, will be uppercased." %}</div>
+            </div>
+        </div>
+
+        <div id="geo-fields-post" class="d-none">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{% trans "Municipality" %}</label>
+                <select id="geo-post-muni" class="form-select">
+                    <option value="">-- {% trans "Select" %} --</option>
+                    {% for m in municipalities %}<option value="{{ m.pk }}">{{ m.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{% trans "Name" %}</label>
+                <input type="text" id="geo-post-name" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{% trans "Code" %}</label>
+                <input type="text" id="geo-post-code" class="form-control" style="text-transform:uppercase" maxlength="20">
+            </div>
+        </div>
+
+        <div id="geo-fields-suku" class="d-none">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{% trans "Administrative Post" %}</label>
+                <select id="geo-suku-post" class="form-select">
+                    <option value="">-- {% trans "Select" %} --</option>
+                    {% for m in municipalities %}{% for p in m.posts.all %}<option value="{{ p.pk }}">{{ p.name }} ({{ m.name }})</option>{% endfor %}{% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{% trans "Name" %}</label>
+                <input type="text" id="geo-suku-name" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">{% trans "Code" %}</label>
+                <input type="text" id="geo-suku-code" class="form-control" style="text-transform:uppercase" maxlength="20">
+            </div>
+        </div>
+    </div>
+    <div class="border-top p-3 d-flex gap-2">
+        <button type="button" class="btn btn-success flex-grow-1 fw-semibold" id="geo-save-btn" onclick="geoSave()">
+            <i class="bi bi-check-circle me-1"></i>{% trans "Save" %}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">{% trans "Cancel" %}</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.cursor-pointer { cursor: pointer; }
+.tiny-text { font-size: 0.72rem; }
+.tracking-wider { letter-spacing: 0.1em; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var _geoType = null, _geoId = null, _geoCanvas = null;
+var _selectedMuniId = null, _selectedPostId = null;
+
+function getGeoCanvas() {
+    if (!_geoCanvas) _geoCanvas = new bootstrap.Offcanvas(document.getElementById('geoOffcanvas'));
+    return _geoCanvas;
+}
+
+var GEO_LABELS = {
+    muni: { add: '{% trans "Add Municipality" %}',        edit: '{% trans "Edit Municipality" %}' },
+    post: { add: '{% trans "Add Administrative Post" %}', edit: '{% trans "Edit Administrative Post" %}' },
+    suku: { add: '{% trans "Add Suku" %}',                edit: '{% trans "Edit Suku" %}' }
+};
+
+function openGeoCanvas(type, id, name, code, parentId) {
+    _geoType = type; _geoId = id || null;
+    ['muni','post','suku'].forEach(t => document.getElementById('geo-fields-' + t).classList.add('d-none'));
+    document.getElementById('geo-fields-' + type).classList.remove('d-none');
+    document.getElementById('geo-error').classList.add('d-none');
+    document.getElementById('geoOffcanvasTitle').textContent = id ? GEO_LABELS[type].edit : GEO_LABELS[type].add;
+    if (type === 'muni') {
+        document.getElementById('geo-muni-name').value = name || '';
+        document.getElementById('geo-muni-code').value = code || '';
+    } else if (type === 'post') {
+        document.getElementById('geo-post-name').value = name || '';
+        document.getElementById('geo-post-code').value = code || '';
+        document.getElementById('geo-post-muni').value = parentId || '';
+    } else {
+        document.getElementById('geo-suku-name').value = name || '';
+        document.getElementById('geo-suku-code').value = code || '';
+        document.getElementById('geo-suku-post').value = parentId || '';
+    }
+    var btn = document.getElementById('geo-save-btn');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-check-circle me-1"></i>{% trans "Save" %}';
+    getGeoCanvas().show();
+}
+
+function getCsrf() { return document.querySelector('[name=csrfmiddlewaretoken]'); }
+function apiCall(url, method, body) {
+    var csrfEl = document.querySelector('meta[name="csrf-token"]') || document.querySelector('[name=csrfmiddlewaretoken]');
+    var csrf = csrfEl ? (csrfEl.getAttribute('content') || csrfEl.value) : '';
+    return fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+        body: body ? JSON.stringify(body) : undefined
+    }).then(r => r.json());
+}
+
+function geoSave() {
+    var payload = {}, url;
+    if (_geoType === 'muni') {
+        payload.name = document.getElementById('geo-muni-name').value.trim();
+        payload.code = document.getElementById('geo-muni-code').value.trim().toUpperCase();
+        url = _geoId ? '{% url "core:municipality_update" 999 %}'.replace('999', _geoId) : '{% url "core:municipality_create" %}';
+    } else if (_geoType === 'post') {
+        payload.name = document.getElementById('geo-post-name').value.trim();
+        payload.code = document.getElementById('geo-post-code').value.trim().toUpperCase();
+        payload.municipality_id = document.getElementById('geo-post-muni').value;
+        url = _geoId ? '{% url "core:post_update" 999 %}'.replace('999', _geoId) : '{% url "core:post_create" %}';
+    } else {
+        payload.name = document.getElementById('geo-suku-name').value.trim();
+        payload.code = document.getElementById('geo-suku-code').value.trim().toUpperCase();
+        payload.administrative_post_id = document.getElementById('geo-suku-post').value;
+        url = _geoId ? '{% url "core:suku_update" 999 %}'.replace('999', _geoId) : '{% url "core:suku_create" %}';
+    }
+    var btn = document.getElementById('geo-save-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>{% trans "Saving..." %}';
+    apiCall(url, 'POST', payload).then(data => {
+        if (data.error) {
+            var e = document.getElementById('geo-error');
+            e.textContent = data.error; e.classList.remove('d-none');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check-circle me-1"></i>{% trans "Save" %}';
+            return;
+        }
+        getGeoCanvas().hide();
+        location.reload();
+    });
+}
+
+var _deleteUrls = {
+    muni: '{% url "core:municipality_delete" 999 %}',
+    post: '{% url "core:post_delete" 999 %}',
+    suku: '{% url "core:suku_delete" 999 %}'
+};
+var _deleteWarnings = {
+    muni: ' {% trans "All linked posts and sukus will also be deleted." %}',
+    post: ' {% trans "All linked sukus will also be deleted." %}',
+    suku: ''
+};
+function geoDelete(type, id, name) {
+    if (!confirm('{% trans "Delete" %} "' + name + '"?' + _deleteWarnings[type])) return;
+    apiCall(_deleteUrls[type].replace('999', id), 'DELETE').then(data => {
+        if (data.ok) location.reload();
+        else alert(data.error || '{% trans "Error" %}');
+    });
+}
+
+function selectMuni(id, name) {
+    _selectedMuniId = id; _selectedPostId = null;
+    document.querySelectorAll('.geo-muni-row').forEach(tr => tr.classList.remove('table-active','bg-primary','bg-opacity-10'));
+    var row = document.getElementById('muni-row-' + id);
+    if (row) row.classList.add('table-active','bg-primary','bg-opacity-10');
+    document.getElementById('panel-post').classList.remove('d-none');
+    document.getElementById('selected-muni-name').textContent = name;
+    var hasPosts = false;
+    document.querySelectorAll('.geo-post-row').forEach(tr => {
+        var show = tr.getAttribute('data-muni-id') == id;
+        tr.classList.toggle('d-none', !show);
+        if (show) hasPosts = true;
+    });
+    document.getElementById('panel-suku').classList.add('d-none');
+}
+
+function selectPost(id, name) {
+    _selectedPostId = id;
+    document.querySelectorAll('.geo-post-row').forEach(tr => tr.classList.remove('table-active','bg-warning','bg-opacity-10'));
+    var row = document.getElementById('post-row-' + id);
+    if (row) row.classList.add('table-active','bg-warning','bg-opacity-10');
+    document.getElementById('panel-suku').classList.remove('d-none');
+    document.getElementById('selected-post-name').textContent = name;
+    var hasSukus = false;
+    document.querySelectorAll('.geo-suku-row').forEach(tr => {
+        var show = tr.getAttribute('data-post-id') == id;
+        tr.classList.toggle('d-none', !show);
+        if (show) hasSukus = true;
+    });
+}
+</script>
+{% endblock %}

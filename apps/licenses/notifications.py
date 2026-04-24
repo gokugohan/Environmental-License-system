@@ -85,7 +85,7 @@ def _send_async(subject, template_name, context, recipients):
 # ── Public notification functions ─────────────────────────────────────────────
 
 def notify_application_submitted(application):
-    """Notify all ANLA staff when a new application is submitted."""
+    """Notify all staff when a new application is submitted."""
     ss = _get_site_settings()
     if not ss.notify_staff_on_submit:
         return

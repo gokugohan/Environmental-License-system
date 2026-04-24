@@ -7,8 +7,9 @@ from apps.core.models import Municipality, AdministrativePost, Suku
 class User(AbstractUser):
     USER_TYPE_CHOICES = [
         ('applicant', _('Applicant')),
-        ('staff', _('ANLA Staff')),
+        ('staff', _('Staff')),
         ('inspector', _('Inspector')),
+        ('director', _('Director / Approver')),
         ('admin', _('Administrator')),
     ]
 
@@ -50,13 +51,20 @@ class User(AbstractUser):
         return self.user_type == 'applicant'
 
     def is_staff_member(self):
-        return self.user_type in ['staff', 'inspector', 'admin']
+        return self.user_type in ['staff', 'inspector', 'director', 'admin']
 
     def is_inspector(self):
         return self.user_type == 'inspector'
 
+    def is_director(self):
+        return self.user_type == 'director'
+
     def is_admin_user(self):
         return self.user_type == 'admin'
+
+    def can_approve(self):
+        """Director-level authority required for formal approve/reject/issue decisions."""
+        return self.user_type == 'director' or self.is_superuser
 
     def get_full_name_or_username(self):
         full_name = self.get_full_name()

@@ -195,9 +195,15 @@
                             {% endif %}
                             
                             {% if application.license_type.fee_amount == 0 or verified_paid >= application.license_type.fee_amount %}
+                            {% if can_approve %}
                             <a href="{% url 'licenses:issue_license' application.pk %}" class="btn btn-success btn-sm flex-grow-1 flex-md-grow-0 fw-bold shadow-sm">
                                 <i class="bi bi-award-fill me-1"></i>{% trans "Issue License" %}
                             </a>
+                            {% else %}
+                            <span class="btn btn-outline-secondary btn-sm flex-grow-1 flex-md-grow-0 disabled" title="{% trans 'Director authority required to issue license' %}">
+                                <i class="bi bi-lock me-1"></i>{% trans "Issue License" %}
+                            </span>
+                            {% endif %}
                             {% endif %}
                         {% endif %}
                         {% endif %}

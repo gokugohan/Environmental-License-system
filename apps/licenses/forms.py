@@ -89,7 +89,7 @@ class ApplicationDocumentForm(forms.ModelForm):
                     }
                 )
             # Extension check
-            _, ext = os.path.splitext(file.name)
+            _basename, ext = os.path.splitext(file.name)
             if ext.lower() not in _ALLOWED_EXTENSIONS:
                 raise forms.ValidationError(
                     _('File type "%(ext)s" is not permitted. '
@@ -109,13 +109,25 @@ class ApplicationReviewForm(forms.ModelForm):
             'comments': forms.Textarea(attrs={'rows': 4}),
         }
 
+    # Decisions that require Director / Competent Authority per Decree-Law 5/2011
+    DIRECTOR_ONLY_DECISIONS = {'approve', 'reject', 'issue_license'}
+
     def __init__(self, *args, **kwargs):
         self.application = kwargs.pop('application', None)
+        self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
         if self.application:
             from apps.licenses.workflow import get_allowed_decisions
             allowed = get_allowed_decisions(self.application)
-            # Filter choices to only those allowed by workflow
+
+            # Restrict approval decisions to Director / superuser only
+            user_can_approve = (
+                self.user is not None and
+                (self.user.is_superuser or self.user.user_type == 'director')
+            )
+            if not user_can_approve:
+                allowed = [d for d in allowed if d not in self.DIRECTOR_ONLY_DECISIONS]
+
             original_choices = ApplicationReview.DECISION_CHOICES
             self.fields['decision'].choices = [
                 choice for choice in original_choices if choice[0] in allowed
@@ -136,7 +148,7 @@ class InspectionForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         from apps.accounts.models import User
         self.fields['inspector'].queryset = User.objects.filter(
-            user_type__in=['inspector', 'staff', 'admin']
+            user_type__in=['inspector', 'staff', 'director']
         )
 
     def clean_scheduled_date(self):

@@ -1,0 +1,551 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+
+{% block title %}{% trans "License Types" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex justify-content-between align-items-end mb-4 pb-3 border-bottom">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb small mb-1">
+                    <li class="breadcrumb-item"><a href="{% url 'core:settings_landing' %}" class="text-decoration-none">{% trans "Admin Settings" %}</a></li>
+                    <li class="breadcrumb-item active">{% trans "License Types" %}</li>
+                </ol>
+            </nav>
+            <h2 class="fw-bold mb-1 fs-3"><i class="bi bi-file-earmark-check-fill me-2 text-primary"></i>{% trans "License Configuration" %}</h2>
+            <p class="text-muted small mb-0">{% trans "Manage license categories, types, application fees, processing times, and risk classifications." %}</p>
+        </div>
+        <a href="{% url 'licenses:staff_dashboard' %}" class="btn btn-outline-secondary btn-sm shadow-sm">
+            <i class="bi bi-arrow-left me-1"></i>{% trans "Dashboard" %}
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-3">
+            {% include 'core/_settings_nav.html' %}
+        </div>
+
+        <div class="col-lg-9">
+
+            <!-- Stats -->
+            <div class="row g-3 mb-4">
+                <div class="col-4">
+                    <div class="card border-0 shadow-sm text-center py-3">
+                        <div class="fs-2 fw-bold text-primary" id="stat-categories">{{ category_count }}</div>
+                        <div class="text-muted tiny-text fw-bold text-uppercase tracking-wider mt-1">{% trans "Categories" %}</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card border-0 shadow-sm text-center py-3">
+                        <div class="fs-2 fw-bold text-success" id="stat-active-types">{{ active_type_count }}</div>
+                        <div class="text-muted tiny-text fw-bold text-uppercase tracking-wider mt-1">{% trans "Active Types" %}</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card border-0 shadow-sm text-center py-3">
+                        <div class="fs-2 fw-bold text-muted" id="stat-total-types">{{ type_count }}</div>
+                        <div class="text-muted tiny-text fw-bold text-uppercase tracking-wider mt-1">{% trans "Total Types" %}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- License Categories panel -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom pt-3 px-4 pb-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-grid-1x2-fill text-primary me-2"></i>{% trans "License Categories" %}
+                        <span class="badge bg-light text-dark border ms-2 small" id="cat-count-badge">{{ category_count }}</span>
+                    </h5>
+                    <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="openCatCanvas()">
+                        <i class="bi bi-plus me-1"></i>{% trans "Add Category" %}
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height:380px;overflow-y:auto;">
+                        <table class="table table-hover mb-0" id="cat-table">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>{% trans "Code" %}</th>
+                                    <th>{% trans "Category" %}</th>
+                                    <th>{% trans "Icon" %}</th>
+                                    <th>{% trans "Types" %}</th>
+                                    <th>{% trans "Status" %}</th>
+                                    <th>{% trans "Order" %}</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cat-tbody">
+                                {% for cat in categories %}
+                                <tr id="cat-row-{{ cat.pk }}" class="cat-row cursor-pointer"
+                                    onclick="selectCategory({{ cat.pk }}, '{{ cat.name|escapejs }}')"
+                                    data-id="{{ cat.pk }}"
+                                    data-name="{{ cat.name|escapejs }}"
+                                    data-name-pt="{{ cat.name_pt|escapejs }}"
+                                    data-name-tet="{{ cat.name_tet|escapejs }}"
+                                    data-code="{{ cat.code }}"
+                                    data-icon="{{ cat.icon }}"
+                                    data-description="{{ cat.description|escapejs }}"
+                                    data-is-active="{{ cat.is_active|yesno:'true,false' }}"
+                                    data-order="{{ cat.order }}">
+                                    <td><code class="text-primary">{{ cat.code }}</code></td>
+                                    <td>
+                                        <div class="fw-semibold">{{ cat.name }}</div>
+                                        {% if cat.description %}<div class="tiny-text text-muted">{{ cat.description|truncatechars:60 }}</div>{% endif %}
+                                    </td>
+                                    <td><i class="bi {{ cat.icon }} text-primary fs-5"></i></td>
+                                    <td>
+                                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-20" id="cat-type-count-{{ cat.pk }}">
+                                            {{ cat.types.count }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if cat.is_active %}
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20">{% trans "Active" %}</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary border">{% trans "Inactive" %}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><span class="text-muted small">{{ cat.order }}</span></td>
+                                    <td class="text-end pe-3" onclick="event.stopPropagation()">
+                                        <button type="button" class="btn btn-link btn-sm text-primary py-0" onclick="editCategory({{ cat.pk }})"><i class="bi bi-pencil"></i></button>
+                                        <button type="button" class="btn btn-link btn-sm text-danger py-0" onclick="deleteCategory({{ cat.pk }}, '{{ cat.name|escapejs }}')"><i class="bi bi-trash"></i></button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr id="cat-empty"><td colspan="7" class="text-center text-muted py-4">{% trans "No categories yet." %}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- License Types panel (cascading) -->
+            <div class="card border-0 shadow-sm mb-4 d-none" id="panel-types">
+                <div class="card-header bg-white border-bottom pt-3 px-4 pb-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-file-earmark-check text-success me-2"></i>
+                        {% trans "Types in" %} <span id="selected-cat-name" class="text-primary"></span>
+                    </h5>
+                    <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="openTypeCanvas()">
+                        <i class="bi bi-plus me-1"></i>{% trans "Add Type" %}
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height:450px;overflow-y:auto;">
+                        <table class="table table-hover mb-0" id="type-table">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>{% trans "Code" %}</th>
+                                    <th>{% trans "Name" %}</th>
+                                    <th>{% trans "Fee (USD)" %}</th>
+                                    <th>{% trans "Risk" %}</th>
+                                    <th>{% trans "Days" %}</th>
+                                    <th>{% trans "Status" %}</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="type-tbody">
+                                {% for cat in categories %}
+                                {% for lt in cat.types.all %}
+                                <tr id="type-row-{{ lt.pk }}" class="type-row d-none"
+                                    data-cat-id="{{ cat.pk }}"
+                                    data-id="{{ lt.pk }}"
+                                    data-name="{{ lt.name|escapejs }}"
+                                    data-name-pt="{{ lt.name_pt|escapejs }}"
+                                    data-name-tet="{{ lt.name_tet|escapejs }}"
+                                    data-code="{{ lt.code }}"
+                                    data-description="{{ lt.description|escapejs }}"
+                                    data-risk="{{ lt.risk_level }}"
+                                    data-fee="{{ lt.fee_amount }}"
+                                    data-processing="{{ lt.processing_days }}"
+                                    data-validity="{{ lt.validity_years }}"
+                                    data-required-docs="{{ lt.required_documents|escapejs }}"
+                                    data-is-active="{{ lt.is_active|yesno:'true,false' }}"
+                                    data-category-id="{{ cat.pk }}">
+                                    <td><code class="text-success">{{ lt.code }}</code></td>
+                                    <td>
+                                        <div class="fw-semibold small">{{ lt.name }}</div>
+                                        {% if lt.description %}<div class="tiny-text text-muted">{{ lt.description|truncatechars:55 }}</div>{% endif %}
+                                    </td>
+                                    <td><span class="fw-semibold small">${{ lt.fee_amount }}</span></td>
+                                    <td>
+                                        <span class="badge bg-{{ lt.get_risk_badge }}-subtle text-{{ lt.get_risk_badge }} border border-{{ lt.get_risk_badge }}-subtle small">
+                                            {{ lt.get_risk_level_display }}
+                                        </span>
+                                    </td>
+                                    <td><span class="small text-muted">{{ lt.processing_days }}d</span></td>
+                                    <td>
+                                        {% if lt.is_active %}
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20">{% trans "Active" %}</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary border">{% trans "Inactive" %}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <button type="button" class="btn btn-link btn-sm text-primary py-0" onclick="editType({{ lt.pk }})"><i class="bi bi-pencil"></i></button>
+                                        <button type="button" class="btn btn-link btn-sm text-danger py-0" onclick="deleteType({{ lt.pk }}, '{{ lt.name|escapejs }}')"><i class="bi bi-trash"></i></button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ─── Category Offcanvas ──────────────────────────────────────────────────── -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="catOffcanvas" style="width:460px;">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title fw-bold" id="catOffcanvasTitle">{% trans "Add Category" %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="alert alert-danger d-none mb-3" id="cat-error"></div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Name (English)" %} <span class="text-danger">*</span></label>
+            <input type="text" id="cat-name" class="form-control">
+        </div>
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="form-label fw-semibold">{% trans "Name (Portuguese)" %}</label>
+                <input type="text" id="cat-name-pt" class="form-control">
+            </div>
+            <div class="col-6">
+                <label class="form-label fw-semibold">{% trans "Name (Tetum)" %}</label>
+                <input type="text" id="cat-name-tet" class="form-control">
+            </div>
+        </div>
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="form-label fw-semibold">{% trans "Code" %} <span class="text-danger">*</span></label>
+                <input type="text" id="cat-code" class="form-control" style="text-transform:uppercase" maxlength="20" placeholder="e.g. CONST">
+                <div class="form-text">{% trans "Unique short code." %}</div>
+            </div>
+            <div class="col-4">
+                <label class="form-label fw-semibold">{% trans "Display Order" %}</label>
+                <input type="number" id="cat-order" class="form-control" value="0" min="0">
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Bootstrap Icon Class" %}</label>
+            <div class="input-group">
+                <span class="input-group-text" id="cat-icon-preview"><i class="bi bi-file-earmark-check text-primary fs-5"></i></span>
+                <input type="text" id="cat-icon" class="form-control" value="bi-file-earmark-check" placeholder="bi-file-earmark-check">
+            </div>
+            <div class="form-text">{% trans "Any Bootstrap Icons class, e.g." %} <code>bi-tree</code>, <code>bi-building</code>, <code>bi-droplet</code></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Description" %}</label>
+            <textarea id="cat-description" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label d-flex align-items-center gap-2">
+                <input type="checkbox" id="cat-is-active" class="form-check-input" checked>
+                <span class="fw-semibold">{% trans "Active" %}</span>
+            </label>
+        </div>
+    </div>
+    <div class="border-top p-3 d-flex gap-2">
+        <button type="button" class="btn btn-primary flex-grow-1 fw-semibold" id="cat-save-btn" onclick="catSave()">
+            <i class="bi bi-check-circle me-1"></i>{% trans "Save Category" %}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">{% trans "Cancel" %}</button>
+    </div>
+</div>
+
+<!-- ─── License Type Offcanvas ─────────────────────────────────────────────── -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="typeOffcanvas" style="width:500px;">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title fw-bold" id="typeOffcanvasTitle">{% trans "Add License Type" %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="alert alert-danger d-none mb-3" id="type-error"></div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Category" %} <span class="text-danger">*</span></label>
+            <select id="type-category" class="form-select">
+                {% for cat in categories %}
+                <option value="{{ cat.pk }}">{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Name (English)" %} <span class="text-danger">*</span></label>
+            <input type="text" id="type-name" class="form-control">
+        </div>
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="form-label fw-semibold">{% trans "Name (Portuguese)" %}</label>
+                <input type="text" id="type-name-pt" class="form-control">
+            </div>
+            <div class="col-6">
+                <label class="form-label fw-semibold">{% trans "Name (Tetum)" %}</label>
+                <input type="text" id="type-name-tet" class="form-control">
+            </div>
+        </div>
+        <div class="row g-2 mb-3">
+            <div class="col-5">
+                <label class="form-label fw-semibold">{% trans "Code" %} <span class="text-danger">*</span></label>
+                <input type="text" id="type-code" class="form-control" style="text-transform:uppercase" maxlength="20" placeholder="e.g. SCP">
+            </div>
+            <div class="col-7">
+                <label class="form-label fw-semibold">{% trans "Risk Level" %}</label>
+                <select id="type-risk" class="form-select">
+                    {% for val, label in risk_levels %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="row g-2 mb-3">
+            <div class="col-4">
+                <label class="form-label fw-semibold">{% trans "Fee (USD)" %}</label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input type="number" id="type-fee" class="form-control" value="0" min="0" step="0.01">
+                </div>
+            </div>
+            <div class="col-4">
+                <label class="form-label fw-semibold">{% trans "Processing Days" %}</label>
+                <input type="number" id="type-processing" class="form-control" value="30" min="1">
+            </div>
+            <div class="col-4">
+                <label class="form-label fw-semibold">{% trans "Validity (Years)" %}</label>
+                <input type="number" id="type-validity" class="form-control" value="1" min="1">
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Description" %}</label>
+            <textarea id="type-description" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Required Documents" %} <span class="text-muted small fw-normal">({% trans "one per line" %})</span></label>
+            <textarea id="type-req-docs" class="form-control" rows="4" placeholder="e.g.&#10;Environmental Impact Assessment&#10;Site Plan&#10;Company Registration Certificate"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label d-flex align-items-center gap-2">
+                <input type="checkbox" id="type-is-active" class="form-check-input" checked>
+                <span class="fw-semibold">{% trans "Active (visible to applicants)" %}</span>
+            </label>
+        </div>
+    </div>
+    <div class="border-top p-3 d-flex gap-2">
+        <button type="button" class="btn btn-success flex-grow-1 fw-semibold" id="type-save-btn" onclick="typeSave()">
+            <i class="bi bi-check-circle me-1"></i>{% trans "Save License Type" %}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">{% trans "Cancel" %}</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.cursor-pointer { cursor: pointer; }
+.tiny-text { font-size: 0.72rem; }
+.tracking-wider { letter-spacing: 0.1em; }
+.cat-row.table-active { background: rgba(var(--bs-primary-rgb), 0.06); }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── shared ───────────────────────────────────────────────────────────────────
+function apiCall(url, method, body) {
+    var csrf = (document.querySelector('meta[name="csrf-token"]') || { content: '' }).content
+             || (document.querySelector('[name=csrfmiddlewaretoken]') || { value: '' }).value;
+    return fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+        body: body ? JSON.stringify(body) : undefined,
+    }).then(r => r.json());
+}
+
+// ── Category offcanvas ────────────────────────────────────────────────────────
+var _catCanvas = null, _editCatId = null;
+var _selectedCatId = null;
+
+function getCatCanvas() {
+    if (!_catCanvas) _catCanvas = new bootstrap.Offcanvas(document.getElementById('catOffcanvas'));
+    return _catCanvas;
+}
+function resetCatForm() {
+    _editCatId = null;
+    document.getElementById('catOffcanvasTitle').textContent = '{% trans "Add Category" %}';
+    document.getElementById('cat-error').classList.add('d-none');
+    ['cat-name','cat-name-pt','cat-name-tet','cat-code','cat-description'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('cat-icon').value = 'bi-file-earmark-check';
+    document.getElementById('cat-icon-preview').innerHTML = '<i class="bi bi-file-earmark-check text-primary fs-5"></i>';
+    document.getElementById('cat-order').value = '0';
+    document.getElementById('cat-is-active').checked = true;
+}
+function openCatCanvas() { resetCatForm(); getCatCanvas().show(); }
+function editCategory(id) {
+    resetCatForm();
+    _editCatId = id;
+    var row = document.getElementById('cat-row-' + id);
+    if (!row) return;
+    document.getElementById('catOffcanvasTitle').textContent = '{% trans "Edit Category" %}';
+    document.getElementById('cat-name').value = row.dataset.name || '';
+    document.getElementById('cat-name-pt').value = row.dataset.namePt || '';
+    document.getElementById('cat-name-tet').value = row.dataset.nameTet || '';
+    document.getElementById('cat-code').value = row.dataset.code || '';
+    document.getElementById('cat-icon').value = row.dataset.icon || 'bi-file-earmark-check';
+    document.getElementById('cat-icon-preview').innerHTML = '<i class="bi ' + (row.dataset.icon || 'bi-file-earmark-check') + ' text-primary fs-5"></i>';
+    document.getElementById('cat-description').value = row.dataset.description || '';
+    document.getElementById('cat-order').value = row.dataset.order || '0';
+    document.getElementById('cat-is-active').checked = row.dataset.isActive === 'true';
+    getCatCanvas().show();
+}
+
+// Live icon preview
+document.getElementById('cat-icon').addEventListener('input', function () {
+    document.getElementById('cat-icon-preview').innerHTML = '<i class="bi ' + (this.value.trim() || 'bi-file-earmark-check') + ' text-primary fs-5"></i>';
+});
+
+function catSave() {
+    var btn = document.getElementById('cat-save-btn');
+    var err = document.getElementById('cat-error');
+    err.classList.add('d-none'); btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>{% trans "Saving..." %}';
+    var payload = {
+        name:        document.getElementById('cat-name').value.trim(),
+        name_pt:     document.getElementById('cat-name-pt').value.trim(),
+        name_tet:    document.getElementById('cat-name-tet').value.trim(),
+        code:        document.getElementById('cat-code').value.trim().toUpperCase(),
+        icon:        document.getElementById('cat-icon').value.trim() || 'bi-file-earmark-check',
+        description: document.getElementById('cat-description').value.trim(),
+        order:       parseInt(document.getElementById('cat-order').value) || 0,
+        is_active:   document.getElementById('cat-is-active').checked,
+    };
+    var url = _editCatId
+        ? '{% url "core:license_category_update" 999 %}'.replace('999', _editCatId)
+        : '{% url "core:license_category_create" %}';
+    apiCall(url, 'POST', payload).then(data => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle me-1"></i>{% trans "Save Category" %}';
+        if (data.error) { err.textContent = data.error; err.classList.remove('d-none'); return; }
+        getCatCanvas().hide();
+        anlaToast('success', _editCatId ? '{% trans "Category updated" %}' : '{% trans "Category created" %}');
+        setTimeout(() => location.reload(), 800);
+    }).catch(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle me-1"></i>{% trans "Save Category" %}';
+        err.textContent = '{% trans "Network error" %}'; err.classList.remove('d-none');
+    });
+}
+function deleteCategory(id, name) {
+    if (!confirm('{% trans "Delete category" %} "' + name + '"? {% trans "All its license types must be removed first." %}')) return;
+    apiCall('{% url "core:license_category_delete" 999 %}'.replace('999', id), 'DELETE').then(data => {
+        if (data.error) { anlaToast('error', data.error); }
+        else { anlaToast('success', '{% trans "Category deleted" %}'); setTimeout(() => location.reload(), 700); }
+    });
+}
+
+// ── Cascading: select category → show types ───────────────────────────────────
+function selectCategory(id, name) {
+    _selectedCatId = id;
+    document.querySelectorAll('.cat-row').forEach(tr => tr.classList.remove('table-active'));
+    var row = document.getElementById('cat-row-' + id);
+    if (row) row.classList.add('table-active');
+    document.getElementById('panel-types').classList.remove('d-none');
+    document.getElementById('selected-cat-name').textContent = name;
+    document.querySelectorAll('.type-row').forEach(tr => {
+        tr.classList.toggle('d-none', tr.dataset.catId != id);
+    });
+    // Pre-select category in type form
+    var typeSelect = document.getElementById('type-category');
+    if (typeSelect) typeSelect.value = id;
+}
+
+// ── License Type offcanvas ────────────────────────────────────────────────────
+var _typeCanvas = null, _editTypeId = null;
+
+function getTypeCanvas() {
+    if (!_typeCanvas) _typeCanvas = new bootstrap.Offcanvas(document.getElementById('typeOffcanvas'));
+    return _typeCanvas;
+}
+function resetTypeForm() {
+    _editTypeId = null;
+    document.getElementById('typeOffcanvasTitle').textContent = '{% trans "Add License Type" %}';
+    document.getElementById('type-error').classList.add('d-none');
+    ['type-name','type-name-pt','type-name-tet','type-code','type-description','type-req-docs'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('type-risk').value = 'medium';
+    document.getElementById('type-fee').value = '0';
+    document.getElementById('type-processing').value = '30';
+    document.getElementById('type-validity').value = '1';
+    document.getElementById('type-is-active').checked = true;
+    if (_selectedCatId) document.getElementById('type-category').value = _selectedCatId;
+}
+function openTypeCanvas() { resetTypeForm(); getTypeCanvas().show(); }
+function editType(id) {
+    resetTypeForm();
+    _editTypeId = id;
+    var row = document.getElementById('type-row-' + id);
+    if (!row) return;
+    document.getElementById('typeOffcanvasTitle').textContent = '{% trans "Edit License Type" %}';
+    document.getElementById('type-name').value = row.dataset.name || '';
+    document.getElementById('type-name-pt').value = row.dataset.namePt || '';
+    document.getElementById('type-name-tet').value = row.dataset.nameTet || '';
+    document.getElementById('type-code').value = row.dataset.code || '';
+    document.getElementById('type-category').value = row.dataset.categoryId || row.dataset.catId;
+    document.getElementById('type-description').value = row.dataset.description || '';
+    document.getElementById('type-risk').value = row.dataset.risk || 'medium';
+    document.getElementById('type-fee').value = row.dataset.fee || '0';
+    document.getElementById('type-processing').value = row.dataset.processing || '30';
+    document.getElementById('type-validity').value = row.dataset.validity || '1';
+    document.getElementById('type-req-docs').value = row.dataset.requiredDocs || '';
+    document.getElementById('type-is-active').checked = row.dataset.isActive === 'true';
+    getTypeCanvas().show();
+}
+function typeSave() {
+    var btn = document.getElementById('type-save-btn');
+    var err = document.getElementById('type-error');
+    err.classList.add('d-none'); btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>{% trans "Saving..." %}';
+    var payload = {
+        category_id:       document.getElementById('type-category').value,
+        name:              document.getElementById('type-name').value.trim(),
+        name_pt:           document.getElementById('type-name-pt').value.trim(),
+        name_tet:          document.getElementById('type-name-tet').value.trim(),
+        code:              document.getElementById('type-code').value.trim().toUpperCase(),
+        description:       document.getElementById('type-description').value.trim(),
+        risk_level:        document.getElementById('type-risk').value,
+        fee_amount:        parseFloat(document.getElementById('type-fee').value) || 0,
+        processing_days:   parseInt(document.getElementById('type-processing').value) || 30,
+        validity_years:    parseInt(document.getElementById('type-validity').value) || 1,
+        required_documents: document.getElementById('type-req-docs').value.trim(),
+        is_active:         document.getElementById('type-is-active').checked,
+    };
+    var url = _editTypeId
+        ? '{% url "core:license_type_update" 999 %}'.replace('999', _editTypeId)
+        : '{% url "core:license_type_create" %}';
+    apiCall(url, 'POST', payload).then(data => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle me-1"></i>{% trans "Save License Type" %}';
+        if (data.error) { err.textContent = data.error; err.classList.remove('d-none'); return; }
+        getTypeCanvas().hide();
+        anlaToast('success', _editTypeId ? '{% trans "License type updated" %}' : '{% trans "License type created" %}');
+        setTimeout(() => location.reload(), 800);
+    }).catch(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle me-1"></i>{% trans "Save License Type" %}';
+        err.textContent = '{% trans "Network error" %}'; err.classList.remove('d-none');
+    });
+}
+function deleteType(id, name) {
+    if (!confirm('{% trans "Delete license type" %} "' + name + '"?')) return;
+    apiCall('{% url "core:license_type_delete" 999 %}'.replace('999', id), 'DELETE').then(data => {
+        if (data.error) { anlaToast('error', data.error); }
+        else { anlaToast('success', '{% trans "License type deleted" %}'); setTimeout(() => location.reload(), 700); }
+    });
+}
+</script>
+{% endblock %}

@@ -1,4 +1,4 @@
-/* ANLA Timor-Leste – Environmental Licensing System */
+/* ELMS – Environmental License Management System, Timor-Leste */
 
 document.addEventListener('DOMContentLoaded', function () {
 

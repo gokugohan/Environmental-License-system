@@ -75,7 +75,7 @@ The system includes a visual **Progress Stepper** at the top of every applicatio
 
 ---
 
-## 🛡️ For ANLA Staff & Administrators
+## 🛡️ For Staff & Administrators
 
 > [!CAUTION]
 > **Sequential Enforcement**: You cannot schedule inspections or open consultations until Step 1 (Screening) is completed. If you don't see these buttons, check if the project has been categorized yet.

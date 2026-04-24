@@ -27,12 +27,30 @@ from .workflow import can_transition, get_blocked_message
 
 
 def is_staff_member(user):
-    """Return True if the user has any staff-level role.
+    """Return True if the user can access internal staff areas and take workflow actions.
 
-    NOTE: Named is_staff_member (not is_staff) to avoid shadowing Django's
-    built-in AbstractUser.is_staff boolean field.
+    Includes director (approver) and admin (view-only on workflow, full settings access).
+    NOTE: Named is_staff_member (not is_staff) to avoid shadowing Django's is_staff boolean.
     """
-    return user.is_superuser or user.user_type in ['staff', 'inspector', 'admin']
+    return user.is_superuser or user.user_type in ['staff', 'inspector', 'director', 'admin']
+
+
+def is_workflow_user(user):
+    """Return True if the user can take operational workflow actions (screen, consult, inspect, etc.).
+
+    Admin is intentionally excluded — admin manages the system, not the workflow.
+    """
+    return user.is_superuser or user.user_type in ['staff', 'inspector', 'director']
+
+
+def can_approve(user):
+    """Return True if the user holds approval authority (Director / Competent Authority).
+
+    Only directors (and superusers) can formally approve, reject, or issue licenses
+    per Decree-Law 5/2011 — the competent authority must be a designated officer,
+    not a system administrator.
+    """
+    return user.is_superuser or user.user_type == 'director'
 
 
 @login_required
@@ -124,7 +142,7 @@ def staff_dashboard(request):
     active_apps = LicenseApplication.objects.filter(
         status__in=['submitted', 'screening', 'under_review', 'inspection_scheduled'],
         submitted_at__isnull=False
-    )
+    ).select_related('license_type')
     overdue_count = 0
     for app in active_apps:
         if app.sla_status == 'overdue':
@@ -244,18 +262,25 @@ def application_detail(request, pk):
     consultations = PublicConsultation.objects.filter(application=application).order_by('-consultation_start_date')
     eia_tor = EIATermsOfReference.objects.filter(application=application).first()
     payments = Payment.objects.filter(application=application).order_by('-payment_date')
-    total_paid = payments.aggregate(total=Sum('amount'))['total'] or 0
-    verified_paid = payments.filter(status='verified').aggregate(total=Sum('amount'))['total'] or 0
-    active_paid = payments.exclude(status='rejected').aggregate(total=Sum('amount'))['total'] or 0
+    from django.db.models import Case, When, DecimalField as _Dec
+    _payment_totals = payments.aggregate(
+        total=Sum('amount'),
+        verified=Sum(Case(When(status='verified', then='amount'), output_field=_Dec())),
+        active=Sum(Case(When(status='rejected', then=None), default='amount', output_field=_Dec())),
+    )
+    total_paid = _payment_totals['total'] or 0
+    verified_paid = _payment_totals['verified'] or 0
+    active_paid = _payment_totals['active'] or 0
 
     context = {
         'application': application,
         'reviews': reviews,
-        'global_latest_review': application.reviews.first(),
+        'global_latest_review': reviews.first(),
         'inspections': inspections,
         'issued_license': issued_license,
         'doc_form': doc_form,
-        'is_staff': is_staff_member(request.user),
+        'is_staff': is_workflow_user(request.user),
+        'can_approve': can_approve(request.user),
         'audit_logs': audit_logs,
         'response_form': response_form,
         # Phase 1 & 2
@@ -331,7 +356,7 @@ def submit_application(request, pk):
     )
     notify_application_submitted(application)
     messages.success(request, _(
-        'Application %(num)s submitted successfully. ANLA will review your application.'
+        'Application %(num)s submitted successfully. staff will review your application.'
     ) % {'num': application.application_number})
     return redirect('licenses:application_detail', pk=pk)
 
@@ -364,26 +389,39 @@ def delete_document(request, pk, doc_pk):
 
 @login_required
 def staff_review(request, pk):
-    if not is_staff_member(request.user):
+    if not is_workflow_user(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
     application = get_object_or_404(LicenseApplication, pk=pk)
 
     # ── LEGAL GATE: Enforce Decree-Law 5/2011 Payment Verification ──────────────────
-    # Block access to the review form entirely if payment is not verified.
+    is_payment_blocked = False
     if application.license_type.fee_amount > 0 and application.status not in ['draft', 'approved', 'license_issued', 'rejected']:
         from django.db.models import Sum
         verified_paid = application.payments.filter(status='verified').aggregate(total=Sum('amount'))['total'] or 0
         if verified_paid < application.license_type.fee_amount:
-            messages.error(
-                request, 
-                _('Regulatory Block: This application requires an administrative fee. Technical review cannot be accessed until the payment is verified.')
-            )
-            return redirect('licenses:application_detail', pk=pk)
-        form = ApplicationReviewForm(request.POST, application=application)
+            is_payment_blocked = True
+            if request.method == 'POST':
+                messages.error(
+                    request,
+                    _('Regulatory Block: This application requires an administrative fee. Technical review cannot be accessed until the payment is verified.')
+                )
+                return redirect('licenses:application_detail', pk=pk)
+
+    if request.method == 'POST':
+        form = ApplicationReviewForm(request.POST, application=application, user=request.user)
         if form.is_valid():
             decision = form.cleaned_data['decision']
+
+            # ── Authority gate: approve/reject/issue_license require Director role ──
+            APPROVAL_DECISIONS = {'approve', 'reject', 'issue_license'}
+            if decision in APPROVAL_DECISIONS and not can_approve(request.user):
+                messages.error(
+                    request,
+                    _('Authority required: Only a Director / Competent Authority can formally approve, reject, or issue licenses (Decree-Law 5/2011).')
+                )
+                return redirect('licenses:application_detail', pk=pk)
 
             # ── Workflow guard: block illegal transitions ──────────────────────
             if not can_transition(application, decision):
@@ -418,11 +456,11 @@ def staff_review(request, pk):
             )
 
             messages.success(request, _('Review submitted and status updated.'))
-            
+
             # UX Improvement: If staff chose "Begin Screening", take them directly to the Screening Form
             if decision == 'begin_screening':
                 return redirect('licenses:project_screening', pk=pk)
-                
+
             return redirect('licenses:application_detail', pk=pk)
     else:
         # Pre-select decision if provided in URL (e.g. ?decision=conclude_consultation)
@@ -430,34 +468,21 @@ def staff_review(request, pk):
         pre_decision = request.GET.get('decision')
         if pre_decision:
             initial['decision'] = pre_decision
-            
-        form = ApplicationReviewForm(application=application, initial=initial)
 
-    # Check for payment block for template feedback
-    is_payment_blocked = False
-    if application.license_type.fee_amount > 0 and application.status not in ['draft', 'approved', 'license_issued', 'rejected']:
-        from django.db.models import Sum
-        verified_paid = application.payments.filter(status='verified').aggregate(total=Sum('amount'))['total'] or 0
-        if verified_paid < application.license_type.fee_amount:
-            is_payment_blocked = True
-
-    # Assign reviewer if just submitted
-    if application.status == 'submitted':
-        application.status = 'under_review'
-        application.assigned_reviewer = request.user
-        application.save()
+        form = ApplicationReviewForm(application=application, initial=initial, user=request.user)
 
     context = {
         'application': application,
         'form': form,
         'is_payment_blocked': is_payment_blocked,
+        'can_approve': can_approve(request.user),
     }
     return render(request, 'licenses/staff_review.html', context)
 
 
 @login_required
 def schedule_inspection(request, pk):
-    if not is_staff_member(request.user):
+    if not is_workflow_user(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -491,7 +516,7 @@ def schedule_inspection(request, pk):
 
 @login_required
 def reschedule_inspection(request, inspection_pk):
-    if not is_staff_member(request.user):
+    if not is_workflow_user(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -563,8 +588,8 @@ def submit_inspection_report(request, inspection_pk):
 
 @login_required
 def issue_license(request, pk):
-    if not is_staff_member(request.user):
-        messages.error(request, _('Permission denied.'))
+    if not can_approve(request.user):
+        messages.error(request, _('Authority required: Only a Director / Competent Authority can issue licenses (Decree-Law 5/2011).'))
         return redirect('licenses:dashboard')
 
     application = get_object_or_404(
@@ -822,12 +847,12 @@ def map_view(request):
 
     if is_staff_member(request.user):
         applications = LicenseApplication.objects.select_related(
-            'license_type', 'license_type__category', 'applicant',
+            'license_type', 'license_type__category', 'applicant', 'municipality',
         ).exclude(latitude=None).exclude(longitude=None)
     else:
         applications = LicenseApplication.objects.filter(
             applicant=request.user
-        ).select_related('license_type').exclude(latitude=None).exclude(longitude=None)
+        ).select_related('license_type', 'municipality').exclude(latitude=None).exclude(longitude=None)
 
     import json
     features = []
@@ -879,9 +904,9 @@ def applications_geojson(request):
         return JsonResponse({'error': 'unauthorized'}, status=401)
 
     if is_staff_member(request.user):
-        qs = LicenseApplication.objects.select_related('license_type', 'applicant')
+        qs = LicenseApplication.objects.select_related('license_type', 'applicant', 'municipality')
     else:
-        qs = LicenseApplication.objects.filter(applicant=request.user).select_related('license_type')
+        qs = LicenseApplication.objects.filter(applicant=request.user).select_related('license_type', 'municipality')
 
     qs = qs.exclude(latitude=None).exclude(longitude=None)
 
@@ -903,7 +928,7 @@ def applications_geojson(request):
 
 @login_required
 def revoke_license(request, pk):
-    if not is_staff_member(request.user):
+    if not can_approve(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -936,7 +961,7 @@ def revoke_license(request, pk):
 
 @login_required
 def renew_license(request, pk):
-    if not is_staff_member(request.user):
+    if not can_approve(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -1038,7 +1063,7 @@ def preview_license_number_format(request):
 @login_required
 def project_screening(request, pk):
     """Staff performs environmental category screening (A/B/C)."""
-    if not is_staff_member(request.user):
+    if not is_workflow_user(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -1088,7 +1113,7 @@ def project_screening(request, pk):
 @login_required
 def issue_eia_tor(request, pk):
     """Staff issues EIA Terms of Reference."""
-    if not is_staff_member(request.user):
+    if not is_workflow_user(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -1126,7 +1151,7 @@ def issue_eia_tor(request, pk):
 @login_required
 def create_consultation(request, pk):
     """Staff creates a public consultation for an application."""
-    if not is_staff_member(request.user):
+    if not is_workflow_user(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -1213,7 +1238,7 @@ def public_consultation_detail(request, pk):
 @login_required
 def record_payment(request, pk):
     """Staff records a payment against an application."""
-    if not is_staff_member(request.user):
+    if not is_workflow_user(request.user):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -1345,8 +1370,14 @@ def analytics_dashboard(request):
         submitted_at__isnull=False
     ).select_related('license_type', 'assigned_reviewer')
     
-    overdue_apps = [a for a in active_apps if a.sla_status == 'overdue']
-    approaching_apps = [a for a in active_apps if a.sla_status == 'approaching']
+    overdue_apps = []
+    approaching_apps = []
+    for a in active_apps:
+        sla = a.sla_status
+        if sla == 'overdue':
+            overdue_apps.append(a)
+        elif sla == 'approaching':
+            approaching_apps.append(a)
 
     return render(request, 'licenses/reports.html', {
         'financials': financials,

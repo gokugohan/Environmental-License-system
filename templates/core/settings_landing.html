@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+
+{% block title %}{% trans "Admin Settings" %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex justify-content-between align-items-end mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-1 fs-3"><i class="bi bi-sliders2 me-2 text-success"></i>{% trans "Admin Settings" %}</h2>
+            <p class="text-muted small mb-0">{% trans "Configure site appearance, license types, geographic data, and system users." %}</p>
+        </div>
+        <a href="{% url 'licenses:staff_dashboard' %}" class="btn btn-outline-secondary btn-sm shadow-sm">
+            <i class="bi bi-arrow-left me-1"></i>{% trans "Dashboard" %}
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Site Configuration -->
+        <div class="col-md-6">
+            <a href="{% url 'core:settings_site' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 settings-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="settings-icon bg-success bg-opacity-10 text-success">
+                                <i class="bi bi-gear-fill fs-4"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="fw-bold mb-1 text-dark">{% trans "Site Configuration" %}</h5>
+                                <p class="text-muted small mb-3">{% trans "Branding, contact details, email notifications, map defaults, page content, and SEO metadata." %}</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge bg-light text-dark border">{% trans "General" %}</span>
+                                    <span class="badge bg-light text-dark border">{% trans "Branding" %}</span>
+                                    <span class="badge bg-light text-dark border">{% trans "Email" %}</span>
+                                    <span class="badge bg-light text-dark border">{% trans "Map" %}</span>
+                                    <span class="badge bg-light text-dark border">{% trans "SEO" %}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0 px-4 pb-3 pt-0">
+                        <span class="text-success small fw-semibold">{% trans "Configure" %} <i class="bi bi-arrow-right ms-1"></i></span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- License Types -->
+        <div class="col-md-6">
+            <a href="{% url 'core:settings_licenses' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 settings-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="settings-icon bg-primary bg-opacity-10 text-primary">
+                                <i class="bi bi-file-earmark-check-fill fs-4"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="fw-bold mb-1 text-dark">{% trans "License Types" %}</h5>
+                                <p class="text-muted small mb-3">{% trans "Manage license categories, types, application fees, processing times, and risk classifications." %}</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-20">{{ category_count }} {% trans "Categories" %}</span>
+                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-20">{{ type_count }} {% trans "Active Types" %}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0 px-4 pb-3 pt-0">
+                        <span class="text-primary small fw-semibold">{% trans "Configure" %} <i class="bi bi-arrow-right ms-1"></i></span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Geography -->
+        <div class="col-md-6">
+            <a href="{% url 'core:settings_geography' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 settings-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="settings-icon bg-warning bg-opacity-10 text-warning">
+                                <i class="bi bi-geo-alt-fill fs-4"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="fw-bold mb-1 text-dark">{% trans "Geography" %}</h5>
+                                <p class="text-muted small mb-3">{% trans "Manage the hierarchical geographic reference data: Municipalities, Administrative Posts, and Sukus." %}</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20">{{ muni_count }} {% trans "Municipalities" %}</span>
+                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-20">{{ post_count }} {% trans "Posts" %}</span>
+                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-20">{{ suku_count }} {% trans "Sukus" %}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0 px-4 pb-3 pt-0">
+                        <span class="text-warning small fw-semibold">{% trans "Configure" %} <i class="bi bi-arrow-right ms-1"></i></span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Users -->
+        <div class="col-md-6">
+            <a href="{% url 'core:settings_users' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 settings-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="settings-icon bg-info bg-opacity-10 text-info">
+                                <i class="bi bi-people-fill fs-4"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="fw-bold mb-1 text-dark">{% trans "User Management" %}</h5>
+                                <p class="text-muted small mb-3">{% trans "Create and manage system accounts for applicants, staff, inspectors, and administrators." %}</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-20">{{ user_count }} {% trans "Total Users" %}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0 px-4 pb-3 pt-0">
+                        <span class="text-info small fw-semibold">{% trans "Manage" %} <i class="bi bi-arrow-right ms-1"></i></span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Quick links row -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body px-4 py-3">
+                    <span class="text-muted small fw-semibold me-3">{% trans "Quick Links:" %}</span>
+                    <a href="{% url 'licenses:license_number_formats' %}" class="btn btn-outline-secondary btn-sm me-2">
+                        <i class="bi bi-hash me-1"></i>{% trans "Number Formats" %}
+                    </a>
+                    <a href="{% url 'admin:index' %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-shield-lock me-1"></i>{% trans "Django Admin" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.settings-card {
+    transition: transform 0.15s, box-shadow 0.15s;
+    cursor: pointer;
+}
+.settings-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.10) !important;
+}
+.settings-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+</style>
+{% endblock %}

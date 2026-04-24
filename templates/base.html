@@ -179,14 +179,22 @@
                                 <i class="bi bi-person me-2"></i>{% trans "My Profile" %}
                             </a></li>
                             {% if user.user_type == 'admin' or user.is_superuser %}
-                            <li><a class="dropdown-item py-2" href="{% url 'core:settings' %}">
-                                <i class="bi bi-gear me-2"></i>{% trans "Site Settings" %}
+                            <li><h6 class="dropdown-header small text-uppercase opacity-50 mt-1">{% trans "Administration" %}</h6></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'core:settings_site' %}">
+                                <i class="bi bi-gear me-2"></i>{% trans "Site Configuration" %}
                             </a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'licenses:license_number_formats' %}">
-                                <i class="bi bi-hash me-2"></i>{% trans "License Formats" %}
+                            <li><a class="dropdown-item py-2" href="{% url 'core:settings_licenses' %}">
+                                <i class="bi bi-file-earmark-check me-2"></i>{% trans "License Types" %}
                             </a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'admin:index' %}">
-                                <i class="bi bi-shield-lock me-2"></i>{% trans "Admin Panel" %}
+                            <li><a class="dropdown-item py-2" href="{% url 'core:settings_geography' %}">
+                                <i class="bi bi-geo-alt me-2"></i>{% trans "Geography" %}
+                            </a></li>
+                            <li><a class="dropdown-item py-2" href="{% url 'core:settings_users' %}">
+                                <i class="bi bi-people me-2"></i>{% trans "Users" %}
+                            </a></li>
+                            <li><hr class="dropdown-divider opacity-10"></li>
+                            <li><a class="dropdown-item py-2 text-muted" href="{% url 'admin:index' %}">
+                                <i class="bi bi-shield-lock me-2"></i>{% trans "Django Admin" %}
                             </a></li>
                             {% endif %}
                             <li><hr class="dropdown-divider opacity-10"></li>
@@ -285,7 +293,7 @@
         window.MAP_ZOOM = {{ site_settings.default_map_zoom }};
 
         /* ── Global SweetAlert2 helpers ─────────────────────────────── */
-        const ANLA_Toast = Swal.mixin({
+        const ELMS_Toast = Swal.mixin({
             toast: true, position: 'top-end',
             showConfirmButton: false, timer: 3500, timerProgressBar: true,
             didOpen: function(t) {
@@ -293,7 +301,7 @@
                 t.addEventListener('mouseleave', Swal.resumeTimer);
             }
         });
-        function anlaToast(icon, title) { ANLA_Toast.fire({ icon, title }); }
+        function anlaToast(icon, title) { ELMS_Toast.fire({ icon, title }); }
 
         function anlaConfirm(opts) {
             /* Returns Promise<boolean> */

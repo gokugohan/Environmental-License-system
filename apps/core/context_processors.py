@@ -1,4 +1,5 @@
 from django.urls import resolve, Resolver404
+from django.core.cache import cache
 from .models import SiteSettings
 
 def site_settings(request):
@@ -33,7 +34,12 @@ def site_settings(request):
         'tet': translate_url(request.path, 'tet'),
     }
 
+    settings_obj = cache.get('site_settings')
+    if settings_obj is None:
+        settings_obj = SiteSettings.get()
+        cache.set('site_settings', settings_obj, timeout=300)
+
     return {
-        'site_settings': SiteSettings.get(),
+        'site_settings': settings_obj,
         'translated_links': translated_links,
     }

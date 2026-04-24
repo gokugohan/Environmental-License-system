@@ -485,6 +485,7 @@ class ApplicationAuditLog(models.Model):
         ('edited', _('Application Edited')),
         ('submitted', _('Application Submitted')),
         ('status_changed', _('Status Changed')),
+        ('status_change', _('Status Changed')),
         ('review_added', _('Review Added')),
         ('document_uploaded', _('Document Uploaded')),
         ('document_deleted', _('Document Deleted')),
@@ -492,7 +493,13 @@ class ApplicationAuditLog(models.Model):
         ('inspection_scheduled', _('Inspection Scheduled')),
         ('inspection_completed', _('Inspection Completed')),
         ('license_issued', _('License Issued')),
+        ('license_revoked', _('License Revoked')),
+        ('license_renewed', _('License Renewed')),
         ('resubmitted', _('Application Resubmitted')),
+        ('eia_tor_issued', _('EIA Terms of Reference Issued')),
+        ('payment_recorded', _('Payment Recorded')),
+        ('payment_verified', _('Payment Verified')),
+        ('payment_rejected', _('Payment Rejected')),
     ]
 
     application = models.ForeignKey(
@@ -914,7 +921,7 @@ class PublicComment(models.Model):
 
 class EIATermsOfReference(models.Model):
     """
-    Terms of Reference issued by ANLA after screening, per MD 46/2017.
+    Terms of Reference issued by ELMS after screening, per MD 46/2017.
     Defines what the EIA study must cover.
     """
     application = models.OneToOneField(
