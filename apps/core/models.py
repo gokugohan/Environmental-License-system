@@ -279,7 +279,7 @@ class SiteSettings(models.Model):
 
 class Municipality(models.Model):
     name = models.CharField(max_length=100, verbose_name=_('Name'))
-    code = models.CharField(max_length=20, unique=True, verbose_name=_('Code'))
+    code = models.CharField(max_length=100, unique=True, verbose_name=_('Code'))
 
     class Meta:
         verbose_name = _('Municipality')
@@ -293,7 +293,7 @@ class Municipality(models.Model):
 class AdministrativePost(models.Model):
     municipality = models.ForeignKey(Municipality, on_delete=models.CASCADE, related_name='posts', verbose_name=_('Municipality'))
     name = models.CharField(max_length=100, verbose_name=_('Name'))
-    code = models.CharField(max_length=20, unique=True, verbose_name=_('Code'))
+    code = models.CharField(max_length=100, unique=True, verbose_name=_('Code'))
 
     class Meta:
         verbose_name = _('Administrative Post')
@@ -307,7 +307,7 @@ class AdministrativePost(models.Model):
 class Suku(models.Model):
     administrative_post = models.ForeignKey(AdministrativePost, on_delete=models.CASCADE, related_name='sukus', verbose_name=_('Administrative Post'))
     name = models.CharField(max_length=100, verbose_name=_('Name'))
-    code = models.CharField(max_length=20, unique=True, verbose_name=_('Code'))
+    code = models.CharField(max_length=100, unique=True, verbose_name=_('Code'))
 
     class Meta:
         verbose_name = _('Suku')
