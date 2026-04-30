@@ -4,14 +4,13 @@ import environ
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-env = environ.Env(
-    DEBUG=(bool, True),
-    # ALLOWED_HOSTS=(list, ['localhost', '127.0.0.1']),
-)
-
 env_file = BASE_DIR / '.env'
 if env_file.exists():
     environ.Env.read_env(env_file)
+
+env = environ.Env(
+    DEBUG=(bool, True),
+)
 
 SECRET_KEY = env('SECRET_KEY')
 # DEBUG = env('DEBUG', default=False)
@@ -88,13 +87,18 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-import dj_database_url
+if os.environ.get('DATABASE_URL'):
+    DATABASES = {
+        'default': env.db()
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db_els_fixed.sqlite3',
+        }
+    }
 
-DATABASES = {
-    'default': dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db_els_fixed.sqlite3'}"
-    )
-}
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
