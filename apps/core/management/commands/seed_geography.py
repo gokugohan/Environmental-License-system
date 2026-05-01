@@ -5,10 +5,7 @@ class Command(BaseCommand):
     help = 'Seeds Timor-Leste administrative geography (Municipalities, Posts, Sukus)'
 
     def handle(self, *args, **options):
-        self.stdout.write('Cleaning up old geography data...')
-        Suku.objects.all().delete()
-        AdministrativePost.objects.all().delete()
-        Municipality.objects.all().delete()
+        self.stdout.write('Checking geography data...')
         
         self.stdout.write('Seeding geography data...')
         
