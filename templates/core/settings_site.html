@@ -100,6 +100,38 @@
                                         {% render_field form.site_short_name class="form-control" %}
                                     </div>
                                     <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Portal Logo" %}</label>
+                                        <div class="d-flex align-items-center gap-3 p-3 border rounded bg-light">
+                                            <div class="bg-white p-2 border rounded d-flex align-items-center justify-content-center" style="width:120px;height:60px;overflow:hidden;">
+                                                {% if site_settings.logo %}
+                                                <img src="{{ site_settings.logo.url }}" alt="Logo" style="max-width:100%;max-height:100%;object-fit:contain;">
+                                                {% else %}
+                                                <i class="bi bi-image text-muted opacity-25 fs-2"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                {% render_field form.logo class="form-control form-control-sm" %}
+                                                <div class="tiny-text text-muted mt-1">{% trans "PNG recommended, max 200×60px" %}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">{% trans "Browser Favicon" %}</label>
+                                        <div class="d-flex align-items-center gap-3 p-3 border rounded bg-light">
+                                            <div class="bg-white p-2 border rounded d-flex align-items-center justify-content-center" style="width:60px;height:60px;overflow:hidden;">
+                                                {% if site_settings.favicon %}
+                                                <img src="{{ site_settings.favicon.url }}" alt="Favicon" style="max-width:32px;max-height:32px;object-fit:contain;">
+                                                {% else %}
+                                                <i class="bi bi-app-indicator text-muted opacity-25 fs-2"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                {% render_field form.favicon class="form-control form-control-sm" %}
+                                                <div class="tiny-text text-muted mt-1">{% trans "PNG, 32×32px" %}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
                                         <label class="form-label fw-semibold">{% trans "Site Name (Portuguese)" %}</label>
                                         {% render_field form.site_name_pt class="form-control" %}
                                     </div>
@@ -160,26 +192,11 @@
                             </div>
                             <div class="card-body p-4">
                                 <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label fw-semibold">{% trans "Logo" %}</label>
-                                        {% if site_settings.logo %}
-                                        <div class="mb-2">
-                                            <img src="{{ site_settings.logo.url }}" alt="Logo" class="img-thumbnail" style="max-height:60px;">
-                                            <small class="text-muted d-block mt-1">{% trans "Current logo" %}</small>
+                                    <div class="col-12">
+                                        <div class="alert alert-info border-0 small mb-0">
+                                            <i class="bi bi-info-circle me-2"></i>
+                                            {% trans "Logo and Favicon can now be managed in the General tab." %}
                                         </div>
-                                        {% endif %}
-                                        {% render_field form.logo class="form-control" %}
-                                        <div class="form-text">{% trans "PNG recommended, max 200×60px" %}</div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label fw-semibold">{% trans "Favicon" %}</label>
-                                        {% if site_settings.favicon %}
-                                        <div class="mb-2">
-                                            <img src="{{ site_settings.favicon.url }}" alt="Favicon" class="img-thumbnail" style="max-height:32px;">
-                                        </div>
-                                        {% endif %}
-                                        {% render_field form.favicon class="form-control" %}
-                                        <div class="form-text">{% trans "PNG, 32×32px" %}</div>
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label fw-semibold">{% trans "Primary Color" %}</label>

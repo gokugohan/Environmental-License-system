@@ -7,6 +7,14 @@ class SiteSettingsForm(forms.ModelForm):
     class Meta:
         model = SiteSettings
         exclude = []
+        labels = {
+            'logo': _('Portal Logo'),
+            'favicon': _('Browser Favicon'),
+        }
+        help_texts = {
+            'logo': _('Recommended: PNG, 200×60px'),
+            'favicon': _('Recommended: PNG, 32×32px'),
+        }
         widgets = {
             'primary_color':       forms.TextInput(attrs={'type': 'color', 'class': 'form-control form-control-color'}),
             'secondary_color':     forms.TextInput(attrs={'type': 'color', 'class': 'form-control form-control-color'}),
