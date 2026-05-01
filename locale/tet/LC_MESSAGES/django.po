@@ -1558,3 +1558,72 @@ msgstr "Edita Dossier"
 msgid "Review threads are closed because the application is no longer awaiting additional information."
 msgstr "Tópiku revizaun taka ona tanba pedidu la hein ona informasaun adisionál."
 
+
+msgid "Official Regulatory Pathway Finder"
+msgstr "Buka-fatin Ofisiál ba Dalan Regulamentár"
+
+msgid "To begin your official environmental licensing process, please identify your project industry and activity scale below."
+msgstr "Atu hahú ita-nia prosesu ofisiál lisensiamentu ambientál, favór identifika ita-nia indústria projetu nian no eskala atividade iha okos."
+
+msgid "Standard Operation"
+msgstr "Operasaun Padroun"
+
+msgid "Major Project"
+msgstr "Projetu Eskala Boot"
+
+msgid "Regulatory Ledger"
+msgstr "Livru Rejistu Regulamentár"
+
+msgid "Official categorization of environmental risks and licensing pathways"
+msgstr "Klasifikasaun ofisiál ba risku ambientál no dalan lisensiamentu"
+
+msgid "Search specific keyword..."
+msgstr "Buka liafuan-xave espesífiku..."
+
+msgid "Regulatory Sector"
+msgstr "Setór Regulamentár"
+
+msgid "License Identification"
+msgstr "Identifikasaun Lisensa"
+
+msgid "Risk Classification"
+msgstr "Klasifikasaun Risku"
+
+msgid "Engagement"
+msgstr "Envolvimentu"
+
+msgid "Sector"
+msgstr "Setór"
+
+msgid "Proceed"
+msgstr "Kontinua"
+
+msgid "A standardized 4-step compliance pipeline"
+msgstr "Dalan konformidade padronizadu ho etapa 4"
+
+msgid "Selection of project scope and environmental category."
+msgstr "Hili kbiit projetu nian no kategoria ambientál."
+
+msgid "Upload of EIR, EMP, and official project proposals."
+msgstr "Karega RAA, PGA, no proposta ofisiál projetu nian."
+
+msgid "Inspection"
+msgstr "Inspeksaun"
+
+msgid "Site analysis and verification by official inspectors."
+msgstr "Análize fatin no verifikasaun husi inspetór ofisiál sira."
+
+msgid "Issuance of the official secure Environmental License."
+msgstr "Emisaun Lisensa Ambientál ofisiál ne'ebé seguru."
+
+msgid "Administration"
+msgstr "Administrasaun"
+
+msgid "Site Configuration"
+msgstr "Konfigurasaun Site"
+
+msgid "Geography"
+msgstr "Jeografia"
+
+msgid "Django Admin"
+msgstr "Administrasaun Django"

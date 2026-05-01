@@ -1442,3 +1442,72 @@ msgstr "Deixe as datas vazias para manter o registo aberto indefinidamente (desd
 
 msgid "Registration is currently closed."
 msgstr "O registo está atualmente fechado."
+
+msgid "Official Regulatory Pathway Finder"
+msgstr "Localizador Oficial do Percurso Regulamentar"
+
+msgid "To begin your official environmental licensing process, please identify your project industry and activity scale below."
+msgstr "Para iniciar o seu processo oficial de licenciamento ambiental, identifique abaixo o setor do seu projeto e a escala da atividade."
+
+msgid "Standard Operation"
+msgstr "Operação Padrão"
+
+msgid "Major Project"
+msgstr "Projeto de Grande Escala"
+
+msgid "Regulatory Ledger"
+msgstr "Livro de Registos Regulamentares"
+
+msgid "Official categorization of environmental risks and licensing pathways"
+msgstr "Categorização oficial de riscos ambientais e percursos de licenciamento"
+
+msgid "Search specific keyword..."
+msgstr "Pesquisar palavra-chave específica..."
+
+msgid "Regulatory Sector"
+msgstr "Setor Regulamentar"
+
+msgid "License Identification"
+msgstr "Identificação da Licença"
+
+msgid "Risk Classification"
+msgstr "Classificação de Risco"
+
+msgid "Engagement"
+msgstr "Envolvimento"
+
+msgid "Sector"
+msgstr "Setor"
+
+msgid "Proceed"
+msgstr "Prosseguir"
+
+msgid "A standardized 4-step compliance pipeline"
+msgstr "Um fluxo de conformidade padronizado de 4 etapas"
+
+msgid "Selection of project scope and environmental category."
+msgstr "Seleção do âmbito do projeto e categoria ambiental."
+
+msgid "Upload of EIR, EMP, and official project proposals."
+msgstr "Carregamento de RAA, PGA e propostas oficiais do projeto."
+
+msgid "Inspection"
+msgstr "Inspeção"
+
+msgid "Site analysis and verification by official inspectors."
+msgstr "Análise do local e verificação por inspetores oficiais."
+
+msgid "Issuance of the official secure Environmental License."
+msgstr "Emissão da Licença Ambiental oficial segura."
+
+msgid "Administration"
+msgstr "Administração"
+
+msgid "Site Configuration"
+msgstr "Configuração do Site"
+
+msgid "Geography"
+msgstr "Geografia"
+
+msgid "Django Admin"
+msgstr "Administração Django"
