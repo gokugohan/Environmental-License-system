@@ -1,13 +1,10 @@
-{% extends 'base.html' %}
+{% extends 'base_auth.html' %}
 {% load i18n widget_tweaks %}
 
 {% block title %}{% trans "Login" %}{% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row justify-content-center">
-        <div class="col-md-5 col-lg-4">
-            <div class="card border-0 shadow-sm mt-3">
+            <div class="card border-0 shadow-sm">
                 <div class="card-body p-4 p-lg-5">
                     <div class="text-center mb-4">
                         <div class="els-icon-circle mx-auto mb-3" style="width:60px;height:60px;">
@@ -55,7 +52,4 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
 {% endblock %}

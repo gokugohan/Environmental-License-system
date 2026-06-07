@@ -1,0 +1,78 @@
+{% load i18n %}
+{% include 'licenses/_per_page.html' with target='#ledger-region' filters='#ledger-filters' %}
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th class="px-4">{% trans "Ref #" %}</th>
+                <th>{% trans "Project Identity" %}</th>
+                <th>{% trans "Applicant / Entity" %}</th>
+                <th>{% trans "Taxonomy" %}</th>
+                <th>{% trans "Location" %}</th>
+                <th>{% trans "Workflow Status" %}</th>
+                <th>{% trans "Financials" %}</th>
+                <th>{% trans "Submission" %}</th>
+                <th class="text-end px-4">{% trans "Control" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td class="px-4"><code class="small text-zinc-500">{{ app.application_number }}</code></td>
+                <td><div class="fw-bold text-dark">{{ app.project_name|truncatechars:35 }}</div></td>
+                <td>
+                    <div class="small fw-medium text-dark">{{ app.applicant.get_full_name_or_username }} <span class="text-muted fw-normal">(@{{ app.applicant.username }})</span></div>
+                    {% if app.company_name %}
+                    <div class="tiny-text text-muted"><i class="bi bi-building me-1"></i>{{ app.company_name|truncatechars:30 }}</div>
+                    {% else %}
+                    <div class="tiny-text text-muted"><i class="bi bi-envelope me-1"></i>{{ app.applicant.email|default:"No email" }}</div>
+                    {% endif %}
+                </td>
+                <td><span class="badge bg-light text-zinc-600 border">{{ app.license_type.code }}</span></td>
+                <td><span class="small text-zinc-600">{{ app.municipality.name }}</span></td>
+                <td>
+                    <span class="badge bg-{{ app.get_status_badge_color }} bg-opacity-10 text-{{ app.get_status_badge_color }} rounded-pill px-3 border border-{{ app.get_status_badge_color }} border-opacity-20 fw-bold" style="font-size: 0.65rem;">
+                        {{ app.get_status_display|upper }}
+                    </span>
+                </td>
+                <td>
+                    {% if app.license_type.fee_amount == 0 %}
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 tiny-text">{% trans "Fee Exempt" %}</span>
+                    {% elif app.verified_paid >= app.license_type.fee_amount %}
+                        <span class="badge bg-success tiny-text"><i class="bi bi-check-circle me-1"></i>{% trans "Verified" %}</span>
+                    {% elif app.total_paid >= app.license_type.fee_amount %}
+                        <span class="badge bg-info text-white tiny-text"><i class="bi bi-hourglass-split me-1"></i>{% trans "Awaiting Audit" %}</span>
+                    {% elif app.total_paid > 0 %}
+                        <span class="badge bg-warning text-dark tiny-text">{% trans "Partial" %}</span>
+                    {% else %}
+                        <span class="badge bg-light text-muted border tiny-text">{% trans "Pending" %}</span>
+                    {% endif %}
+                </td>
+                <td><span class="small text-muted fw-medium">{{ app.submitted_at|date:"d M Y"|default:"—" }}</span></td>
+                <td class="text-end px-4">
+                    <div class="btn-group shadow-sm">
+                        <a href="{% url 'licenses:application_detail' app.pk %}" class="btn btn-sm btn-outline-success py-1 border-zinc-200" title="{% trans 'View Dossier' %}">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        {% if can_review %}
+                        <a href="{% url 'licenses:staff_review' app.pk %}"
+                           class="btn btn-sm btn-outline-success py-1 border-zinc-200 border-start-0 {% if app.license_type.fee_amount > 0 and app.verified_paid < app.license_type.fee_amount %}disabled opacity-50{% endif %}"
+                           title="{% if app.license_type.fee_amount > 0 and app.verified_paid < app.license_type.fee_amount %}{% trans 'Awaiting Payment Verification' %}{% else %}{% trans 'Review Status' %}{% endif %}">
+                            <i class="bi bi-clipboard-check"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9" class="text-center py-5 border-top border-zinc-100">
+                    <i class="bi bi-search opacity-10 fs-1 mb-2 d-block"></i>
+                    <p class="text-muted small">{% trans "No matching records found in the application ledger." %}</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'licenses/_pagination.html' with target='#ledger-region' %}

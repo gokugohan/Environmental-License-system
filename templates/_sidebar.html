@@ -1,0 +1,125 @@
+{% load i18n %}
+<aside id="sidebar" class="sidebar">
+
+    <a href="{% url 'core:home' %}" class="sidebar-brand">
+        {% if site_settings.logo %}
+        <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.short_name }}">
+        {% else %}
+        <i class="bi bi-leaf-fill"></i>
+        {% endif %}
+        <span class="brand-text">{{ site_settings.short_name }}</span>
+    </a>
+
+    <ul class="sidebar-nav" id="sidebar-nav">
+
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.view_name == 'core:home' %}active{% else %}collapsed{% endif %}" href="{% url 'core:home' %}">
+                <i class="bi bi-house-door"></i><span>{% trans "Home" %}</span>
+            </a>
+        </li>
+
+        {% if user.is_authenticated %}
+        <li class="nav-heading">{% trans "Workspace" %}</li>
+
+        <li class="nav-item">
+            <a class="nav-link {% if 'dashboard' in request.path %}active{% else %}collapsed{% endif %}" href="{% url 'licenses:dashboard' %}">
+                <i class="bi bi-grid"></i><span>{% trans "Dashboard" %}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if 'documents/my' in request.path %}active{% else %}collapsed{% endif %}" href="{% url 'licenses:my_documents' %}">
+                <i class="bi bi-folder2-open"></i><span>{% trans "My Documents" %}</span>
+            </a>
+        </li>
+
+        {% if user.user_type == 'applicant' %}
+        <li class="nav-item">
+            <a class="nav-link {% if 'apply' in request.path %}active{% else %}collapsed{% endif %}" href="{% url 'licenses:apply' %}">
+                <i class="bi bi-plus-circle"></i><span>{% trans "New Application" %}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if 'list' in request.path %}active{% else %}collapsed{% endif %}" href="{% url 'licenses:application_list' %}">
+                <i class="bi bi-collection"></i><span>{% trans "My Applications" %}</span>
+            </a>
+        </li>
+        {% endif %}
+
+        {% if user.user_type in 'staff,inspector,director,admin' %}
+        <li class="nav-item">
+            <a class="nav-link {% if 'map' in request.path %}active{% else %}collapsed{% endif %}" href="{% url 'licenses:map' %}">
+                <i class="bi bi-geo-alt"></i><span>{% trans "Spatial Map" %}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if 'analytics' in request.path %}active{% else %}collapsed{% endif %}" href="{% url 'licenses:analytics' %}">
+                <i class="bi bi-bar-chart"></i><span>{% trans "Analytics" %}</span>
+            </a>
+        </li>
+        {% endif %}
+
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.view_name == 'core:manual' %}active{% else %}collapsed{% endif %}" href="{% url 'core:manual' %}">
+                <i class="bi bi-book"></i><span>{% trans "User Manual" %}</span>
+            </a>
+        </li>
+
+        {% if user.user_type == 'admin' or user.is_superuser %}
+        <li class="nav-heading">{% trans "Administration" %}</li>
+
+        <li class="nav-item">
+            <a class="nav-link {% if 'settings/site' in request.path %}active{% else %}collapsed{% endif %}" href="{% url 'core:settings_site' %}">
+                <i class="bi bi-gear"></i><span>{% trans "Site Configuration" %}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if 'settings/licenses' in request.path %}active{% else %}collapsed{% endif %}" href="{% url 'core:settings_licenses' %}">
+                <i class="bi bi-file-earmark-check"></i><span>{% trans "License Types" %}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if 'settings/geography' in request.path %}active{% else %}collapsed{% endif %}" href="{% url 'core:settings_geography' %}">
+                <i class="bi bi-globe-americas"></i><span>{% trans "Geography" %}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if 'settings/users' in request.path %}active{% else %}collapsed{% endif %}" href="{% url 'core:settings_users' %}">
+                <i class="bi bi-people"></i><span>{% trans "Users" %}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if 'settings/roles' in request.path %}active{% else %}collapsed{% endif %}" href="{% url 'core:settings_roles' %}">
+                <i class="bi bi-shield-lock"></i><span>{% trans "Roles & Permissions" %}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link collapsed" href="{% url 'admin:index' %}">
+                <i class="bi bi-shield-lock"></i><span>{% trans "Django Admin" %}</span>
+            </a>
+        </li>
+        {% endif %}
+        {% endif %}
+
+        <li class="nav-heading">{% trans "Information" %}</li>
+
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.view_name == 'core:about' %}active{% else %}collapsed{% endif %}" href="{% url 'core:about' %}">
+                <i class="bi bi-info-circle"></i><span>{% trans "About" %}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.view_name == 'core:contact' %}active{% else %}collapsed{% endif %}" href="{% url 'core:contact' %}">
+                <i class="bi bi-envelope"></i><span>{% trans "Contact" %}</span>
+            </a>
+        </li>
+
+        {% if not user.is_authenticated %}
+        <li class="nav-item mt-3">
+            <a class="btn btn-success w-100" href="{% url 'accounts:register' %}">
+                <i class="bi bi-person-plus"></i><span class="ms-1">{% trans "Get Started" %}</span>
+            </a>
+        </li>
+        {% endif %}
+
+    </ul>
+</aside>

@@ -16,6 +16,16 @@ urlpatterns = [
     path('settings/geography/', views.settings_geography, name='settings_geography'),
     path('settings/users/', views.settings_users, name='settings_users'),
     path('settings/licenses/', views.settings_licenses, name='settings_licenses'),
+    path('settings/roles/', views.settings_roles, name='settings_roles'),
+
+    # Roles & Permissions (RBAC) API
+    path('api/role/create/', views.role_create, name='role_create'),
+    path('api/role/<int:pk>/update/', views.role_update, name='role_update'),
+    path('api/role/<int:pk>/delete/', views.role_delete, name='role_delete'),
+    path('api/role/<int:pk>/permissions/', views.role_set_permissions, name='role_set_permissions'),
+    path('api/role/<int:pk>/toggle-permission/', views.role_toggle_permission, name='role_toggle_permission'),
+    path('api/role/<int:pk>/users/', views.role_assign_users, name='role_assign_users'),
+    path('api/user/<int:pk>/permissions/', views.user_set_permissions, name='user_set_permissions'),
 
     # Geography cascade API (for form dropdowns)
     path('api/posts/', views.get_posts, name='api_posts'),

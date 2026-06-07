@@ -1,0 +1,48 @@
+{% load i18n %}
+{% if applications %}
+{% include 'licenses/_per_page.html' with target='#dash-ledger-region' %}
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th class="px-4">{% trans "Ref #" %}</th>
+                <th>{% trans "Project / Entity" %}</th>
+                <th>{% trans "Sector" %}</th>
+                <th>{% trans "Workflow Status" %}</th>
+                <th>{% trans "Date Issued" %}</th>
+                <th class="text-end px-4">{% trans "Actions" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td class="px-4"><code class="small text-zinc-500">{{ app.application_number }}</code></td>
+                <td>
+                    <div class="fw-bold text-dark">{{ app.project_name|truncatechars:35 }}</div>
+                    <div class="tiny-text text-muted">{{ app.municipality.name }}</div>
+                </td>
+                <td><span class="badge bg-light text-zinc-600 border">{{ app.license_type.code }}</span></td>
+                <td>
+                    <span class="badge bg-{{ app.get_status_badge_color }} bg-opacity-10 text-{{ app.get_status_badge_color }} rounded-pill px-3 border border-{{ app.get_status_badge_color }} border-opacity-20">
+                        {{ app.get_status_display }}
+                    </span>
+                </td>
+                <td><span class="small text-muted">{{ app.created_at|date:"d M Y" }}</span></td>
+                <td class="text-end px-4">
+                    <a href="{% url 'licenses:application_detail' app.pk %}" class="btn btn-sm btn-outline-success py-1 px-2 border-zinc-200">
+                        <i class="bi bi-folder2-open me-1"></i>{% trans "Details" %}
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'licenses/_pagination.html' with target='#dash-ledger-region' %}
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-layers opacity-10 fs-1 mb-3 d-block"></i>
+    <p class="text-muted small">{% trans "No active applications found in the ledger." %}</p>
+    <a href="{% url 'licenses:apply' %}" class="btn btn-success btn-sm">{% trans "Start New Workflow" %}</a>
+</div>
+{% endif %}

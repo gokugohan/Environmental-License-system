@@ -47,8 +47,19 @@
                     <i class="bi bi-people-fill"></i>
                 </span>
                 <div class="lh-sm">
-                    <div class="small fw-semibold">{% trans "Users & Roles" %}</div>
-                    <div class="settings-nav-desc">{% trans "Accounts, roles, permissions" %}</div>
+                    <div class="small fw-semibold">{% trans "Users" %}</div>
+                    <div class="settings-nav-desc">{% trans "Accounts & user records" %}</div>
+                </div>
+            </a>
+
+            <a href="{% url 'core:settings_roles' %}"
+               class="nav-link text-start px-3 py-2 d-flex align-items-center gap-2 {% if current_section == 'roles' %}active{% endif %}">
+                <span class="settings-nav-icon bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </span>
+                <div class="lh-sm">
+                    <div class="small fw-semibold">{% trans "Roles & Permissions" %}</div>
+                    <div class="settings-nav-desc">{% trans "RBAC: groups & capabilities" %}</div>
                 </div>
             </a>
 
@@ -86,18 +97,18 @@
 
 <style>
 #settings-section-nav .nav-link {
-    color: #374151;
+    color: var(--els-navy);
     border-radius: 0.5rem;
     transition: background 0.15s, color 0.15s;
 }
 #settings-section-nav .nav-link:hover {
-    background: #f3f4f6;
-    color: #111827;
+    background: var(--els-canvas);
+    color: var(--els-blue);
 }
 #settings-section-nav .nav-link.active {
-    background: rgba(var(--bs-primary-rgb), 0.07) !important;
-    color: var(--bs-primary) !important;
-    box-shadow: inset 3px 0 0 0 var(--bs-primary);
+    background: rgba(26, 102, 196, 0.08) !important;
+    color: var(--els-blue) !important;
+    box-shadow: inset 3px 0 0 0 var(--els-blue);
     border-radius: 0 0.5rem 0.5rem 0;
 }
 .settings-nav-icon {

@@ -1,0 +1,43 @@
+{% load i18n %}
+{# Reusable HTMX pagination. Params: page_obj, target (CSS selector), base_query (qs w/o page). #}
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="d-flex align-items-center justify-content-between px-4 py-3 border-top border-zinc-100 bg-white flex-wrap gap-2">
+    <small class="text-muted">
+        {% blocktrans with start=page_obj.start_index end=page_obj.end_index total=page_obj.paginator.count %}Showing {{ start }}–{{ end }} of {{ total }} records{% endblocktrans %}
+    </small>
+    <nav aria-label="pagination">
+        <ul class="pagination pagination-sm mb-0 gap-1">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link border-zinc-200 text-success" style="cursor:pointer"
+                   hx-get="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.previous_page_number }}"
+                   hx-target="{{ target }}" hx-swap="innerHTML" hx-push-url="true"><i class="bi bi-chevron-left"></i></a>
+            </li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active"><span class="page-link bg-success border-success">{{ num }}</span></li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link border-zinc-200 text-success" style="cursor:pointer"
+                       hx-get="?{% if base_query %}{{ base_query }}&{% endif %}page={{ num }}"
+                       hx-target="{{ target }}" hx-swap="innerHTML" hx-push-url="true">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link border-zinc-200 text-success" style="cursor:pointer"
+                   hx-get="?{% if base_query %}{{ base_query }}&{% endif %}page={{ page_obj.next_page_number }}"
+                   hx-target="{{ target }}" hx-swap="innerHTML" hx-push-url="true"><i class="bi bi-chevron-right"></i></a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endif %}
+{% if page_obj.paginator.num_pages <= 1 %}
+<div class="px-4 py-2 border-top border-zinc-100 text-muted small">
+    {% blocktrans count total=page_obj.paginator.count %}{{ total }} record{% plural %}{{ total }} records{% endblocktrans %}
+</div>
+{% endif %}

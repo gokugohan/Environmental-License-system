@@ -4,27 +4,29 @@
   'use strict';
 
   // ── Tile Layers Configuration ─────────────────────────────────────────────
-  var googleStreets = L.tileLayer('http://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-    maxZoom: 20,
-    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-    attribution: '© Google'
-  });
-
-  var googleHybrid = L.tileLayer('http://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
-    maxZoom: 20,
-    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-    attribution: '© Google'
-  });
-
-  var googleSat = L.tileLayer('http://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
-    maxZoom: 20,
-    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-    attribution: '© Google'
-  });
-
+  // OpenStreetMap is the reliable default. Google tiles are unofficial and may
+  // be rate-limited/blocked, so they are offered only as optional layers.
   var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '© OpenStreetMap contributors'
+  });
+
+  var googleStreets = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+    maxZoom: 20,
+    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+    attribution: '© Google'
+  });
+
+  var googleHybrid = L.tileLayer('https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
+    maxZoom: 20,
+    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+    attribution: '© Google'
+  });
+
+  var googleSat = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+    maxZoom: 20,
+    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+    attribution: '© Google'
   });
 
   // ── Dashboard Map (requires #map AND NOT #id_latitude) ────────────────────
@@ -45,14 +47,14 @@
     var map = L.map('map', {
       center: center,
       zoom: zoom,
-      layers: [googleHybrid] // Default layer
+      layers: [osm] // Default layer (reliable)
     });
 
     var baseMaps = {
+      "OpenStreetMap": osm,
       "Google Hybrid": googleHybrid,
       "Google Satellite": googleSat,
-      "Google Streets": googleStreets,
-      "OpenStreetMap": osm
+      "Google Streets": googleStreets
     };
 
     L.control.layers(baseMaps).addTo(map);
@@ -178,14 +180,14 @@
     var pickerMap = L.map('map', {
       center: [initLat, initLng],
       zoom: initZoom,
-      layers: [googleHybrid] // Default for picker as requested
+      layers: [osm] // Default layer (reliable)
     });
 
     var baseMaps = {
+      "OpenStreetMap": osm,
       "Google Hybrid": googleHybrid,
       "Google Satellite": googleSat,
-      "Google Streets": googleStreets,
-      "OpenStreetMap": osm
+      "Google Streets": googleStreets
     };
     L.control.layers(baseMaps).addTo(pickerMap);
 

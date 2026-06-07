@@ -2,13 +2,39 @@ import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.views.decorators.http import require_http_methods
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.models import Group, Permission
 from apps.licenses.models import LicenseCategory, LicenseType, LicenseApplication, IssuedLicense
-from apps.accounts.models import User
+from apps.accounts.models import User, GroupProfile
+from apps.accounts.permissions import (
+    PERMISSION_MATRIX, ROLE_GROUP_NAMES, cap_codename, user_has,
+)
 from .models import SiteSettings, Municipality, AdministrativePost, Suku
 from .forms import SiteSettingsForm
+
+
+def _capability_sections():
+    """[(category_label, [(key, label, codename), ...]), ...] for UI rendering."""
+    return [
+        (str(group), [(key, str(label), cap_codename(key)) for key, label, _roles in caps])
+        for group, caps in PERMISSION_MATRIX
+    ]
+
+
+def _group_cap_keys(group):
+    """Set of capability keys a group currently holds."""
+    return {
+        c[len('cap_'):]
+        for c in group.permissions.values_list('codename', flat=True)
+        if c.startswith('cap_')
+    }
+
+
+def _cap_perm_map():
+    """codename -> Permission for all capability permissions."""
+    return {p.codename: p for p in Permission.objects.filter(codename__startswith='cap_')}
 
 
 def home(request):
@@ -41,6 +67,11 @@ def _admin_required(request):
     )
 
 
+def _can(request, capability):
+    """RBAC capability check for settings endpoints (superuser passes all)."""
+    return request.user.is_authenticated and user_has(request.user, capability)
+
+
 # ─── Settings Landing ──────────────────────────────────────────────────────────
 
 @login_required
@@ -71,7 +102,7 @@ def settings_landing(request):
 @login_required
 def settings_site(request):
     """Site settings (branding, contact, email, map, content, SEO)."""
-    if not _admin_required(request):
+    if not _can(request, 'configure_site'):
         messages.error(request, _('You do not have permission to access site settings.'))
         return redirect('licenses:dashboard')
 
@@ -102,7 +133,7 @@ def settings_site(request):
 @login_required
 def settings_geography(request):
     """Geography master data — Municipality / Administrative Post / Suku."""
-    if not _admin_required(request):
+    if not _can(request, 'manage_geography'):
         messages.error(request, _('You do not have permission to access site settings.'))
         return redirect('licenses:dashboard')
 
@@ -121,11 +152,11 @@ def settings_geography(request):
 @login_required
 def settings_users(request):
     """System user management."""
-    if not _admin_required(request):
+    if not _can(request, 'manage_users'):
         messages.error(request, _('You do not have permission to access site settings.'))
         return redirect('licenses:dashboard')
 
-    users = User.objects.all().order_by('-date_joined')
+    users = User.objects.all().order_by('-date_joined').prefetch_related('user_permissions')
     role_stats = [
         ('applicant', _('Applicant'),           users.filter(user_type='applicant').count(),  'secondary', 'bi-person'),
         ('staff',     _('Staff'),               users.filter(user_type='staff').count(),       'primary',   'bi-person-badge'),
@@ -133,12 +164,33 @@ def settings_users(request):
         ('director',  _('Director / Approver'), users.filter(user_type='director').count(),    'success',   'bi-person-check'),
         ('admin',     _('Administrator'),       users.filter(user_type='admin').count(),       'danger',    'bi-shield-check'),
     ]
+
+    # Live matrix columns = every Group (system roles first, then custom).
+    all_groups = list(Group.objects.prefetch_related('permissions', 'profile').order_by('name'))
+    system_order = list(ROLE_GROUP_NAMES.values())
+    def _grank(g):
+        return (system_order.index(g.name) if g.name in system_order else len(system_order), g.name.lower())
+    matrix_groups = [
+        {'id': g.pk, 'name': g.name, 'cap_keys': _group_cap_keys(g),
+         'is_system': getattr(getattr(g, 'profile', None), 'is_system', g.name in system_order)}
+        for g in sorted(all_groups, key=_grank)
+    ]
+    # Per-user DIRECT capability overrides
+    user_caps = {
+        u.id: sorted(c[len('cap_'):] for c in u.user_permissions.values_list('codename', flat=True) if c.startswith('cap_'))
+        for u in users
+    }
+
     return render(request, 'core/settings_users.html', {
-        'users':             users,
-        'user_count':        users.count(),
-        'role_stats':        role_stats,
-        'user_type_choices': User.USER_TYPE_CHOICES,
-        'current_section':   'users',
+        'users':               users,
+        'user_count':          users.count(),
+        'role_stats':          role_stats,
+        'user_type_choices':   User.USER_TYPE_CHOICES,
+        'current_section':     'users',
+        'permission_sections': _capability_sections(),
+        'matrix_groups':       matrix_groups,
+        'user_caps':           user_caps,
+        'can_manage_roles':    _can(request, 'manage_roles'),
     })
 
 
@@ -147,7 +199,7 @@ def settings_users(request):
 @login_required
 def settings_licenses(request):
     """License categories and types configuration."""
-    if not _admin_required(request):
+    if not _can(request, 'manage_license_types'):
         messages.error(request, _('You do not have permission to access site settings.'))
         return redirect('licenses:dashboard')
 
@@ -184,7 +236,7 @@ def get_sukus(request):
 @login_required
 @require_http_methods(['POST'])
 def municipality_create(request):
-    if not _admin_required(request):
+    if not _can(request, 'manage_geography'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     data = json.loads(request.body)
     name = data.get('name', '').strip()
@@ -200,7 +252,7 @@ def municipality_create(request):
 @login_required
 @require_http_methods(['POST'])
 def municipality_update(request, pk):
-    if not _admin_required(request):
+    if not _can(request, 'manage_geography'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     obj = get_object_or_404(Municipality, pk=pk)
     data = json.loads(request.body)
@@ -213,7 +265,7 @@ def municipality_update(request, pk):
 @login_required
 @require_http_methods(['DELETE'])
 def municipality_delete(request, pk):
-    if not _admin_required(request):
+    if not _can(request, 'manage_geography'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     obj = get_object_or_404(Municipality, pk=pk)
     obj.delete()
@@ -225,7 +277,7 @@ def municipality_delete(request, pk):
 @login_required
 @require_http_methods(['POST'])
 def post_create(request):
-    if not _admin_required(request):
+    if not _can(request, 'manage_geography'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     data = json.loads(request.body)
     name = data.get('name', '').strip()
@@ -245,7 +297,7 @@ def post_create(request):
 @login_required
 @require_http_methods(['POST'])
 def post_update(request, pk):
-    if not _admin_required(request):
+    if not _can(request, 'manage_geography'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     obj = get_object_or_404(AdministrativePost, pk=pk)
     data = json.loads(request.body)
@@ -262,7 +314,7 @@ def post_update(request, pk):
 @login_required
 @require_http_methods(['DELETE'])
 def post_delete(request, pk):
-    if not _admin_required(request):
+    if not _can(request, 'manage_geography'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     obj = get_object_or_404(AdministrativePost, pk=pk)
     obj.delete()
@@ -274,7 +326,7 @@ def post_delete(request, pk):
 @login_required
 @require_http_methods(['POST'])
 def suku_create(request):
-    if not _admin_required(request):
+    if not _can(request, 'manage_geography'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     data = json.loads(request.body)
     name = data.get('name', '').strip()
@@ -294,7 +346,7 @@ def suku_create(request):
 @login_required
 @require_http_methods(['POST'])
 def suku_update(request, pk):
-    if not _admin_required(request):
+    if not _can(request, 'manage_geography'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     obj = get_object_or_404(Suku, pk=pk)
     data = json.loads(request.body)
@@ -311,7 +363,7 @@ def suku_update(request, pk):
 @login_required
 @require_http_methods(['DELETE'])
 def suku_delete(request, pk):
-    if not _admin_required(request):
+    if not _can(request, 'manage_geography'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     obj = get_object_or_404(Suku, pk=pk)
     obj.delete()
@@ -323,7 +375,7 @@ def suku_delete(request, pk):
 @login_required
 @require_http_methods(['POST'])
 def user_create_api(request):
-    if not _admin_required(request):
+    if not _can(request, 'manage_users'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     data = json.loads(request.body)
     username  = data.get('username', '').strip()
@@ -367,7 +419,7 @@ def user_create_api(request):
 @login_required
 @require_http_methods(['POST'])
 def user_update_api(request, pk):
-    if not _admin_required(request):
+    if not _can(request, 'manage_users'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     user = get_object_or_404(User, pk=pk)
     data = json.loads(request.body)
@@ -413,7 +465,7 @@ def user_update_api(request, pk):
 @login_required
 @require_http_methods(['DELETE'])
 def user_delete_api(request, pk):
-    if not _admin_required(request):
+    if not _can(request, 'manage_users'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     if request.user.pk == pk:
         return JsonResponse({'error': _('You cannot delete your own account.')}, status=400)
@@ -427,7 +479,7 @@ def user_delete_api(request, pk):
 @login_required
 @require_http_methods(['POST'])
 def license_category_create(request):
-    if not _admin_required(request):
+    if not _can(request, 'manage_license_types'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     data = json.loads(request.body)
     name = data.get('name', '').strip()
@@ -456,7 +508,7 @@ def license_category_create(request):
 @login_required
 @require_http_methods(['POST'])
 def license_category_update(request, pk):
-    if not _admin_required(request):
+    if not _can(request, 'manage_license_types'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     obj = get_object_or_404(LicenseCategory, pk=pk)
     data = json.loads(request.body)
@@ -490,7 +542,7 @@ def license_category_update(request, pk):
 @login_required
 @require_http_methods(['DELETE'])
 def license_category_delete(request, pk):
-    if not _admin_required(request):
+    if not _can(request, 'manage_license_types'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     obj = get_object_or_404(LicenseCategory, pk=pk)
     if obj.types.exists():
@@ -507,7 +559,7 @@ def license_category_delete(request, pk):
 @login_required
 @require_http_methods(['POST'])
 def license_type_create(request):
-    if not _admin_required(request):
+    if not _can(request, 'manage_license_types'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     data = json.loads(request.body)
     name = data.get('name', '').strip()
@@ -550,7 +602,7 @@ def license_type_create(request):
 @login_required
 @require_http_methods(['POST'])
 def license_type_update(request, pk):
-    if not _admin_required(request):
+    if not _can(request, 'manage_license_types'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     obj = get_object_or_404(LicenseType, pk=pk)
     data = json.loads(request.body)
@@ -598,7 +650,7 @@ def license_type_update(request, pk):
 @login_required
 @require_http_methods(['DELETE'])
 def license_type_delete(request, pk):
-    if not _admin_required(request):
+    if not _can(request, 'manage_license_types'):
         return JsonResponse({'error': 'Forbidden'}, status=403)
     obj = get_object_or_404(LicenseType, pk=pk)
     if obj.applications.exists():
@@ -608,3 +660,150 @@ def license_type_delete(request, pk):
         )
     obj.delete()
     return JsonResponse({'ok': True})
+
+
+# ─── Roles & Permissions (RBAC) ────────────────────────────────────────────────
+
+@login_required
+def settings_roles(request):
+    """Manage roles (Groups) and their capability permissions."""
+    if not _can(request, 'manage_roles'):
+        messages.error(request, _('You do not have permission to access site settings.'))
+        return redirect('licenses:dashboard')
+
+    system_names = set(ROLE_GROUP_NAMES.values())
+    groups = []
+    for g in Group.objects.all().order_by('name').prefetch_related('permissions', 'user_set', 'profile'):
+        profile = getattr(g, 'profile', None)
+        groups.append({
+            'id': g.pk,
+            'name': g.name,
+            'description': profile.description if profile else '',
+            'is_system': profile.is_system if profile else (g.name in system_names),
+            'user_count': g.user_set.count(),
+            'cap_keys': _group_cap_keys(g),
+        })
+
+    all_users = User.objects.all().order_by('username')
+    group_members = {g.pk: list(g.user_set.values_list('id', flat=True)) for g in Group.objects.all()}
+
+    return render(request, 'core/settings_roles.html', {
+        'current_section':     'roles',
+        'groups':              groups,
+        'permission_sections': _capability_sections(),
+        'all_users':           all_users,
+        'group_members':       group_members,
+    })
+
+
+@login_required
+@require_http_methods(['POST'])
+def role_create(request):
+    if not _can(request, 'manage_roles'):
+        return JsonResponse({'error': 'Forbidden'}, status=403)
+    data = json.loads(request.body)
+    name = data.get('name', '').strip()
+    if not name:
+        return JsonResponse({'error': _('Role name is required.')}, status=400)
+    if Group.objects.filter(name__iexact=name).exists():
+        return JsonResponse({'error': _('A role with this name already exists.')}, status=400)
+    group = Group.objects.create(name=name)
+    GroupProfile.objects.create(group=group, description=data.get('description', '').strip(), is_system=False)
+    return JsonResponse({'id': group.pk, 'name': group.name})
+
+
+@login_required
+@require_http_methods(['POST'])
+def role_update(request, pk):
+    if not _can(request, 'manage_roles'):
+        return JsonResponse({'error': 'Forbidden'}, status=403)
+    group = get_object_or_404(Group, pk=pk)
+    data = json.loads(request.body)
+    name = data.get('name', '').strip()
+    profile, _created = GroupProfile.objects.get_or_create(group=group)
+    if name and name != group.name:
+        if Group.objects.filter(name__iexact=name).exclude(pk=group.pk).exists():
+            return JsonResponse({'error': _('A role with this name already exists.')}, status=400)
+        if not profile.is_system:   # system role names are fixed (they map to user_type)
+            group.name = name
+            group.save(update_fields=['name'])
+    profile.description = data.get('description', profile.description).strip()
+    profile.save()
+    return JsonResponse({'id': group.pk, 'name': group.name})
+
+
+@login_required
+@require_http_methods(['POST'])
+def role_delete(request, pk):
+    if not _can(request, 'manage_roles'):
+        return JsonResponse({'error': 'Forbidden'}, status=403)
+    group = get_object_or_404(Group, pk=pk)
+    profile = getattr(group, 'profile', None)
+    if (profile and profile.is_system) or group.name in set(ROLE_GROUP_NAMES.values()):
+        return JsonResponse({'error': _('System roles cannot be deleted.')}, status=400)
+    group.delete()
+    return JsonResponse({'ok': True})
+
+
+@login_required
+@require_http_methods(['POST'])
+def role_set_permissions(request, pk):
+    if not _can(request, 'manage_roles'):
+        return JsonResponse({'error': 'Forbidden'}, status=403)
+    group = get_object_or_404(Group, pk=pk)
+    data = json.loads(request.body)
+    keys = data.get('permissions', [])
+    cap_map = _cap_perm_map()
+    selected = [cap_map[cap_codename(k)] for k in keys if cap_codename(k) in cap_map]
+    current_caps = group.permissions.filter(codename__startswith='cap_')
+    group.permissions.remove(*current_caps)
+    if selected:
+        group.permissions.add(*selected)
+    return JsonResponse({'ok': True, 'count': len(selected)})
+
+
+@login_required
+@require_http_methods(['POST'])
+def role_assign_users(request, pk):
+    if not _can(request, 'manage_roles'):
+        return JsonResponse({'error': 'Forbidden'}, status=403)
+    group = get_object_or_404(Group, pk=pk)
+    data = json.loads(request.body)
+    users = User.objects.filter(pk__in=data.get('user_ids', []))
+    group.user_set.set(users)   # exact membership
+    return JsonResponse({'ok': True, 'user_count': group.user_set.count()})
+
+
+@login_required
+@require_http_methods(['POST'])
+def role_toggle_permission(request, pk):
+    """HTMX: grant/revoke a single capability on a role in real time."""
+    if not _can(request, 'manage_roles'):
+        return HttpResponse(status=403)
+    group = get_object_or_404(Group, pk=pk)
+    perm = _cap_perm_map().get(cap_codename(request.POST.get('cap', '')))
+    if not perm:
+        return HttpResponse(status=400)
+    if 'state' in request.POST:        # checkbox checked -> grant
+        group.permissions.add(perm)
+    else:                              # unchecked -> revoke
+        group.permissions.remove(perm)
+    return HttpResponse(status=204)
+
+
+@login_required
+@require_http_methods(['POST'])
+def user_set_permissions(request, pk):
+    """Assign capability permissions DIRECTLY to a user (on top of their role)."""
+    if not _can(request, 'manage_roles'):
+        return JsonResponse({'error': 'Forbidden'}, status=403)
+    user = get_object_or_404(User, pk=pk)
+    data = json.loads(request.body)
+    keys = data.get('permissions', [])
+    cap_map = _cap_perm_map()
+    selected = [cap_map[cap_codename(k)] for k in keys if cap_codename(k) in cap_map]
+    current_caps = user.user_permissions.filter(codename__startswith='cap_')
+    user.user_permissions.remove(*current_caps)
+    if selected:
+        user.user_permissions.add(*selected)
+    return JsonResponse({'ok': True, 'count': len(selected)})

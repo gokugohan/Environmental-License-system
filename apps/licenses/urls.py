@@ -5,6 +5,7 @@ app_name = 'licenses'
 
 urlpatterns = [
     path('', views.dashboard, name='dashboard'),
+    path('search/', views.global_search, name='global_search'),
     path('staff/', views.staff_dashboard, name='staff_dashboard'),
     path('staff/analytics/', views.analytics_dashboard, name='analytics'),
     path('apply/', views.apply, name='apply'),

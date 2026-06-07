@@ -1,0 +1,54 @@
+{% load i18n %}
+{% if applications %}
+{% include 'licenses/_per_page.html' with target='#applist-region' filters='#applist-filters' %}
+<div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+            <tr>
+                <th class="px-4 py-3">{% trans "Application #" %}</th>
+                <th>{% trans "Project Name" %}</th>
+                <th>{% trans "License Type" %}</th>
+                <th>{% trans "Municipality" %}</th>
+                <th>{% trans "Status" %}</th>
+                <th>{% trans "Submitted" %}</th>
+                <th>{% trans "Actions" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td class="px-4"><code class="small">{{ app.application_number }}</code></td>
+                <td>
+                    <div class="fw-semibold">{{ app.project_name|truncatechars:40 }}</div>
+                    {% if app.company_name %}<small class="text-muted">{{ app.company_name }}</small>{% endif %}
+                </td>
+                <td>
+                    <span class="badge bg-secondary">{{ app.license_type.code }}</span>
+                    <br><small class="text-muted">{{ app.license_type.name|truncatechars:25 }}</small>
+                </td>
+                <td><small>{{ app.municipality.name|default:"—" }}</small></td>
+                <td><span class="badge bg-{{ app.get_status_badge_color }}">{{ app.get_status_display }}</span></td>
+                <td><small class="text-muted">{{ app.submitted_at|date:"d M Y"|default:"—" }}</small></td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'licenses:application_detail' app.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                        {% if app.can_be_edited %}
+                        <a href="{% url 'licenses:application_edit' app.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'licenses/_pagination.html' with target='#applist-region' %}
+{% else %}
+<div class="text-center py-5 text-muted">
+    <i class="bi bi-inbox fs-1 d-block mb-3 opacity-25"></i>
+    <p class="mb-3">{% trans "No applications found." %}</p>
+    <a href="{% url 'licenses:apply' %}" class="btn btn-success">
+        <i class="bi bi-plus me-1"></i>{% trans "Submit Your First Application" %}
+    </a>
+</div>
+{% endif %}

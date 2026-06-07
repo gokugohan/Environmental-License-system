@@ -7,6 +7,7 @@ from django.db.models import Q, Count, Case, When, IntegerField
 from django.http import HttpResponse, JsonResponse
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
+from django.urls import reverse
 from .models import (
     LicenseApplication, ApplicationDocument, ApplicationReview,
     Inspection, IssuedLicense, LicenseType, LicenseCategory,
@@ -23,34 +24,48 @@ from .notifications import (
     notify_inspection_scheduled, notify_license_issued,
 )
 from .pdf import generate_license_pdf, generate_application_pdf
-from .workflow import can_transition, get_blocked_message
+from .workflow import can_transition, get_blocked_message, get_allowed_decisions
+
+
+from apps.accounts.permissions import user_has, WORKFLOW_CAPS
 
 
 def is_staff_member(user):
-    """Return True if the user can access internal staff areas and take workflow actions.
+    """Internal users who can access staff areas / view all dossiers.
 
-    Includes director (approver) and admin (view-only on workflow, full settings access).
-    NOTE: Named is_staff_member (not is_staff) to avoid shadowing Django's is_staff boolean.
+    RBAC capability 'view_all' (Django permission accounts.cap_view_all), so it
+    honors Group membership and per-user overrides. Superusers always pass.
     """
-    return user.is_superuser or user.user_type in ['staff', 'inspector', 'director', 'admin']
+    return user.is_superuser or user_has(user, 'view_all')
 
 
 def is_workflow_user(user):
-    """Return True if the user can take operational workflow actions (screen, consult, inspect, etc.).
+    """Users who can take operational workflow actions (screen, consult, inspect…).
 
-    Admin is intentionally excluded — admin manages the system, not the workflow.
+    True if the user holds any workflow capability (screening, consultation,
+    EIA ToR, schedule inspection, record payment, request info).
     """
-    return user.is_superuser or user.user_type in ['staff', 'inspector', 'director']
+    return user.is_superuser or any(user_has(user, c) for c in WORKFLOW_CAPS)
 
 
 def can_approve(user):
-    """Return True if the user holds approval authority (Director / Competent Authority).
+    """Approval authority (Director / Competent Authority) per Decree-Law 5/2011.
 
-    Only directors (and superusers) can formally approve, reject, or issue licenses
-    per Decree-Law 5/2011 — the competent authority must be a designated officer,
-    not a system administrator.
+    RBAC capability 'approve_reject' (accounts.cap_approve_reject).
     """
-    return user.is_superuser or user.user_type == 'director'
+    return user.is_superuser or user_has(user, 'approve_reject')
+
+
+PAGE_SIZES = [10, 25, 50, 100]
+
+
+def _get_per_page(request, default=10):
+    """DataTables-style page-length selector, validated against PAGE_SIZES."""
+    try:
+        n = int(request.GET.get('per_page', default))
+    except (TypeError, ValueError):
+        return default
+    return n if n in PAGE_SIZES else default
 
 
 @login_required
@@ -74,12 +89,86 @@ def dashboard(request):
         rejected=Count(Case(When(status='rejected', then=1), output_field=IntegerField())),
     )
     stats['issued_licenses'] = issued.count()
+
+    per_page = _get_per_page(request)
+    paginator = Paginator(applications, per_page)
+    page_obj = paginator.get_page(request.GET.get('page', 1))
+    _qs = request.GET.copy()
+    _qs.pop('page', None)
     context = {
-        'applications': applications[:10],
+        'applications': page_obj,
+        'page_obj': page_obj,
+        'is_paginated': paginator.num_pages > 1,
+        'base_query': _qs.urlencode(),
+        'per_page': per_page,
         'issued_licenses': issued[:5],
         'stats': stats,
     }
+    if request.headers.get('HX-Request'):
+        return render(request, 'licenses/_dashboard_list.html', context)
     return render(request, 'licenses/dashboard.html', context)
+
+
+@login_required
+def global_search(request):
+    """AJAX global search across applications and issued licenses.
+
+    Results are scoped to the user's role: staff/inspector/director/admin see
+    everything, applicants only their own records. Returns JSON for the header
+    search dropdown.
+    """
+    q = (request.GET.get('q') or '').strip()
+    results = []
+
+    if len(q) >= 2:
+        user = request.user
+        staff = is_staff_member(user)
+
+        apps = LicenseApplication.objects.select_related('license_type', 'license_type__category')
+        if not staff:
+            apps = apps.filter(applicant=user)
+        apps = apps.filter(
+            Q(application_number__icontains=q) |
+            Q(project_name__icontains=q) |
+            Q(company_name__icontains=q) |
+            Q(contact_person__icontains=q) |
+            Q(project_location__icontains=q)
+        )[:6]
+
+        for a in apps:
+            results.append({
+                'type': str(_('Application')),
+                'title': a.project_name,
+                'subtitle': f'{a.application_number} · {a.license_type.localized_name}',
+                'badge': str(a.get_status_display()),
+                'badge_color': a.get_status_badge_color(),
+                'icon': 'bi-file-earmark-text',
+                'url': reverse('licenses:application_detail', args=[a.pk]),
+            })
+
+        lic = IssuedLicense.objects.select_related('application', 'application__license_type')
+        if not staff:
+            lic = lic.filter(application__applicant=user)
+        lic = lic.filter(
+            Q(license_number__icontains=q) |
+            Q(verification_code__iexact=q) |
+            Q(application__project_name__icontains=q)
+        )[:6]
+
+        badge_colors = {'valid': 'success', 'expired': 'warning', 'revoked': 'danger'}
+        for l in lic:
+            status = l.validity_status
+            results.append({
+                'type': str(_('License')),
+                'title': l.license_number,
+                'subtitle': f'{l.application.project_name} · {l.application.license_type.localized_name}',
+                'badge': str(status).title(),
+                'badge_color': badge_colors.get(status, 'secondary'),
+                'icon': 'bi-award',
+                'url': reverse('licenses:view_license', args=[l.pk]),
+            })
+
+    return JsonResponse({'query': q, 'results': results[:10]})
 
 
 @login_required
@@ -133,8 +222,9 @@ def staff_dashboard(request):
         status='scheduled'
     ).select_related('application', 'inspector')
 
-    # Paginate results – 25 per page
-    paginator = Paginator(applications, 25)
+    # Paginate results – DataTables-style page length
+    per_page = _get_per_page(request)
+    paginator = Paginator(applications, per_page)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
 
@@ -149,19 +239,31 @@ def staff_dashboard(request):
             overdue_count += 1
     stats['overdue_sla'] = overdue_count
 
+    _qs = request.GET.copy()
+    _qs.pop('page', None)
     context = {
         'applications': page_obj,
         'page_obj': page_obj,
         'is_paginated': paginator.num_pages > 1,
+        'base_query': _qs.urlencode(),
+        'per_page': per_page,
         'search_form': search_form,
         'stats': stats,
         'today_inspections': today_inspections,
+        'can_review': is_workflow_user(request.user),
     }
+    if request.headers.get('HX-Request'):
+        return render(request, 'licenses/_staff_ledger.html', context)
     return render(request, 'licenses/staff_dashboard.html', context)
 
 
 @login_required
 def apply(request):
+    # Only applicants create applications; internal users manage, they don't apply.
+    if not user_has(request.user, 'submit_application'):
+        messages.error(request, _('Only applicant accounts can create license applications.'))
+        return redirect('licenses:dashboard')
+
     if request.method == 'POST':
         form = LicenseApplicationForm(request.POST)
         if form.is_valid():
@@ -272,6 +374,38 @@ def application_detail(request, pk):
     verified_paid = _payment_totals['verified'] or 0
     active_paid = _payment_totals['active'] or 0
 
+    # ── Stepped workflow actions ─────────────────────────────────────────────
+    # Surface only the action(s) relevant to the current stage, in legal order:
+    # screening → (EIA ToR) → (consultation) → inspection/decision → issuance.
+    allowed = get_allowed_decisions(application)
+    payment_ok = (application.license_type.fee_amount == 0
+                  or verified_paid >= application.license_type.fee_amount)
+    fee_outstanding = max(application.license_type.fee_amount - verified_paid, 0)
+    # A payment has been recorded covering the fee, but Finance/Admin hasn't verified it yet
+    payment_awaiting = (application.license_type.fee_amount > 0
+                        and verified_paid < application.license_type.fee_amount
+                        and active_paid >= application.license_type.fee_amount)
+    can_verify_payments = user_has(request.user, 'verify_payment')
+    pending_payment = payments.filter(status='pending').first()
+    needs_eia_tor = bool(screening and screening.requires_full_eia and not eia_tor)
+    needs_consultation = bool(screening and screening.requires_public_consultation)
+    consultation_concluded = consultations.filter(status__in=['closed', 'report_submitted']).exists()
+    prereqs_met = (not needs_eia_tor) and (not needs_consultation or consultation_concluded)
+    actions = {
+        'begin_screening': ('begin_screening' in allowed) and not screening,
+        'issue_eia_tor': needs_eia_tor and payment_ok and application.status in ['screening', 'under_review'],
+        'open_consultation': (needs_consultation and not needs_eia_tor and payment_ok
+                              and not consultations.exists()
+                              and application.status in ['screening', 'under_review']),
+        'conclude_consultation': application.status == 'public_consultation',
+        'schedule_inspection': ('schedule_inspection' in allowed) and prereqs_met,
+        'record_payment': (application.license_type.fee_amount > 0
+                           and active_paid < application.license_type.fee_amount
+                           and application.status not in ['draft', 'rejected', 'license_issued']),
+        'review': is_workflow_user(request.user) and application.status not in ['draft', 'rejected', 'license_issued'],
+        'issue_license': application.status == 'approved' and payment_ok and can_approve(request.user),
+    }
+
     context = {
         'application': application,
         'reviews': reviews,
@@ -291,6 +425,12 @@ def application_detail(request, pk):
         'total_paid': total_paid,
         'verified_paid': verified_paid,
         'active_paid': active_paid,
+        'actions': actions,
+        'payment_ok': payment_ok,
+        'fee_outstanding': fee_outstanding,
+        'payment_awaiting': payment_awaiting,
+        'can_verify_payments': can_verify_payments,
+        'pending_payment': pending_payment,
     }
     return render(request, 'licenses/application_detail.html', context)
 
@@ -299,7 +439,8 @@ def application_detail(request, pk):
 def application_edit(request, pk):
     application = get_object_or_404(LicenseApplication, pk=pk)
 
-    if application.applicant != request.user and not is_staff_member(request.user):
+    # Applications are owned and edited by the applicant who created them.
+    if application.applicant != request.user:
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -334,7 +475,8 @@ def application_edit(request, pk):
 def submit_application(request, pk):
     application = get_object_or_404(LicenseApplication, pk=pk)
 
-    if application.applicant != request.user and not is_staff_member(request.user):
+    # Only the applicant owner submits their application.
+    if application.applicant != request.user:
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -366,11 +508,11 @@ def delete_document(request, pk, doc_pk):
     application = get_object_or_404(LicenseApplication, pk=pk)
     doc = get_object_or_404(ApplicationDocument, pk=doc_pk, application=application)
 
-    if application.applicant != request.user and not is_staff_member(request.user):
+    if application.applicant != request.user:
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:application_detail', pk=pk)
 
-    if not application.can_be_edited() and not is_staff_member(request.user):
+    if not application.can_be_edited():
         messages.warning(request, _('Cannot delete documents from submitted applications.'))
         return redirect('licenses:application_detail', pk=pk)
 
@@ -402,7 +544,8 @@ def staff_review(request, pk):
         verified_paid = application.payments.filter(status='verified').aggregate(total=Sum('amount'))['total'] or 0
         if verified_paid < application.license_type.fee_amount:
             is_payment_blocked = True
-            if request.method == 'POST':
+            # Internal comments are always permitted; only workflow decisions are gated.
+            if request.method == 'POST' and request.POST.get('decision') != 'comment':
                 messages.error(
                     request,
                     _('Regulatory Block: This application requires an administrative fee. Technical review cannot be accessed until the payment is verified.')
@@ -414,12 +557,13 @@ def staff_review(request, pk):
         if form.is_valid():
             decision = form.cleaned_data['decision']
 
-            # ── Authority gate: approve/reject/issue_license require Director role ──
-            APPROVAL_DECISIONS = {'approve', 'reject', 'issue_license'}
-            if decision in APPROVAL_DECISIONS and not can_approve(request.user):
+            # ── Capability gate: each decision requires its specific permission ──
+            from apps.accounts.permissions import DECISION_CAP
+            required_cap = DECISION_CAP.get(decision)
+            if required_cap and not user_has(request.user, required_cap):
                 messages.error(
                     request,
-                    _('Authority required: Only a Director / Competent Authority can formally approve, reject, or issue licenses (Decree-Law 5/2011).')
+                    _('Permission denied: you are not authorized to take this action.')
                 )
                 return redirect('licenses:application_detail', pk=pk)
 
@@ -482,7 +626,7 @@ def staff_review(request, pk):
 
 @login_required
 def schedule_inspection(request, pk):
-    if not is_workflow_user(request.user):
+    if not user_has(request.user, 'schedule_inspection'):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -516,7 +660,7 @@ def schedule_inspection(request, pk):
 
 @login_required
 def reschedule_inspection(request, inspection_pk):
-    if not is_workflow_user(request.user):
+    if not user_has(request.user, 'schedule_inspection'):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -550,7 +694,7 @@ def submit_inspection_report(request, inspection_pk):
         pk=inspection_pk,
     )
 
-    if not is_staff_member(request.user) and request.user != inspection.inspector:
+    if not user_has(request.user, 'file_report') and request.user != inspection.inspector:
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -588,7 +732,7 @@ def submit_inspection_report(request, inspection_pk):
 
 @login_required
 def issue_license(request, pk):
-    if not can_approve(request.user):
+    if not user_has(request.user, 'issue_license'):
         messages.error(request, _('Authority required: Only a Director / Competent Authority can issue licenses (Decree-Law 5/2011).'))
         return redirect('licenses:dashboard')
 
@@ -790,10 +934,22 @@ def application_list(request):
         if status:
             applications = applications.filter(status=status)
 
-    return render(request, 'licenses/application_list.html', {
-        'applications': applications,
+    per_page = _get_per_page(request)
+    paginator = Paginator(applications, per_page)
+    page_obj = paginator.get_page(request.GET.get('page', 1))
+    _qs = request.GET.copy()
+    _qs.pop('page', None)
+    context = {
+        'applications': page_obj,
+        'page_obj': page_obj,
+        'is_paginated': paginator.num_pages > 1,
+        'base_query': _qs.urlencode(),
+        'per_page': per_page,
         'search_form': search_form,
-    })
+    }
+    if request.headers.get('HX-Request'):
+        return render(request, 'licenses/_application_list.html', context)
+    return render(request, 'licenses/application_list.html', context)
 
 
 # ===== PDF EXPORT VIEWS =====
@@ -845,7 +1001,7 @@ def map_view(request):
     from apps.core.models import SiteSettings
     ss = SiteSettings.get()
 
-    if is_staff_member(request.user):
+    if user_has(request.user, 'view_map'):
         applications = LicenseApplication.objects.select_related(
             'license_type', 'license_type__category', 'applicant', 'municipality',
         ).exclude(latitude=None).exclude(longitude=None)
@@ -903,7 +1059,7 @@ def applications_geojson(request):
     if not request.user.is_authenticated:
         return JsonResponse({'error': 'unauthorized'}, status=401)
 
-    if is_staff_member(request.user):
+    if user_has(request.user, 'view_map'):
         qs = LicenseApplication.objects.select_related('license_type', 'applicant', 'municipality')
     else:
         qs = LicenseApplication.objects.filter(applicant=request.user).select_related('license_type', 'municipality')
@@ -928,7 +1084,7 @@ def applications_geojson(request):
 
 @login_required
 def revoke_license(request, pk):
-    if not can_approve(request.user):
+    if not user_has(request.user, 'revoke_license'):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -961,7 +1117,7 @@ def revoke_license(request, pk):
 
 @login_required
 def renew_license(request, pk):
-    if not can_approve(request.user):
+    if not user_has(request.user, 'renew_license'):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -1013,7 +1169,7 @@ def my_documents(request):
 
 @login_required
 def license_number_formats(request):
-    if not is_staff_member(request.user):
+    if not user_has(request.user, 'manage_number_formats'):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
     templates = LicenseNumberTemplate.objects.select_related('license_type', 'license_type__category').all()
@@ -1023,7 +1179,7 @@ def license_number_formats(request):
 
 @login_required
 def save_license_number_format(request, pk=None):
-    if not is_staff_member(request.user):
+    if not user_has(request.user, 'manage_number_formats'):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
     instance = get_object_or_404(LicenseNumberTemplate, pk=pk) if pk else None
@@ -1041,7 +1197,7 @@ def save_license_number_format(request, pk=None):
 
 @login_required
 def preview_license_number_format(request):
-    if not is_staff_member(request.user):
+    if not user_has(request.user, 'manage_number_formats'):
         return JsonResponse({'error': 'forbidden'}, status=403)
     from apps.licenses.numbering import render_template
     class _FakeTemplate: pass
@@ -1063,7 +1219,7 @@ def preview_license_number_format(request):
 @login_required
 def project_screening(request, pk):
     """Staff performs environmental category screening (A/B/C)."""
-    if not is_workflow_user(request.user):
+    if not user_has(request.user, 'screening'):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -1113,7 +1269,7 @@ def project_screening(request, pk):
 @login_required
 def issue_eia_tor(request, pk):
     """Staff issues EIA Terms of Reference."""
-    if not is_workflow_user(request.user):
+    if not user_has(request.user, 'eia_tor'):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -1151,7 +1307,7 @@ def issue_eia_tor(request, pk):
 @login_required
 def create_consultation(request, pk):
     """Staff creates a public consultation for an application."""
-    if not is_workflow_user(request.user):
+    if not user_has(request.user, 'consultation'):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -1238,7 +1394,7 @@ def public_consultation_detail(request, pk):
 @login_required
 def record_payment(request, pk):
     """Staff records a payment against an application."""
-    if not is_workflow_user(request.user):
+    if not user_has(request.user, 'record_payment'):
         messages.error(request, _('Permission denied.'))
         return redirect('licenses:dashboard')
 
@@ -1277,10 +1433,9 @@ def record_payment(request, pk):
 
 @login_required
 def verify_payment(request, pk):
-    """Admin/Finance verifies a payment record."""
-    # Only admins or special finance roles (simulated by admin for now) can verify
-    if not request.user.is_superuser and request.user.user_type != 'admin':
-        messages.error(request, _('Permission denied: Only administrative staff can verify payments.'))
+    """Finance/Admin verifies a payment record (capability: verify_payment)."""
+    if not user_has(request.user, 'verify_payment'):
+        messages.error(request, _('Permission denied: you cannot verify payments.'))
         return redirect('licenses:dashboard')
 
     payment = get_object_or_404(Payment.objects.select_related('application'), pk=pk)
@@ -1333,43 +1488,80 @@ def verify_license(request):
 @login_required
 def analytics_dashboard(request):
     """Management reporting and analytics dashboard."""
-    if not request.user.is_superuser and request.user.user_type != 'admin':
-        messages.error(request, _('Permission denied: Only administrative staff can access analytics.'))
-        return redirect('licenses:staff_dashboard')
+    if not user_has(request.user, 'analytics'):
+        messages.error(request, _('Permission denied.'))
+        return redirect('licenses:dashboard')
 
-    from django.db.models import Sum, Avg, Count, F
+    import calendar
+    import csv
+    from datetime import timedelta
+    from django.db.models import Sum, Avg, Count, Q
+    from django.db.models.functions import TruncMonth
     from .models import Payment, LicenseApplication, StatusTransitionLog, Municipality
 
+    # ── Date-range filter (drives every section except the fixed trend) ──────
+    RANGE_OPTIONS = [
+        ('all', _('All time')),
+        ('365', _('Last 365 days')),
+        ('90', _('Last 90 days')),
+        ('30', _('Last 30 days')),
+    ]
+    selected_range = request.GET.get('range', 'all')
+    if selected_range not in dict(RANGE_OPTIONS):
+        selected_range = 'all'
+    start_dt = None
+    if selected_range != 'all':
+        start_dt = timezone.now() - timedelta(days=int(selected_range))
+
+    app_qs = LicenseApplication.objects.all()
+    pay_qs = Payment.objects.filter(status='verified')
+    log_qs = StatusTransitionLog.objects.filter(exited_at__isnull=False)
+    if start_dt:
+        app_qs = app_qs.filter(created_at__gte=start_dt)
+        pay_qs = pay_qs.filter(payment_date__gte=start_dt.date())
+        log_qs = log_qs.filter(entered_at__gte=start_dt)
+
     # 1. Financial Overview
-    financials = Payment.objects.filter(status='verified').aggregate(
+    financials = pay_qs.aggregate(
         total_revenue=Sum('amount'),
         avg_payment=Avg('amount'),
         count=Count('id')
     )
 
     # 2. Status Distribution
-    status_dist = list(LicenseApplication.objects.values('status').annotate(
-        count=Count('id')
-    ).order_by('-count'))
+    status_dist = list(app_qs.values('status').annotate(count=Count('id')).order_by('-count'))
 
-    # 3. Geographic Distribution
+    # 3. Geographic Distribution (respect range via a conditional Count filter)
+    geo_filter = Q(applications__created_at__gte=start_dt) if start_dt else Q()
     geo_dist = list(Municipality.objects.annotate(
-        app_count=Count('applications')
+        app_count=Count('applications', filter=geo_filter)
     ).filter(app_count__gt=0).values('name', 'app_count').order_by('-app_count'))
 
-    # 4. Processing Performance (SLA)
-    # Average duration per status (from transition logs)
-    sla_stats = list(StatusTransitionLog.objects.filter(exited_at__isnull=False).values('status').annotate(
+    # 4. License-type breakdown
+    type_dist = list(
+        app_qs.values('license_type__name', 'license_type__code')
+        .annotate(count=Count('id')).order_by('-count')[:12]
+    )
+
+    # 5. Processing Performance (SLA) — average duration per status
+    sla_stats = list(log_qs.values('status').annotate(
         avg_hours=Avg('duration_hours'),
         count=Count('id')
     ).order_by('-avg_hours'))
 
-    # 5. Active SLA Tracking
+    # Derive avg days + a relative "duration share" bar (longer = worse).
+    max_hours = max((s['avg_hours'] or 0) for s in sla_stats) if sla_stats else 0
+    for s in sla_stats:
+        hrs = s['avg_hours'] or 0
+        s['avg_days'] = round(hrs / 24, 1)
+        s['efficiency_pct'] = round(hrs / max_hours * 100) if max_hours else 0
+
+    # 6. Active SLA Tracking (current in-flight work — not date-filtered)
     active_apps = LicenseApplication.objects.filter(
         status__in=['submitted', 'screening', 'under_review', 'inspection_scheduled'],
         submitted_at__isnull=False
     ).select_related('license_type', 'assigned_reviewer')
-    
+
     overdue_apps = []
     approaching_apps = []
     for a in active_apps:
@@ -1379,11 +1571,73 @@ def analytics_dashboard(request):
         elif sla == 'approaching':
             approaching_apps.append(a)
 
+    # ── CSV exports ──────────────────────────────────────────────────────────
+    export = request.GET.get('export')
+    if export == 'performance':
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = 'attachment; filename="sla_performance.csv"'
+        writer = csv.writer(response)
+        writer.writerow(['Status', 'Avg Hours', 'Avg Days', 'Throughput'])
+        for s in sla_stats:
+            writer.writerow([s['status'], round(s['avg_hours'] or 0, 1), s['avg_days'], s['count']])
+        return response
+    if export == 'alerts':
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = 'attachment; filename="sla_alerts.csv"'
+        writer = csv.writer(response)
+        writer.writerow(['Application', 'Reviewer', 'Days Elapsed', 'Limit Days', 'Risk'])
+        for a in overdue_apps + approaching_apps:
+            writer.writerow([
+                a.application_number,
+                a.assigned_reviewer.get_full_name_or_username() if a.assigned_reviewer else '',
+                a.sla_days_elapsed,
+                a.license_type.processing_days,
+                'OVERDUE' if a.sla_status == 'overdue' else 'RISK',
+            ])
+        return response
+
+    # 7. Headline KPIs
+    total_apps = app_qs.count()
+    decided = app_qs.filter(status__in=['approved', 'rejected', 'license_issued']).count()
+    approved = app_qs.filter(status__in=['approved', 'license_issued']).count()
+    approval_rate = round(approved / decided * 100) if decided else 0
+
+    # 8. Six-month trend — applications submitted vs. verified revenue (fixed window)
+    today = timezone.now().date()
+    apps_by_month = (
+        LicenseApplication.objects.annotate(m=TruncMonth('created_at'))
+        .values('m').annotate(c=Count('id'))
+    )
+    rev_by_month = (
+        Payment.objects.filter(status='verified').annotate(m=TruncMonth('payment_date'))
+        .values('m').annotate(s=Sum('amount'))
+    )
+    apps_map = {(r['m'].year, r['m'].month): r['c'] for r in apps_by_month if r['m']}
+    rev_map = {(r['m'].year, r['m'].month): float(r['s'] or 0) for r in rev_by_month if r['m']}
+
+    trend = []
+    for i in range(5, -1, -1):
+        mm, yy = today.month - i, today.year
+        while mm <= 0:
+            mm += 12
+            yy -= 1
+        trend.append({
+            'label': f'{calendar.month_abbr[mm]} {yy}',
+            'apps': apps_map.get((yy, mm), 0),
+            'revenue': rev_map.get((yy, mm), 0),
+        })
+
     return render(request, 'licenses/reports.html', {
         'financials': financials,
         'status_dist': status_dist,
         'geo_dist': geo_dist,
+        'type_dist': type_dist,
         'sla_stats': sla_stats,
         'overdue_apps': overdue_apps,
         'approaching_apps': approaching_apps,
+        'total_apps': total_apps,
+        'approval_rate': approval_rate,
+        'trend': trend,
+        'range_options': RANGE_OPTIONS,
+        'selected_range': selected_range,
     })

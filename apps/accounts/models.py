@@ -1,7 +1,8 @@
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, Group
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from apps.core.models import Municipality, AdministrativePost, Suku
+from apps.accounts.permissions import PERMISSION_MATRIX, cap_codename
 
 
 class User(AbstractUser):
@@ -69,3 +70,40 @@ class User(AbstractUser):
     def get_full_name_or_username(self):
         full_name = self.get_full_name()
         return full_name if full_name.strip() else self.username
+
+
+class GlobalPermissions(models.Model):
+    """Permission-holder for app-wide RBAC capabilities.
+
+    No database table (managed = False); it exists only so Django registers the
+    capability rows in auth_permission (codename 'cap_<key>'), which Groups and
+    users are then granted. The canonical list lives in accounts/permissions.py.
+    """
+    class Meta:
+        managed = False
+        default_permissions = ()
+        permissions = [
+            (cap_codename(key), str(label))
+            for _group, caps in PERMISSION_MATRIX
+            for key, label, _roles in caps
+        ]
+
+
+class GroupProfile(models.Model):
+    """Extra metadata for an auth Group (role): description + system-role flag."""
+    group = models.OneToOneField(
+        Group, on_delete=models.CASCADE, related_name='profile',
+        verbose_name=_('Group'),
+    )
+    description = models.CharField(max_length=255, blank=True, verbose_name=_('Description'))
+    is_system = models.BooleanField(
+        default=False, verbose_name=_('System Role'),
+        help_text=_('System roles map to user types and cannot be deleted.'),
+    )
+
+    class Meta:
+        verbose_name = _('Group Profile')
+        verbose_name_plural = _('Group Profiles')
+
+    def __str__(self):
+        return f'{self.group.name} profile'

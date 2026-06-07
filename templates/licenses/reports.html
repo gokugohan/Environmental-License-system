@@ -1,259 +1,379 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n l10n %}
 
 {% block title %}{% trans "Operational Analytics" %}{% endblock %}
 
+{% block pagetitle %}
+<div class="pagetitle d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1>{% trans "Executive Intelligence" %}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">{% trans "Home" %}</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'licenses:dashboard' %}">{% trans "Dashboard" %}</a></li>
+                <li class="breadcrumb-item active">{% trans "Analytics" %}</li>
+            </ol>
+        </nav>
+    </div>
+    <button onclick="window.print()" class="btn btn-success btn-sm">
+        <i class="bi bi-printer me-1"></i>{% trans "Print / Save PDF" %}
+    </button>
+</div>
+{% endblock %}
+
 {% block extra_css %}
 <style>
-    .card-stats { border-left: 4px solid #198754; transition: transform 0.2s; }
-    .card-stats:hover { transform: translateY(-5px); }
-    .chart-container { position: relative; height: 300px; }
-    .sla-critical { border-left-color: #dc3545; }
-    .sla-warning { border-left-color: #ffc107; }
+    /* Fixed-height box; pin the canvas inside so Chart.js can't overflow the card */
+    .chart-container { position: relative; height: 300px; width: 100%; overflow: hidden; }
+    .chart-container > canvas {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100% !important;
+        height: 100% !important;
+        display: block;
+    }
+
+    /* ── Print: keep the dashboard's multi-column design ───────────────────── */
+    @media print {
+        @page { size: A4 landscape; margin: 11mm; }
+
+        /* Preserve the grid layout instead of collapsing to a single column */
+        .row { display: flex !important; flex-wrap: wrap !important; }
+        .row > [class*="col-"] { flex: 0 0 auto; }
+        /* KPI info-cards: 6 across */
+        .col-6.col-md-4.col-xxl-2 { flex: 0 0 16.666% !important; max-width: 16.666% !important; }
+        /* Status doughnut + License-type charts: side-by-side 2-column row */
+        .col-md-5 { flex: 0 0 41.666% !important; max-width: 41.666% !important; }
+        .col-md-7 { flex: 0 0 58.333% !important; max-width: 58.333% !important; }
+
+        /* Slightly shorter charts so a full row fits on the page */
+        .chart-container { height: 230px; }
+
+        /* Keep card surfaces and accents visible on paper */
+        .card, .info-card { box-shadow: none !important; border: 1px solid #d0d7e2 !important; }
+        .card-title { color: var(--els-navy) !important; }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid px-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+
+    <!-- Print-only report header -->
+    <div class="print-only print-header">
+        {% if site_settings.logo %}<img src="{{ site_settings.logo.url }}" alt="{{ site_settings.short_name }}">{% endif %}
         <div>
-            <h2 class="fw-bold mb-1">{% trans "Executive Intelligence Dashboard" %}</h2>
-            <p class="text-muted">{% trans "Real-time regulatory performance and financial oversight" %}</p>
+            <h2>{% trans "Operational Analytics Report" %}</h2>
+            <div style="font-size:12px;color:#555;">{{ site_settings.institution }}</div>
         </div>
-        <div class="d-flex gap-2">
-            <button onclick="window.print()" class="btn btn-outline-primary">
-                <i class="bi bi-printer me-2"></i>{% trans "Export Report" %}
-            </button>
-        </div>
-    </div>
-
-    <!-- Quick Stats Row -->
-    <div class="row g-4 mb-4">
-        <div class="col-xl-3 col-md-6">
-            <div class="card card-stats shadow-sm h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">{% trans "Total Revenue (Verified)" %}</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">USD {{ financials.total_revenue|default:0|floatformat:2 }}</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="bi bi-currency-dollar fs-2 text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-3 col-md-6">
-            <div class="card card-stats shadow-sm h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">{% trans "Avg. Fee Collected" %}</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">USD {{ financials.avg_payment|default:0|floatformat:2 }}</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="bi bi-piggy-bank fs-2 text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-3 col-md-6">
-            <div class="card card-stats shadow-sm h-100 py-2 sla-critical">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">{% trans "Overdue Applications" %}</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ overdue_apps|length }}</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="bi bi-exclamation-triangle fs-2 text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-3 col-md-6">
-            <div class="card card-stats shadow-sm h-100 py-2 sla-warning">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">{% trans "SLA Risk (80%+ Time)" %}</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ approaching_apps|length }}</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="bi bi-clock-history fs-2 text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="print-meta">
+            <div><strong>{% trans "Range:" %}</strong> {% for v, l in range_options %}{% if v == selected_range %}{{ l }}{% endif %}{% endfor %}</div>
+            <div>{% trans "Generated:" %} {% now "d M Y H:i" %}</div>
         </div>
     </div>
 
-    <div class="row g-4 mb-4">
-        <!-- Status Distribution Chart -->
-        <div class="col-lg-6">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">{% trans "Application Status Distribution" %}</h6>
-                </div>
+    <!-- Date-range filter -->
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 no-print">
+        <span class="text-muted small"><i class="bi bi-funnel me-1"></i>{% trans "Showing data for:" %}</span>
+        <div class="btn-group btn-group-sm" role="group" aria-label="{% trans 'Date range' %}">
+            {% for val, label in range_options %}
+            <a href="?range={{ val }}" class="btn {% if selected_range == val %}btn-success{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- KPI info-cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xxl-2">
+            <div class="card info-card h-100">
                 <div class="card-body">
-                    <div class="chart-container">
-                        <canvas id="statusChart"></canvas>
+                    <h5 class="card-title">{% trans "Verified Revenue" %}</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon ic-green"><i class="bi bi-cash-stack"></i></div>
+                        <div class="ps-3"><h6 class="fs-5">USD {{ financials.total_revenue|default:0|floatformat:2 }}</h6></div>
                     </div>
                 </div>
             </div>
         </div>
-        <!-- Geographic Distribution Chart -->
-        <div class="col-lg-6">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">{% trans "Geographic Activity (Applications per Municipality)" %}</h6>
-                </div>
+        <div class="col-6 col-md-4 col-xxl-2">
+            <div class="card info-card h-100">
                 <div class="card-body">
-                    <div class="chart-container">
-                        <canvas id="geoChart"></canvas>
+                    <h5 class="card-title">{% trans "Avg. Fee" %}</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon ic-blue"><i class="bi bi-receipt"></i></div>
+                        <div class="ps-3"><h6 class="fs-5">USD {{ financials.avg_payment|default:0|floatformat:2 }}</h6></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xxl-2">
+            <div class="card info-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{% trans "Total Applications" %}</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon ic-blue"><i class="bi bi-folder2"></i></div>
+                        <div class="ps-3"><h6>{{ total_apps }}</h6></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xxl-2">
+            <div class="card info-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{% trans "Approval Rate" %}</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon ic-green"><i class="bi bi-graph-up-arrow"></i></div>
+                        <div class="ps-3"><h6>{{ approval_rate }}%</h6></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xxl-2">
+            <div class="card info-card h-100 {% if overdue_apps %}is-alert{% endif %}">
+                <div class="card-body">
+                    <h5 class="card-title">{% trans "Overdue" %}</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon {% if overdue_apps %}ic-red{% else %}ic-slate{% endif %}"><i class="bi bi-exclamation-triangle"></i></div>
+                        <div class="ps-3"><h6 {% if overdue_apps %}class="text-danger"{% endif %}>{{ overdue_apps|length }}</h6></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xxl-2">
+            <div class="card info-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{% trans "SLA Risk" %}</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon ic-amber"><i class="bi bi-clock-history"></i></div>
+                        <div class="ps-3"><h6>{{ approaching_apps|length }}</h6></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row g-4 mb-4">
-        <!-- SLA Performance Table -->
-        <div class="col-lg-12">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">{% trans "Processing Performance by Status (Avg. Duration)" %}</h6>
+    <!-- Trend -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">{% trans "Submissions & Revenue" %} <span class="text-muted fw-normal" style="font-size:0.8rem;">| {% trans "Last 6 months" %}</span></h5>
+            <div class="chart-container"><canvas id="trendChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <!-- Status Distribution -->
+        <div class="col-md-5">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{% trans "Application Status Distribution" %}</h5>
+                    <div class="chart-container"><canvas id="statusChart"></canvas></div>
                 </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="bg-light">
-                                <tr>
-                                    <th class="ps-4">{% trans "Workflow Status" %}</th>
-                                    <th>{% trans "Avg. Hours" %}</th>
-                                    <th>{% trans "Avg. Days" %}</th>
-                                    <th>{% trans "Throughput (Apps)" %}</th>
-                                    <th class="pe-4">{% trans "Efficiency" %}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for stat in sla_stats %}
-                                <tr>
-                                    <td class="ps-4 fw-semibold">{{ stat.status|title }}</td>
-                                    <td>{{ stat.avg_hours|floatformat:1 }}</td>
-                                    <td>{{ stat.avg_hours|divisibleby:24|floatformat:1 }}</td>
-                                    <td>{{ stat.count }}</td>
-                                    <td class="pe-4">
-                                        <div class="progress" style="height: 6px;">
-                                            <div class="progress-bar {% if stat.avg_hours > 72 %}bg-warning{% else %}bg-success{% endif %}" style="width: 100%"></div>
-                                        </div>
-                                    </td>
-                                </tr>
-                                {% empty %}
-                                <tr><td colspan="5" class="text-center py-4 text-muted">{% trans "Insufficient data to compute SLA averages." %}</td></tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+            </div>
+        </div>
+        <!-- License-type Breakdown -->
+        <div class="col-md-7">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{% trans "Applications by License Type" %}</h5>
+                    <div class="chart-container"><canvas id="typeChart"></canvas></div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Geographic Distribution -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">{% trans "Activity by Municipality" %}</h5>
+            <div class="chart-container"><canvas id="geoChart"></canvas></div>
+        </div>
+    </div>
+
+    <!-- SLA Performance Table -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">{% trans "Processing Performance by Status" %}</h5>
+                <a href="?range={{ selected_range }}&export=performance" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-filetype-csv me-1"></i>{% trans "Export CSV" %}
+                </a>
+            </div>
+            <div class="table-responsive mt-3">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Workflow Status" %}</th>
+                            <th>{% trans "Avg. Hours" %}</th>
+                            <th>{% trans "Avg. Days" %}</th>
+                            <th>{% trans "Throughput" %}</th>
+                            <th style="min-width:140px;">{% trans "Rel. Duration" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in sla_stats %}
+                        <tr>
+                            <td class="fw-semibold">{{ stat.status|title }}</td>
+                            <td>{{ stat.avg_hours|floatformat:1 }}</td>
+                            <td>{{ stat.avg_days|floatformat:1 }}</td>
+                            <td>{{ stat.count }}</td>
+                            <td>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar {% if stat.efficiency_pct >= 66 %}bg-danger{% elif stat.efficiency_pct >= 33 %}bg-warning{% else %}bg-success{% endif %}"
+                                         style="width: {{ stat.efficiency_pct }}%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center py-4 text-muted">{% trans "Insufficient data to compute SLA averages." %}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 
     <!-- SLA Alerts Table -->
     {% if overdue_apps or approaching_apps %}
-    <div class="row g-4">
-        <div class="col-12">
-            <div class="card shadow-sm border-0 border-top border-danger border-4">
-                <div class="card-header bg-white py-3">
-                    <h6 class="m-0 font-weight-bold text-danger">{% trans "High Priority: SLA Violations & Risks" %}</h6>
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-sm table-hover align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th class="ps-4">{% trans "Application" %}</th>
-                                    <th>{% trans "Reviewer" %}</th>
-                                    <th>{% trans "Elapsed/Limit" %}</th>
-                                    <th>{% trans "Status" %}</th>
-                                    <th class="pe-4">{% trans "Action" %}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for app in overdue_apps %}
-                                <tr class="table-danger">
-                                    <td class="ps-4 fw-bold text-danger">{{ app.application_number }}</td>
-                                    <td>{{ app.assigned_reviewer.get_full_name_or_username|default:"---" }}</td>
-                                    <td>{{ app.sla_days_elapsed }} / {{ app.license_type.processing_days }} {% trans "days" %}</td>
-                                    <td><span class="badge bg-danger">{% trans "OVERDUE" %}</span></td>
-                                    <td class="pe-4"><a href="{% url 'licenses:application_detail' app.pk %}" class="btn btn-sm btn-danger">{% trans "Expedite" %}</a></td>
-                                </tr>
-                                {% endfor %}
-                                {% for app in approaching_apps %}
-                                <tr class="table-warning">
-                                    <td class="ps-4 fw-bold text-warning-emphasis">{{ app.application_number }}</td>
-                                    <td>{{ app.assigned_reviewer.get_full_name_or_username|default:"---" }}</td>
-                                    <td>{{ app.sla_days_elapsed }} / {{ app.license_type.processing_days }} {% trans "days" %}</td>
-                                    <td><span class="badge bg-warning text-dark">{% trans "RISK" %}</span></td>
-                                    <td class="pe-4"><a href="{% url 'licenses:application_detail' app.pk %}" class="btn btn-sm btn-warning">{% trans "Review" %}</a></td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+    <div class="card mb-4 border-top border-danger border-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0 text-danger">{% trans "High Priority: SLA Violations & Risks" %}</h5>
+                <a href="?range={{ selected_range }}&export=alerts" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-filetype-csv me-1"></i>{% trans "Export CSV" %}
+                </a>
+            </div>
+            <div class="table-responsive mt-3">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Application" %}</th>
+                            <th>{% trans "Reviewer" %}</th>
+                            <th>{% trans "Elapsed/Limit" %}</th>
+                            <th>{% trans "Status" %}</th>
+                            <th>{% trans "Action" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in overdue_apps %}
+                        <tr class="table-danger">
+                            <td class="fw-bold text-danger">{{ app.application_number }}</td>
+                            <td>{{ app.assigned_reviewer.get_full_name_or_username|default:"---" }}</td>
+                            <td>{{ app.sla_days_elapsed }} / {{ app.license_type.processing_days }} {% trans "days" %}</td>
+                            <td><span class="badge bg-danger">{% trans "OVERDUE" %}</span></td>
+                            <td><a href="{% url 'licenses:application_detail' app.pk %}" class="btn btn-sm btn-danger">{% trans "Expedite" %}</a></td>
+                        </tr>
+                        {% endfor %}
+                        {% for app in approaching_apps %}
+                        <tr class="table-warning">
+                            <td class="fw-bold text-warning-emphasis">{{ app.application_number }}</td>
+                            <td>{{ app.assigned_reviewer.get_full_name_or_username|default:"---" }}</td>
+                            <td>{{ app.sla_days_elapsed }} / {{ app.license_type.processing_days }} {% trans "days" %}</td>
+                            <td><span class="badge bg-warning text-dark">{% trans "RISK" %}</span></td>
+                            <td><a href="{% url 'licenses:application_detail' app.pk %}" class="btn btn-sm btn-warning">{% trans "Review" %}</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
     {% endif %}
 </div>
-
 {% endblock %}
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    // Status Chart
-    const statusCtx = document.getElementById('statusChart').getContext('2d');
-    new Chart(statusCtx, {
+    const BRAND = ['#1a66c4', '#0ea5e9', '#2e9e5b', '#d97706', '#dc2626', '#64748b', '#7c3aed', '#0f172a', '#14b8a6', '#f59e0b'];
+    Chart.defaults.font.family = "'Nunito', sans-serif";
+    Chart.defaults.color = '#64748b';
+
+    // Trend — submissions (bars) vs verified revenue (line)
+    new Chart(document.getElementById('trendChart'), {
+        data: {
+            labels: [{% for t in trend %}"{{ t.label }}",{% endfor %}],
+            datasets: [
+                {
+                    type: 'bar', label: '{% trans "Applications" %}',
+                    data: [{% for t in trend %}{{ t.apps|unlocalize }},{% endfor %}],
+                    backgroundColor: '#1a66c4', borderRadius: 5, yAxisID: 'y'
+                },
+                {
+                    type: 'line', label: '{% trans "Revenue (USD)" %}',
+                    data: [{% for t in trend %}{{ t.revenue|unlocalize }},{% endfor %}],
+                    borderColor: '#2e9e5b', backgroundColor: '#2e9e5b22',
+                    tension: 0.35, fill: true, yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+                y: { beginAtZero: true, position: 'left', grid: { display: false }, title: { display: true, text: '{% trans "Applications" %}' } },
+                y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'USD' } }
+            }
+        }
+    });
+
+    // Status doughnut
+    new Chart(document.getElementById('statusChart'), {
         type: 'doughnut',
         data: {
             labels: [{% for s in status_dist %}"{{ s.status|title }}",{% endfor %}],
             datasets: [{
-                data: [{% for s in status_dist %}{{ s.count }},{% endfor %}],
-                backgroundColor: ['#198754', '#ffc107', '#0d6efd', '#dc3545', '#6c757d', '#343a40'],
-                borderWidth: 0
+                data: [{% for s in status_dist %}{{ s.count|unlocalize }},{% endfor %}],
+                backgroundColor: BRAND, borderWidth: 0
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+    });
+
+    // License-type breakdown (horizontal bars)
+    new Chart(document.getElementById('typeChart'), {
+        type: 'bar',
+        data: {
+            labels: [{% for t in type_dist %}"{{ t.license_type__name|escapejs }}",{% endfor %}],
+            datasets: [{
+                label: '{% trans "Applications" %}',
+                data: [{% for t in type_dist %}{{ t.count|unlocalize }},{% endfor %}],
+                backgroundColor: '#0ea5e9cc', borderRadius: 5
             }]
         },
         options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'right' } }
+            indexAxis: 'y',
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, grid: { display: false } } }
         }
     });
 
-    // Geo Chart
-    const geoCtx = document.getElementById('geoChart').getContext('2d');
-    new Chart(geoCtx, {
+    // Geo bar
+    new Chart(document.getElementById('geoChart'), {
         type: 'bar',
         data: {
-            labels: [{% for g in geo_dist %}"{{ g.name }}",{% endfor %}],
+            labels: [{% for g in geo_dist %}"{{ g.name|escapejs }}",{% endfor %}],
             datasets: [{
                 label: '{% trans "Applications" %}',
-                data: [{% for g in geo_dist %}{{ g.app_count }},{% endfor %}],
-                backgroundColor: '#198754cc',
-                borderRadius: 5
+                data: [{% for g in geo_dist %}{{ g.app_count|unlocalize }},{% endfor %}],
+                backgroundColor: '#1a66c4cc', borderRadius: 5
             }]
         },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: { y: { beginAtZero: true, grid: { display: false } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { display: false } } } }
     });
+
+    // Re-fit every chart to its container before/after printing so the canvas
+    // doesn't overflow when the print layout (landscape, new column widths) applies.
+    function resizeAllCharts() {
+        if (!window.Chart || !Chart.instances) return;
+        Object.keys(Chart.instances).forEach(function (k) {
+            try { Chart.instances[k].resize(); } catch (e) {}
+        });
+    }
+    window.addEventListener('beforeprint', resizeAllCharts);
+    window.addEventListener('afterprint', resizeAllCharts);
+    if (window.matchMedia) {
+        window.matchMedia('print').addEventListener('change', resizeAllCharts);
+    }
 </script>
 {% endblock %}

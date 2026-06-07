@@ -109,24 +109,21 @@ class ApplicationReviewForm(forms.ModelForm):
             'comments': forms.Textarea(attrs={'rows': 4}),
         }
 
-    # Decisions that require Director / Competent Authority per Decree-Law 5/2011
-    DIRECTOR_ONLY_DECISIONS = {'approve', 'reject', 'issue_license'}
-
     def __init__(self, *args, **kwargs):
         self.application = kwargs.pop('application', None)
         self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
         if self.application:
             from apps.licenses.workflow import get_allowed_decisions
+            from apps.accounts.permissions import DECISION_CAP, user_has
             allowed = get_allowed_decisions(self.application)
 
-            # Restrict approval decisions to Director / superuser only
-            user_can_approve = (
-                self.user is not None and
-                (self.user.is_superuser or self.user.user_type == 'director')
-            )
-            if not user_can_approve:
-                allowed = [d for d in allowed if d not in self.DIRECTOR_ONLY_DECISIONS]
+            # Keep only decisions the user is capable of (per the RBAC matrix).
+            if self.user is not None:
+                allowed = [
+                    d for d in allowed
+                    if DECISION_CAP.get(d) is None or user_has(self.user, DECISION_CAP[d])
+                ]
 
             original_choices = ApplicationReview.DECISION_CHOICES
             self.fields['decision'].choices = [

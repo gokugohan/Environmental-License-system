@@ -3,24 +3,28 @@
 
 {% block title %}{% trans "User Management" %}{% endblock %}
 
-{% block content %}
-<div class="container-fluid px-4 py-4">
-
-    <div class="d-flex justify-content-between align-items-end mb-4 pb-3 border-bottom">
-        <div>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb small mb-1">
-                    <li class="breadcrumb-item"><a href="{% url 'core:settings_landing' %}" class="text-decoration-none">{% trans "Admin Settings" %}</a></li>
-                    <li class="breadcrumb-item active">{% trans "User Management" %}</li>
-                </ol>
-            </nav>
-            <h2 class="fw-bold mb-1 fs-3"><i class="bi bi-people-fill me-2 text-info"></i>{% trans "Users & Roles" %}</h2>
-            <p class="text-muted small mb-0">{% trans "Create and manage system accounts, assign roles, and review what each role can do." %}</p>
-        </div>
-        <a href="{% url 'licenses:staff_dashboard' %}" class="btn btn-outline-secondary btn-sm shadow-sm">
-            <i class="bi bi-arrow-left me-1"></i>{% trans "Dashboard" %}
-        </a>
+{% block pagetitle %}
+<div class="pagetitle d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1><i class="bi bi-people-fill text-brand me-2"></i>{% trans "Users & Roles" %}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">{% trans "Home" %}</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'core:settings_landing' %}">{% trans "Admin Settings" %}</a></li>
+                <li class="breadcrumb-item active">{% trans "User Management" %}</li>
+            </ol>
+        </nav>
     </div>
+    <a href="{% url 'licenses:staff_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>{% trans "Dashboard" %}
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+
+    <p class="text-muted small mb-4">{% trans "Create and manage system accounts, assign roles, and review what each role can do." %}</p>
 
     <div class="row g-4">
         <div class="col-lg-3">
@@ -113,6 +117,10 @@
                                         <button type="button" class="btn btn-outline-primary py-1" title="{% trans 'Edit' %}" onclick="editUser({{ u.pk }})">
                                             <i class="bi bi-pencil"></i>
                                         </button>
+                                        <button type="button" class="btn btn-outline-success py-1 border-start-0" title="{% trans 'Permissions' %}"
+                                                onclick="userPerms({{ u.pk }}, '{{ u.get_full_name_or_username|escapejs }}')">
+                                            <i class="bi bi-shield-lock"></i>
+                                        </button>
                                         <button type="button" class="btn btn-outline-secondary py-1 border-start-0"
                                                 title="{% if u.is_active %}{% trans 'Deactivate' %}{% else %}{% trans 'Activate' %}{% endif %}"
                                                 onclick="toggleUser({{ u.pk }}, {{ u.is_active|yesno:'true,false' }})">
@@ -142,152 +150,46 @@
                     <i class="bi bi-shield-check text-success fs-5"></i>
                     <div>
                         <h5 class="fw-bold mb-0">{% trans "Role Permissions Matrix" %}</h5>
-                        <p class="text-muted small mb-0">{% trans "What each role can do in the system. Change a user's role via the Edit button above." %}</p>
+                        <p class="text-muted small mb-0">
+                            {% if can_manage_roles %}{% trans "Toggle a checkbox to grant or revoke a capability for a role — changes save instantly." %}{% else %}{% trans "What each role can do in the system." %}{% endif %}
+                        </p>
                     </div>
                 </div>
                 <div class="card-body px-4 pb-4 pt-3">
                     <div class="table-responsive">
-                        <table class="table table-sm table-bordered mb-0 align-middle text-center" id="permissions-matrix">
+                        <table class="table table-sm table-bordered mb-0 align-middle text-center" id="permissions-matrix"
+                               hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
                             <thead class="table-light">
                                 <tr>
-                                    <th class="text-start ps-3" style="min-width:210px;">{% trans "Capability" %}</th>
-                                    <th><span class="badge bg-secondary rounded-pill px-2">{% trans "Applicant" %}</span></th>
-                                    <th><span class="badge bg-primary rounded-pill px-2">{% trans "Staff" %}</span></th>
-                                    <th><span class="badge bg-info text-dark rounded-pill px-2">{% trans "Inspector" %}</span></th>
-                                    <th><span class="badge bg-success rounded-pill px-2">{% trans "Director" %}</span></th>
-                                    <th><span class="badge bg-danger rounded-pill px-2">{% trans "Admin" %}</span></th>
+                                    <th class="text-start ps-3  fw-bold" style="min-width:210px;">{% trans "Capability" %}</th>
+                                    {% for g in matrix_groups %}
+                                    <th>
+                                        <span class="badge rounded-pill px-2  fw-bold {% if g.is_system %}bg-primary{% else %}bg-dark{% endif %}">{{ g.name }}</span>
+                                    </th>
+                                    {% endfor %}
                                 </tr>
                             </thead>
                             <tbody>
+                                {% for cat, caps in permission_sections %}
                                 <tr class="table-light">
-                                    <td colspan="6" class="text-start ps-3 fw-semibold small text-muted text-uppercase py-2">{% trans "Applications" %}</td>
+                                    <td colspan="{{ matrix_groups|length|add:1 }}" class="text-start ps-3 fw-bold small text-muted text-uppercase py-2">{{ cat }}</td>
                                 </tr>
+                                {% for key, label, codename in caps %}
                                 <tr>
-                                    <td class="text-start ps-3 small">{% trans "Submit new applications" %}</td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td><td></td><td></td><td></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "View own applications" %}</td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td><td></td><td></td><td></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "View all applications (staff)" %}</td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "Request additional information" %}</td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                </tr>
-                                <tr class="table-light">
-                                    <td colspan="6" class="text-start ps-3 fw-semibold small text-muted text-uppercase py-2">{% trans "Review & Assessment" %}</td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "Environmental screening (categorization)" %}</td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "Open public consultation" %}</td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "Issue EIA Terms of Reference" %}</td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "Schedule site inspections" %}</td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "File inspection reports" %}</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                </tr>
-                                <tr class="table-light">
-                                    <td colspan="6" class="text-start ps-3 fw-semibold small text-muted text-uppercase py-2">
-                                        {% trans "Final Decisions & Licensing" %}
-                                        <span class="badge bg-success ms-2 fw-normal normal-case" style="text-transform:none;font-size:0.65rem;">{% trans "Director / Competent Authority only — DL 5/2011" %}</span>
+                                    <td class="text-start ps-3 small">{{ label }}</td>
+                                    {% for g in matrix_groups %}
+                                    <td>
+                                        <input type="checkbox" class="form-check-input matrix-check" name="state" value="on"
+                                               hx-post="{% url 'core:role_toggle_permission' g.id %}"
+                                               hx-vals='{"cap": "{{ key }}"}'
+                                               hx-swap="none"
+                                               {% if key in g.cap_keys %}checked{% endif %}
+                                               {% if not can_manage_roles %}disabled{% endif %}>
                                     </td>
+                                    {% endfor %}
                                 </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "Formally approve or reject applications" %}</td>
-                                    <td></td><td></td><td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "Record fee payments" %}</td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "Verify / reject payment receipts" %}</td>
-                                    <td></td><td></td><td></td><td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "Issue / renew / revoke licenses" %}</td>
-                                    <td></td><td></td><td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td></td>
-                                </tr>
-                                <tr class="table-light">
-                                    <td colspan="6" class="text-start ps-3 fw-semibold small text-muted text-uppercase py-2">{% trans "Administration" %}</td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "View analytics & reports" %}</td>
-                                    <td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "Manage users & roles" %}</td>
-                                    <td></td><td></td><td></td><td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "Configure site settings & license types" %}</td>
-                                    <td></td><td></td><td></td><td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-start ps-3 small">{% trans "Access Django Admin panel" %}</td>
-                                    <td></td><td></td><td></td><td></td>
-                                    <td><i class="bi bi-check-circle-fill text-success"></i></td>
-                                </tr>
+                                {% endfor %}
+                                {% endfor %}
                             </tbody>
                         </table>
                     </div>
@@ -364,6 +266,37 @@
         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">{% trans "Cancel" %}</button>
     </div>
 </div>
+
+<!-- Per-user permission overrides -->
+<div class="modal fade" id="userPermModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-shield-lock text-brand me-2"></i>{% trans "Direct Permissions" %} — <span id="uperm-name"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small">{% trans "Capabilities granted directly to this user, on top of those inherited from their role. Leave all unchecked to rely solely on the role." %}</p>
+                <form id="uperm-form">
+                    {% for cat, caps in permission_sections %}
+                    <h6 class="text-uppercase text-muted small fw-bold mt-3">{{ cat }}</h6>
+                    {% for key, label, codename in caps %}
+                    <div class="form-check">
+                        <input class="form-check-input uperm-check" type="checkbox" value="{{ key }}" id="uperm-{{ key }}">
+                        <label class="form-check-label small" for="uperm-{{ key }}">{{ label }}</label>
+                    </div>
+                    {% endfor %}
+                    {% endfor %}
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+                <button type="button" class="btn btn-success fw-bold" id="uperm-save">{% trans "Save Permissions" %}</button>
+            </div>
+        </div>
+    </div>
+</div>
+{{ user_caps|json_script:"user-caps" }}
 {% endblock %}
 
 {% block extra_css %}
@@ -375,6 +308,40 @@
 
 {% block extra_js %}
 <script>
+// ---- Real-time role permission matrix (HTMX) ----
+document.body.addEventListener('htmx:afterRequest', function (e) {
+    var el = e.detail.elt;
+    if (!el || !el.classList || !el.classList.contains('matrix-check')) return;
+    if (e.detail.successful && e.detail.xhr.status < 300) {
+        anlaToast('success', "{% trans 'Permission updated' %}");
+    } else {
+        el.checked = !el.checked;  // revert optimistic toggle
+        anlaToast('error', "{% trans 'Update failed' %}");
+    }
+});
+
+// ---- Per-user direct permission overrides ----
+var _userCaps = JSON.parse(document.getElementById('user-caps').textContent);
+var _upermModal = null, _upermUserId = null;
+var _UPERM_URL = "{% url 'core:user_set_permissions' 0 %}";
+function userPerms(id, name) {
+    _upermUserId = id;
+    document.getElementById('uperm-name').textContent = name;
+    var caps = (_userCaps[id] || []).map(String);
+    document.querySelectorAll('#uperm-form .uperm-check').forEach(function (cb) { cb.checked = caps.includes(cb.value); });
+    if (!_upermModal) _upermModal = new bootstrap.Modal(document.getElementById('userPermModal'));
+    _upermModal.show();
+}
+document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('uperm-save').addEventListener('click', function () {
+        var keys = [].slice.call(document.querySelectorAll('#uperm-form .uperm-check:checked')).map(function (c) { return c.value; });
+        apiFetch(_UPERM_URL.replace('/0/', '/' + _upermUserId + '/'), 'POST', { permissions: keys }).then(function (r) {
+            if (r.ok) { anlaToast('success', "{% trans 'Permissions updated' %}"); _upermModal.hide(); _userCaps[_upermUserId] = keys; }
+            else { anlaToast('error', r.error || 'Error'); }
+        });
+    });
+});
+
 var _uCanvas = null, _editUserId = null, _editUserUrl = null;
 
 function getUserCanvas() {

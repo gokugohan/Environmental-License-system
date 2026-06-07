@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Roles & Permissions" %}{% endblock %}
+
+{% block pagetitle %}
+<div class="pagetitle d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1><i class="bi bi-shield-lock-fill text-brand me-2"></i>{% trans "Roles & Permissions" %}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">{% trans "Home" %}</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'core:settings_landing' %}">{% trans "Admin Settings" %}</a></li>
+                <li class="breadcrumb-item active">{% trans "Roles & Permissions" %}</li>
+            </ol>
+        </nav>
+    </div>
+    <button class="btn btn-success btn-sm fw-bold" id="btn-create-role">
+        <i class="bi bi-plus-lg me-1"></i>{% trans "Create Role" %}
+    </button>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    {% csrf_token %}
+    <p class="text-muted small mb-4">{% trans "Define roles (groups) and the capabilities each one grants. Assign roles to users, or grant a capability directly to a user from the Users page. Backed by Django's permission system." %}</p>
+
+    <div class="row g-4">
+        <div class="col-lg-3">{% include 'core/_settings_nav.html' %}</div>
+
+        <div class="col-lg-9">
+            <div class="row g-3">
+                {% for g in groups %}
+                <div class="col-md-6 col-xxl-4">
+                    <div class="card info-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h5 class="card-title mb-0 d-flex align-items-center gap-2">
+                                    {{ g.name }}
+                                    {% if g.is_system %}<i class="bi bi-lock-fill text-muted" style="font-size:0.8rem;" title="{% trans 'System role' %}"></i>{% endif %}
+                                </h5>
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-light" data-bs-toggle="dropdown"><i class="bi bi-three-dots-vertical"></i></button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><button class="dropdown-item btn-edit-role" data-id="{{ g.id }}" data-name="{{ g.name }}" data-desc="{{ g.description }}" data-system="{{ g.is_system|yesno:'1,0' }}"><i class="bi bi-pencil me-2"></i>{% trans "Edit" %}</button></li>
+                                        {% if not g.is_system %}
+                                        <li><button class="dropdown-item text-danger btn-delete-role" data-id="{{ g.id }}" data-name="{{ g.name }}"><i class="bi bi-trash me-2"></i>{% trans "Delete" %}</button></li>
+                                        {% endif %}
+                                    </ul>
+                                </div>
+                            </div>
+                            <p class="text-muted small mt-1 mb-3" style="min-height:2.4em;">{{ g.description|default:"—" }}</p>
+                            <div class="d-flex gap-3 mb-3 small">
+                                <span class="text-muted"><i class="bi bi-people me-1"></i><span class="role-user-count" data-id="{{ g.id }}">{{ g.user_count }}</span> {% trans "users" %}</span>
+                                <span class="text-muted"><i class="bi bi-key me-1"></i><span class="role-perm-count" data-id="{{ g.id }}">{{ g.cap_keys|length }}</span> {% trans "permissions" %}</span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-success btn-sm flex-fill btn-perms"
+                                        data-id="{{ g.id }}" data-name="{{ g.name }}" data-caps="{{ g.cap_keys|join:',' }}">
+                                    <i class="bi bi-sliders me-1"></i>{% trans "Permissions" %}
+                                </button>
+                                <button class="btn btn-outline-secondary btn-sm flex-fill btn-users" data-id="{{ g.id }}" data-name="{{ g.name }}">
+                                    <i class="bi bi-person-gear me-1"></i>{% trans "Users" %}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ group_members|json_script:"group-members" }}
+
+<!-- Permission editor offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="permCanvas" style="width:460px;">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title"><i class="bi bi-sliders text-brand me-2"></i>{% trans "Permissions" %} — <span id="perm-role-name"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form id="perm-form">
+            {% for cat, caps in permission_sections %}
+            <h6 class="text-uppercase text-muted small fw-bold mt-3">{{ cat }}</h6>
+            {% for key, label, codename in caps %}
+            <div class="form-check">
+                <input class="form-check-input perm-check" type="checkbox" value="{{ key }}" id="perm-{{ key }}">
+                <label class="form-check-label small" for="perm-{{ key }}">{{ label }}</label>
+            </div>
+            {% endfor %}
+            {% endfor %}
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-success fw-bold"><i class="bi bi-check-lg me-1"></i>{% trans "Save Permissions" %}</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Assign users offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="usersCanvas" style="width:420px;">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title"><i class="bi bi-person-gear text-brand me-2"></i>{% trans "Members" %} — <span id="users-role-name"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+        <p class="text-muted small">{% trans "System roles also follow each user's role on the Users page." %}</p>
+        <form id="users-form">
+            {% for u in all_users %}
+            <div class="form-check">
+                <input class="form-check-input user-check" type="checkbox" value="{{ u.id }}" id="ucheck-{{ u.id }}">
+                <label class="form-check-label small" for="ucheck-{{ u.id }}">
+                    {{ u.get_full_name_or_username }} <span class="text-muted">(@{{ u.username }}) · {{ u.get_user_type_display }}</span>
+                </label>
+            </div>
+            {% endfor %}
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-success fw-bold"><i class="bi bi-check-lg me-1"></i>{% trans "Save Members" %}</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Create / edit role modal -->
+<div class="modal fade" id="roleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="roleModalTitle">{% trans "Create Role" %}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="role-form">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{% trans "Role Name" %}</label>
+                        <input type="text" class="form-control" id="role-name" required>
+                        <div class="form-text" id="role-name-help"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{% trans "Description" %}</label>
+                        <textarea class="form-control" id="role-desc" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+                    <button type="submit" class="btn btn-success fw-bold">{% trans "Save" %}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const URL_ROLE_CREATE = "{% url 'core:role_create' %}";
+    const URL_ROLE_UPDATE = "{% url 'core:role_update' 0 %}";
+    const URL_ROLE_DELETE = "{% url 'core:role_delete' 0 %}";
+    const URL_ROLE_PERMS  = "{% url 'core:role_set_permissions' 0 %}";
+    const URL_ROLE_USERS  = "{% url 'core:role_assign_users' 0 %}";
+    const withId = (tpl, id) => tpl.replace('/0/', '/' + id + '/');
+
+    const permCanvas  = new bootstrap.Offcanvas('#permCanvas');
+    const usersCanvas = new bootstrap.Offcanvas('#usersCanvas');
+    const roleModal   = new bootstrap.Modal('#roleModal');
+    const members     = JSON.parse(document.getElementById('group-members').textContent);
+
+    let permRoleId = null, usersRoleId = null, editRoleId = null;
+
+    // ---- Permissions ----
+    document.querySelectorAll('.btn-perms').forEach(btn => btn.addEventListener('click', () => {
+        permRoleId = btn.dataset.id;
+        document.getElementById('perm-role-name').textContent = btn.dataset.name;
+        const caps = (btn.dataset.caps || '').split(',').filter(Boolean);
+        document.querySelectorAll('#perm-form .perm-check').forEach(cb => { cb.checked = caps.includes(cb.value); });
+        permCanvas.show();
+    }));
+    document.getElementById('perm-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const keys = [...document.querySelectorAll('#perm-form .perm-check:checked')].map(c => c.value);
+        apiFetch(withId(URL_ROLE_PERMS, permRoleId), 'POST', { permissions: keys }).then(r => {
+            if (r.ok) { anlaToast('success', "{% trans 'Permissions saved' %}"); setTimeout(() => location.reload(), 600); }
+            else { anlaToast('error', r.error || 'Error'); }
+        });
+    });
+
+    // ---- Members ----
+    document.querySelectorAll('.btn-users').forEach(btn => btn.addEventListener('click', () => {
+        usersRoleId = btn.dataset.id;
+        document.getElementById('users-role-name').textContent = btn.dataset.name;
+        const ids = (members[usersRoleId] || []).map(String);
+        document.querySelectorAll('#users-form .user-check').forEach(cb => { cb.checked = ids.includes(cb.value); });
+        usersCanvas.show();
+    }));
+    document.getElementById('users-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const ids = [...document.querySelectorAll('#users-form .user-check:checked')].map(c => parseInt(c.value));
+        apiFetch(withId(URL_ROLE_USERS, usersRoleId), 'POST', { user_ids: ids }).then(r => {
+            if (r.ok) { anlaToast('success', "{% trans 'Members updated' %}"); setTimeout(() => location.reload(), 600); }
+            else { anlaToast('error', r.error || 'Error'); }
+        });
+    });
+
+    // ---- Create / edit role ----
+    document.getElementById('btn-create-role').addEventListener('click', () => {
+        editRoleId = null;
+        document.getElementById('roleModalTitle').textContent = "{% trans 'Create Role' %}";
+        document.getElementById('role-name').value = '';
+        document.getElementById('role-desc').value = '';
+        document.getElementById('role-name').disabled = false;
+        document.getElementById('role-name-help').textContent = '';
+        roleModal.show();
+    });
+    document.querySelectorAll('.btn-edit-role').forEach(btn => btn.addEventListener('click', () => {
+        editRoleId = btn.dataset.id;
+        document.getElementById('roleModalTitle').textContent = "{% trans 'Edit Role' %}";
+        document.getElementById('role-name').value = btn.dataset.name;
+        document.getElementById('role-desc').value = btn.dataset.desc;
+        const isSystem = btn.dataset.system === '1';
+        document.getElementById('role-name').disabled = isSystem;
+        document.getElementById('role-name-help').textContent = isSystem ? "{% trans 'System role name is fixed.' %}" : '';
+        roleModal.show();
+    }));
+    document.getElementById('role-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const body = { name: document.getElementById('role-name').value, description: document.getElementById('role-desc').value };
+        const url = editRoleId ? withId(URL_ROLE_UPDATE, editRoleId) : URL_ROLE_CREATE;
+        apiFetch(url, 'POST', body).then(r => {
+            if (r.id) { anlaToast('success', "{% trans 'Role saved' %}"); setTimeout(() => location.reload(), 600); }
+            else { anlaToast('error', r.error || 'Error'); }
+        });
+    });
+
+    // ---- Delete role ----
+    document.querySelectorAll('.btn-delete-role').forEach(btn => btn.addEventListener('click', () => {
+        anlaConfirm({ title: "{% trans 'Delete role?' %}", text: btn.dataset.name, icon: 'warning',
+            confirmButtonColor: '#dc3545', confirmButtonText: "{% trans 'Yes, delete' %}" }).then(ok => {
+            if (!ok) return;
+            apiFetch(withId(URL_ROLE_DELETE, btn.dataset.id), 'POST', {}).then(r => {
+                if (r.ok) { anlaToast('success', "{% trans 'Role deleted' %}"); setTimeout(() => location.reload(), 600); }
+                else { anlaToast('error', r.error || 'Error'); }
+            });
+        });
+    }));
+});
+</script>
+{% endblock %}

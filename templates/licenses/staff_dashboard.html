@@ -3,16 +3,25 @@
 
 {% block title %}{% trans "Staff Command Center" %}{% endblock %}
 
+{% block pagetitle %}
+<div class="pagetitle">
+    <h1>{% trans "Institutional Command Center" %}</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">{% trans "Home" %}</a></li>
+            <li class="breadcrumb-item active">{% trans "Dashboard" %}</li>
+        </ol>
+    </nav>
+</div>
+{% endblock %}
+
 {% block content %}
 <div class="container-fluid px-4">
-    <!-- Institutional Header -->
-    <div class="d-flex justify-content-between align-items-end mb-4 pb-3 border-bottom">
-        <div>
-            <h2 class="fw-bold mb-1 fs-3">{% trans "Institutional Command Center" %}</h2>
-            <p class="text-muted tiny-text fw-medium text-uppercase tracking-wider mb-0">
-                {% blocktrans with short_name=site_settings.short_name %}{{ short_name }} – Operational Oversight Portal{% endblocktrans %}
-            </p>
-        </div>
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <p class="text-muted tiny-text fw-medium text-uppercase tracking-wider mb-0">
+            {% blocktrans with short_name=site_settings.short_name %}{{ short_name }} – Operational Oversight Portal{% endblocktrans %}
+        </p>
         <div class="d-flex align-items-center gap-2">
             <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20 px-3 py-2">
                 <i class="bi bi-person-badge me-2"></i>{{ user.get_user_type_display }}
@@ -20,61 +29,82 @@
         </div>
     </div>
 
-    <!-- Analytics Dashboard (Flux Grid) -->
+    <!-- Analytics Dashboard (ModernAdmin info-cards) -->
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-4 col-xl-2">
-            <div class="card h-100 bg-white border border-zinc-200">
-                <div class="card-body p-3">
-                    <div class="text-muted tiny-text fw-bold text-uppercase tracking-wider mb-2">{% trans "Global Dossiers" %}</div>
-                    <div class="fs-4 fw-bold text-dark">{{ stats.total }}</div>
+        <div class="col-6 col-md-4 col-xxl-3">
+            <div class="card info-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{% trans "Global Dossiers" %}</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon ic-blue"><i class="bi bi-folder2"></i></div>
+                        <div class="ps-3"><h6>{{ stats.total }}</h6></div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-md-4 col-xl-2">
-            <div class="card h-100 bg-white border border-zinc-200">
-                <div class="card-body p-3">
-                    <div class="text-muted tiny-text fw-bold text-uppercase tracking-wider mb-2">{% trans "Awaiting Review" %}</div>
-                    <div class="fs-4 fw-bold text-warning">{{ stats.pending_review }}</div>
+        <div class="col-6 col-md-4 col-xxl-3">
+            <div class="card info-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{% trans "Awaiting Review" %}</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon ic-amber"><i class="bi bi-hourglass-split"></i></div>
+                        <div class="ps-3"><h6>{{ stats.pending_review }}</h6></div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-md-4 col-xl-2">
-            <div class="card h-100 bg-white border border-zinc-200">
-                <div class="card-body p-3">
-                    <div class="text-muted tiny-text fw-bold text-uppercase tracking-wider mb-2">{% trans "Scheduled" %}</div>
-                    <div class="fs-4 fw-bold text-info">{{ stats.inspection_scheduled }}</div>
+        <div class="col-6 col-md-4 col-xxl-3">
+            <div class="card info-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{% trans "Scheduled" %}</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon ic-cyan"><i class="bi bi-calendar-check"></i></div>
+                        <div class="ps-3"><h6>{{ stats.inspection_scheduled }}</h6></div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-md-4 col-xl-2">
-            <div class="card h-100 bg-white border border-zinc-200">
-                <div class="card-body p-3">
-                    <div class="text-muted tiny-text fw-bold text-uppercase tracking-wider mb-2">{% trans "Approved Today" %}</div>
-                    <div class="fs-4 fw-bold text-success">{{ stats.approved_today }}</div>
+        <div class="col-6 col-md-4 col-xxl-3">
+            <div class="card info-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{% trans "Approved Today" %}</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon ic-green"><i class="bi bi-check2-circle"></i></div>
+                        <div class="ps-3"><h6>{{ stats.approved_today }}</h6></div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-md-4 col-xl-2">
-            <div class="card h-100 bg-white border border-zinc-200">
-                <div class="card-body p-3">
-                    <div class="text-muted tiny-text fw-bold text-uppercase tracking-wider mb-2">{% trans "Certificates Issued" %}</div>
-                    <div class="fs-4 fw-bold text-dark">{{ stats.issued }}</div>
+        <div class="col-6 col-md-4 col-xxl-3">
+            <div class="card info-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{% trans "Certificates Issued" %}</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon ic-blue"><i class="bi bi-award"></i></div>
+                        <div class="ps-3"><h6>{{ stats.issued }}</h6></div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-md-4 col-xl-2">
-            <div class="card h-100 {% if stats.overdue_sla > 0 %}bg-danger bg-opacity-10 border-danger border-opacity-25{% else %}bg-white border-zinc-200{% endif %}">
-                <div class="card-body p-3">
-                    <div class="{% if stats.overdue_sla > 0 %}text-danger{% else %}text-muted{% endif %} tiny-text fw-bold text-uppercase tracking-wider mb-2">{% trans "SLA Overdue" %}</div>
-                    <div class="fs-4 fw-bold {% if stats.overdue_sla > 0 %}text-danger{% else %}text-dark{% endif %}">{{ stats.overdue_sla }}</div>
+        <div class="col-6 col-md-4 col-xxl-3">
+            <div class="card info-card h-100 {% if stats.overdue_sla > 0 %}is-alert{% endif %}">
+                <div class="card-body">
+                    <h5 class="card-title">{% trans "SLA Overdue" %}</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon {% if stats.overdue_sla > 0 %}ic-red{% else %}ic-slate{% endif %}"><i class="bi bi-exclamation-triangle"></i></div>
+                        <div class="ps-3"><h6 {% if stats.overdue_sla > 0 %}class="text-danger"{% endif %}>{{ stats.overdue_sla }}</h6></div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-md-4 col-xl-2">
-            <div class="card h-100 bg-danger bg-opacity-5 border border-danger border-opacity-10">
-                <div class="card-body p-3">
-                    <div class="text-danger tiny-text fw-bold text-uppercase tracking-wider mb-2">{% trans "Declined" %}</div>
-                    <div class="fs-4 fw-bold text-danger">{{ stats.rejected }}</div>
+        <div class="col-6 col-md-4 col-xxl-3">
+            <div class="card info-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{% trans "Declined" %}</h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon ic-red"><i class="bi bi-x-circle"></i></div>
+                        <div class="ps-3"><h6>{{ stats.rejected }}</h6></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -101,7 +131,9 @@
     <!-- Data Filtering System -->
     <div class="card border border-zinc-200 shadow-sm mb-4 bg-white">
         <div class="card-body p-3">
-            <form method="get" class="row g-2 align-items-end">
+            <form method="get" id="ledger-filters" class="row g-2 align-items-end"
+                  hx-get="{% url 'licenses:staff_dashboard' %}" hx-target="#ledger-region"
+                  hx-swap="innerHTML" hx-push-url="true" hx-include="[name='per_page']">{% comment %}HTMX live filter + pagination{% endcomment %}
                 <div class="col-md-4">
                     <label class="form-label tiny-text text-uppercase opacity-50">{% trans "Record Search" %}</label>
                     <div class="input-group input-group-sm">
@@ -149,130 +181,12 @@
 
     <!-- Application Ledger -->
     <div class="card border-0 shadow-sm bg-white overflow-hidden">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead>
-                    <tr>
-                        <th class="px-4">{% trans "Ref #" %}</th>
-                        <th>{% trans "Project Identity" %}</th>
-                        <th>{% trans "Applicant / Entity" %}</th>
-                        <th>{% trans "Taxonomy" %}</th>
-                        <th>{% trans "Location" %}</th>
-                        <th>{% trans "Workflow Status" %}</th>
-                        <th>{% trans "Financials" %}</th>
-                        <th>{% trans "Submission" %}</th>
-                        <th class="text-end px-4">{% trans "Control" %}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for app in applications %}
-                    <tr>
-                        <td class="px-4">
-                            <code class="small text-zinc-500">{{ app.application_number }}</code>
-                        </td>
-                        <td>
-                            <div class="fw-bold text-dark">{{ app.project_name|truncatechars:35 }}</div>
-                        </td>
-                        <td>
-                            <div class="small fw-medium text-dark">{{ app.applicant.get_full_name_or_username }} <span class="text-muted fw-normal">(@{{ app.applicant.username }})</span></div>
-                            {% if app.company_name %}
-                            <div class="tiny-text text-muted"><i class="bi bi-building me-1"></i>{{ app.company_name|truncatechars:30 }}</div>
-                            {% else %}
-                            <div class="tiny-text text-muted"><i class="bi bi-envelope me-1"></i>{{ app.applicant.email|default:"No email" }}</div>
-                            {% endif %}
-                        </td>
-                        <td><span class="badge bg-light text-zinc-600 border">{{ app.license_type.code }}</span></td>
-                        <td><span class="small text-zinc-600">{{ app.municipality.name }}</span></td>
-                        <td>
-                            <span class="badge bg-{{ app.get_status_badge_color }} bg-opacity-10 text-{{ app.get_status_badge_color }} rounded-pill px-3 border border-{{ app.get_status_badge_color }} border-opacity-20 fw-bold" style="font-size: 0.65rem;">
-                                {{ app.get_status_display|upper }}
-                            </span>
-                        </td>
-                        <td>
-                            {% if app.license_type.fee_amount == 0 %}
-                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 tiny-text">{% trans "Fee Exempt" %}</span>
-                            {% elif app.verified_paid >= app.license_type.fee_amount %}
-                                <span class="badge bg-success tiny-text"><i class="bi bi-check-circle me-1"></i>{% trans "Verified" %}</span>
-                            {% elif app.total_paid >= app.license_type.fee_amount %}
-                                <span class="badge bg-info text-white tiny-text"><i class="bi bi-hourglass-split me-1"></i>{% trans "Awaiting Audit" %}</span>
-                            {% elif app.total_paid > 0 %}
-                                <span class="badge bg-warning text-dark tiny-text">{% trans "Partial" %}</span>
-                            {% else %}
-                                <span class="badge bg-light text-muted border tiny-text">{% trans "Pending" %}</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <span class="small text-muted fw-medium">
-                                {{ app.submitted_at|date:"d M Y"|default:"—" }}
-                            </span>
-                        </td>
-                        <td class="text-end px-4">
-                            <div class="btn-group shadow-sm">
-                                <a href="{% url 'licenses:application_detail' app.pk %}" class="btn btn-sm btn-outline-success py-1 border-zinc-200" title="{% trans 'View Dossier' %}">
-                                    <i class="bi bi-eye"></i>
-                                </a>
-                                <a href="{% url 'licenses:staff_review' app.pk %}" 
-                                   class="btn btn-sm btn-outline-success py-1 border-zinc-200 border-start-0 {% if app.license_type.fee_amount > 0 and app.verified_paid < app.license_type.fee_amount %}disabled opacity-50{% endif %}" 
-                                   title="{% if app.license_type.fee_amount > 0 and app.verified_paid < app.license_type.fee_amount %}{% trans 'Awaiting Payment Verification' %}{% else %}{% trans 'Review Status' %}{% endif %}">
-                                    <i class="bi bi-clipboard-check"></i>
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="8" class="text-center py-5 border-top border-zinc-100">
-                            <i class="bi bi-search opacity-10 fs-1 mb-2 d-block"></i>
-                            <p class="text-muted small">{% trans "No matching records found in the application ledger." %}</p>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="card-body pb-0">
+            <h5 class="card-title mb-0">{% trans "Application Ledger" %}</h5>
         </div>
-
-        {% if is_paginated %}
-        <!-- Pagination Controls -->
-        <div class="d-flex align-items-center justify-content-between px-4 py-3 border-top border-zinc-100 bg-white">
-            <small class="text-muted">
-                {% blocktrans with start=page_obj.start_index end=page_obj.end_index total=page_obj.paginator.count %}
-                    Showing {{ start }}–{{ end }} of {{ total }} records
-                {% endblocktrans %}
-            </small>
-            <nav aria-label="Application pagination">
-                <ul class="pagination pagination-sm mb-0 gap-1">
-                    {% if page_obj.has_previous %}
-                    <li class="page-item">
-                        <a class="page-link border-zinc-200 text-success"
-                           href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}page={{ page_obj.previous_page_number }}">
-                            <i class="bi bi-chevron-left"></i>
-                        </a>
-                    </li>
-                    {% endif %}
-                    {% for num in page_obj.paginator.page_range %}
-                        {% if page_obj.number == num %}
-                        <li class="page-item active">
-                            <span class="page-link bg-success border-success">{{ num }}</span>
-                        </li>
-                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                        <li class="page-item">
-                            <a class="page-link border-zinc-200 text-success"
-                               href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}page={{ num }}">{{ num }}</a>
-                        </li>
-                        {% endif %}
-                    {% endfor %}
-                    {% if page_obj.has_next %}
-                    <li class="page-item">
-                        <a class="page-link border-zinc-200 text-success"
-                           href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}page={{ page_obj.next_page_number }}">
-                            <i class="bi bi-chevron-right"></i>
-                        </a>
-                    </li>
-                    {% endif %}
-                </ul>
-            </nav>
+        <div id="ledger-region">
+            {% include 'licenses/_staff_ledger.html' %}
         </div>
-        {% endif %}
     </div>
 </div>
 

@@ -3,24 +3,28 @@
 
 {% block title %}{% trans "Site Configuration" %}{% endblock %}
 
-{% block content %}
-<div class="container-fluid px-4 py-4">
-
-    <div class="d-flex justify-content-between align-items-end mb-4 pb-3 border-bottom">
-        <div>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb small mb-1">
-                    <li class="breadcrumb-item"><a href="{% url 'core:settings_landing' %}" class="text-decoration-none">{% trans "Admin Settings" %}</a></li>
-                    <li class="breadcrumb-item active">{% trans "Site Configuration" %}</li>
-                </ol>
-            </nav>
-            <h2 class="fw-bold mb-1 fs-3"><i class="bi bi-gear-fill me-2 text-success"></i>{% trans "Site Configuration" %}</h2>
-            <p class="text-muted small mb-0">{% trans "Branding, contact details, email notifications, map defaults, page content, and SEO metadata." %}</p>
-        </div>
-        <a href="{% url 'licenses:staff_dashboard' %}" class="btn btn-outline-secondary btn-sm shadow-sm">
-            <i class="bi bi-arrow-left me-1"></i>{% trans "Dashboard" %}
-        </a>
+{% block pagetitle %}
+<div class="pagetitle d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+        <h1><i class="bi bi-gear-fill text-brand me-2"></i>{% trans "Site Configuration" %}</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">{% trans "Home" %}</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'core:settings_landing' %}">{% trans "Admin Settings" %}</a></li>
+                <li class="breadcrumb-item active">{% trans "Site Configuration" %}</li>
+            </ol>
+        </nav>
     </div>
+    <a href="{% url 'licenses:staff_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>{% trans "Dashboard" %}
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+
+    <p class="text-muted small mb-4">{% trans "Branding, contact details, email notifications, map defaults, page content, and SEO metadata." %}</p>
 
     <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
