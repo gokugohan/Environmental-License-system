@@ -21,7 +21,7 @@
     {% if site_settings.logo %}
     <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site_settings.logo.url }}">
     {%else%}
-    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'logo.png' %}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'hero.png' %}">
     {% endif %}
 
     <!-- Twitter -->
@@ -32,7 +32,7 @@
     {% if site_settings.logo %}
     <meta property="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site_settings.logo.url }}">
     {%else%}
-    <meta property="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'logo.png' %}">
+    <meta property="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'hero.png' %}">
     {% endif %}
 
     {% if site_settings.favicon %}
