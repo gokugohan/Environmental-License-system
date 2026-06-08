@@ -39,10 +39,45 @@
             </form>
 
             <hr class="my-4">
+
+<div class="mb-3">
+    <h6 class="text-muted">Quick Login (Demo Users)</h6>
+
+    <div class="d-grid gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm"
+            onclick="fillLogin('director01','els2024!')">
+            Director
+        </button>
+
+        <button type="button" class="btn btn-outline-secondary btn-sm"
+            onclick="fillLogin('staff01','els2024!')">
+            Staff
+        </button>
+
+        <button type="button" class="btn btn-outline-secondary btn-sm"
+            onclick="fillLogin('inspector01','els2024!')">
+            Inspector
+        </button>
+
+        <button type="button" class="btn btn-outline-secondary btn-sm"
+            onclick="fillLogin('applicant01','els2024!')">
+            Applicant
+        </button>
+    </div>
+</div>
+
+            <hr class="my-4">
             <div class="text-center">
                 <p class="text-muted small mb-0">
                     {% trans "Don't have an account?" %}
                     <a href="{% url 'accounts:register' %}" class="text-success fw-semibold">{% trans "Register here" %}</a>
                 </p>
             </div>
+
+            <script>
+function fillLogin(username, password) {
+    document.getElementById('id_username').value = username;
+    document.getElementById('id_password').value = password;
+}
+</script>
 {% endblock %}
