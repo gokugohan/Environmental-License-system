@@ -1,28 +1,28 @@
 /* ===== ELS Design System v5 — ModernAdmin ===== */
-/* Government Portal — Fixed Header + Sidebar / Blue Accent / Card-based */
+/* Government Portal — Fixed Header + Sidebar / Green Accent / Card-based */
 
 @import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300..900;1,300..900&family=Open+Sans:wght@300..800&family=Roboto:wght@400;500;700&display=swap');
 
 :root {
     /* ModernAdmin shell tokens (official palette) */
-    --els-blue: #1a66c4;          /* accent-color */
-    --els-blue-dark: #14529e;
+    --els-blue: #15803d;          /* accent-color (environmental green) */
+    --els-blue-dark: #166534;
     --els-navy: #0f172a;          /* heading-color */
     --els-canvas: #f0f4f9;        /* background-color */
     --els-body-text: #1e293b;     /* default-color */
     --els-sidebar-bg: #051831;    /* dark sidebar surface */
 
-    /* Legacy "green-*" token names retained but recoloured to the ModernAdmin
-       blue scale so existing markup (btn-success, bg-success, .els-* components)
-       adopts the theme without per-template edits. */
-    --green-900: #0a2e5c;
-    --green-800: #11407f;
-    --green-700: #14529e;
-    --green-600: #1a66c4;
-    --green-500: #3b82d6;
-    --green-200: #b9d3f0;
-    --green-100: #d6e6f8;
-    --green-50: #eef5fc;
+    /* Environmental green scale — drives the accent and existing markup
+       (btn-success, bg-success, .els-* components) so the theme reads as
+       an ecological/licensing portal. */
+    --green-900: #052e16;
+    --green-800: #14532d;
+    --green-700: #15803d;
+    --green-600: #16a34a;
+    --green-500: #22c55e;
+    --green-200: #bbf7d0;
+    --green-100: #dcfce7;
+    --green-50: #f0fdf4;
 
     --amber-600: #d97706;
     --amber-100: #fef3c7;
@@ -192,7 +192,7 @@ h1, h2, h3, h4, h5, h6 {
 /* ===== HERO (Dark Gradient) ===== */
 .els-hero {
     background:
-        linear-gradient(135deg, rgba(26, 102, 196, 0.92) 0%, rgba(20, 82, 158, 0.85) 55%, rgba(5, 24, 49, 0.93) 100%),
+        linear-gradient(135deg, rgba(21, 128, 61, 0.92) 0%, rgba(22, 101, 52, 0.88) 55%, rgba(5, 46, 22, 0.94) 100%),
         url('../hero.png');
     background-size: cover;
     background-position: center;
@@ -1521,27 +1521,161 @@ html {
 }
 
 /* ---------- Auth pages (no sidebar) ---------- */
-.els-auth-wrapper {
+/* ===== AUTH — split-screen (brand panel + form panel) ===== */
+.els-auth-split {
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px 12px;
+    display: grid;
+    grid-template-columns: 42% 58%;
 }
 
-.els-auth-logo {
+/* ---- Left: brand / marketing panel ---- */
+.els-auth-aside {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px 48px;
+    color: #fff;
+    background:
+        linear-gradient(160deg, var(--green-700) 0%, var(--green-800) 55%, var(--green-900) 100%);
+}
+
+/* faint grid texture over the gradient */
+.els-auth-aside-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 38px 38px;
+    mask-image: radial-gradient(circle at 30% 30%, rgba(0,0,0,0.6), transparent 75%);
+    -webkit-mask-image: radial-gradient(circle at 30% 30%, rgba(0,0,0,0.6), transparent 75%);
+    pointer-events: none;
+}
+
+.els-auth-aside > *:not(.els-auth-aside-grid) { position: relative; z-index: 1; }
+
+.els-auth-aside-body { max-width: 460px; }
+
+.els-auth-headline {
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+}
+
+.els-auth-subhead {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.82);
+    margin-bottom: 1.5rem;
+}
+
+.els-auth-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.els-auth-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 7px 14px 7px 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.18);
+}
+
+.els-auth-pill i { font-size: 1.1rem; }
+
+.els-auth-aside-footer { font-size: 0.8rem; color: rgba(255,255,255,0.6); }
+
+/* ---- Right: form panel ---- */
+.els-auth-main {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+}
+
+.els-auth-main-top {
+    display: flex;
+    justify-content: flex-end;
+    padding: 22px 32px;
+}
+
+.els-auth-main-body {
+    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 12px 24px 24px;
+}
+
+.els-auth-main-foot { padding: 22px; }
+
+.els-auth-col {
+    width: 100%;
+    max-width: 380px;
+}
+
+.els-auth-col-wide { max-width: 560px; }
+
+/* Shared brand lockup (light variant for the dark panel) */
+.els-auth-brand {
+    display: inline-flex;
+    align-items: center;
     gap: 10px;
-    margin-bottom: 1.25rem;
     text-decoration: none;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--els-navy);
 }
 
-.els-auth-logo .logo-text {
-    font-size: 26px;
+.els-auth-brand i { color: var(--els-blue); font-size: 1.4rem; }
+
+.els-auth-brand-light { color: #fff; }
+.els-auth-brand-light i { color: #fff; }
+
+.els-auth-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--slate-600);
+    font-size: 0.85rem;
+    padding: 6px 12px;
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius);
+    background: #fff;
+}
+
+.els-auth-lang:hover { color: var(--els-blue); border-color: var(--green-200); }
+
+/* Uppercase field labels (reference style) */
+.els-auth-label {
+    display: block;
+    font-size: 0.72rem;
     font-weight: 700;
-    color: var(--els-navy);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--slate-500);
+    margin-bottom: 6px;
+}
+
+/* Collapse to single column on tablet / mobile */
+@media (max-width: 991.98px) {
+    .els-auth-split { grid-template-columns: 1fr; }
+    .els-auth-aside {
+        padding: 28px 28px 36px;
+        min-height: auto;
+    }
+    .els-auth-headline { font-size: 1.7rem; }
+    .els-auth-subhead { margin-bottom: 1rem; }
+    .els-auth-main-top { padding: 16px 20px; }
+}
+
+@media (max-width: 575.98px) {
+    .els-auth-aside { display: none; }
 }
 
 .els-icon-circle {

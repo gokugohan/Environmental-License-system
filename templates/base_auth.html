@@ -20,7 +20,7 @@
 
     <style>
         :root {
-            --els-primary: {{ site_settings.primary_color|default:'#1a66c4' }};
+            --els-primary: {{ site_settings.primary_color|default:'#15803d' }};
         }
     </style>
 
@@ -28,32 +28,83 @@
 </head>
 
 <body>
-    <div class="els-auth-wrapper">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="{% block auth_col_class %}col-md-6 col-lg-5 col-xl-4{% endblock %}">
+    <div class="els-auth-split">
 
-                    <a href="{% url 'core:home' %}" class="els-auth-logo d-flex flex-column text-center">
-                        {% if site_settings.logo %}
-                        <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.name }}" height="36">
-                        {% else %}
-                        <i class="bi bi-leaf-fill" style="font-size:30px;color:var(--els-blue);"></i>
-                        {% endif %}
-                        <span class="logo-text">{{ site_settings.name }}</span>
+        <!-- ============ LEFT: brand / marketing panel ============ -->
+        <aside class="els-auth-aside">
+            <div class="els-auth-aside-grid"></div>
+
+            <a href="{% url 'core:home' %}" class="els-auth-brand els-auth-brand-light">
+                {% if site_settings.logo %}
+                <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.name }}" height="32">
+                {% else %}
+                <i class="bi bi-leaf-fill"></i>
+                {% endif %}
+                <span>{{ site_settings.name }}</span>
+            </a>
+
+            <div class="els-auth-aside-body">
+                <h1 class="els-auth-headline">{% block auth_headline %}{% trans "Environmental licensing, simplified." %}{% endblock %}</h1>
+                <p class="els-auth-subhead">{% block auth_subhead %}{% trans "Submit, track, and manage environmental license applications — all in one transparent, organised place." %}{% endblock %}</p>
+                <div class="els-auth-pills">
+                    <span class="els-auth-pill"><i class="bi bi-dot"></i>{% trans "Online Applications" %}</span>
+                    <span class="els-auth-pill"><i class="bi bi-dot"></i>{% trans "Public Consultation" %}</span>
+                    <span class="els-auth-pill"><i class="bi bi-dot"></i>{% trans "Audit Trail" %}</span>
+                </div>
+            </div>
+
+            <div class="els-auth-aside-footer">
+                {% now "Y" as current_year %}
+                &copy; {{ current_year }} {{ site_settings.name }}. {% trans "All rights reserved." %}
+            </div>
+        </aside>
+
+        <!-- ============ RIGHT: form panel ============ -->
+        <main class="els-auth-main">
+
+            <div class="els-auth-main-top">
+                <div class="dropdown">
+                    <a class="els-auth-lang" href="#" data-bs-toggle="dropdown">
+                        <span class="text-uppercase">{{ LANGUAGE_CODE }}</span>
+                        <i class="bi bi-chevron-down small"></i>
                     </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><h6 class="dropdown-header text-uppercase">{% trans "Select Language" %}</h6></li>
+                        {% get_current_language as CURRENT_LANG %}
+                        {% get_available_languages as AVAILABLE_LANGS %}
+                        {% for lang_code, lang_name in AVAILABLE_LANGS %}
+                        <li>
+                            <form action="{% url 'set_language' %}" method="post">
+                                {% csrf_token %}
+                                <input name="language" type="hidden" value="{{ lang_code }}">
+                                <button type="submit" class="dropdown-item d-flex align-items-center justify-content-between {% if lang_code == CURRENT_LANG %}active{% endif %}">
+                                    <span>{{ lang_name }}</span>
+                                    {% if lang_code == CURRENT_LANG %}<i class="bi bi-check2"></i>{% else %}<span class="text-muted small">{{ lang_code|upper }}</span>{% endif %}
+                                </button>
+                            </form>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
 
+            <div class="els-auth-main-body">
+                <div class="{% block auth_col_class %}els-auth-col{% endblock %}">
                     {% include '_messages.html' %}
 
                     {% block content %}{% endblock %}
 
-                    <div class="text-center mt-3">
+                    <div class="text-center mt-4">
                         <a href="{% url 'core:home' %}" class="text-decoration-none small text-muted">
                             <i class="bi bi-arrow-left me-1"></i>{% trans "Back to Home" %}
                         </a>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <div class="els-auth-main-foot"></div>
+        </main>
+
     </div>
 
     <!-- Bootstrap JS -->

@@ -52,8 +52,8 @@
     <!-- Dynamic theme overrides -->
     <style>
         :root {
-            --els-primary: {{ site_settings.primary_color|default:'#1a66c4' }};
-            --els-primary-hover: {{ site_settings.primary_color|default:'#1a66c4' }}ee;
+            --els-primary: {{ site_settings.primary_color|default:'#15803d' }};
+            --els-primary-hover: {{ site_settings.primary_color|default:'#15803d' }}ee;
         }
     </style>
 
@@ -223,7 +223,7 @@
             /* Returns Promise<boolean> */
             return Swal.fire(Object.assign({
                 icon: 'warning', showCancelButton: true,
-                confirmButtonColor: '#1a66c4', cancelButtonColor: '#6c757d',
+                confirmButtonColor: '#15803d', cancelButtonColor: '#6c757d',
                 confirmButtonText: 'Yes, proceed', cancelButtonText: 'Cancel',
                 reverseButtons: true
             }, opts)).then(r => r.isConfirmed);

@@ -284,7 +284,7 @@
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    const BRAND = ['#1a66c4', '#0ea5e9', '#2e9e5b', '#d97706', '#dc2626', '#64748b', '#7c3aed', '#0f172a', '#14b8a6', '#f59e0b'];
+    const BRAND = ['#15803d', '#0ea5e9', '#16a34a', '#d97706', '#dc2626', '#64748b', '#7c3aed', '#0f172a', '#14b8a6', '#f59e0b'];
     Chart.defaults.font.family = "'Nunito', sans-serif";
     Chart.defaults.color = '#64748b';
 
@@ -296,12 +296,12 @@
                 {
                     type: 'bar', label: '{% trans "Applications" %}',
                     data: [{% for t in trend %}{{ t.apps|unlocalize }},{% endfor %}],
-                    backgroundColor: '#1a66c4', borderRadius: 5, yAxisID: 'y'
+                    backgroundColor: '#15803d', borderRadius: 5, yAxisID: 'y'
                 },
                 {
                     type: 'line', label: '{% trans "Revenue (USD)" %}',
                     data: [{% for t in trend %}{{ t.revenue|unlocalize }},{% endfor %}],
-                    borderColor: '#2e9e5b', backgroundColor: '#2e9e5b22',
+                    borderColor: '#d97706', backgroundColor: '#d9770622',
                     tension: 0.35, fill: true, yAxisID: 'y1'
                 }
             ]
@@ -356,7 +356,7 @@
             datasets: [{
                 label: '{% trans "Applications" %}',
                 data: [{% for g in geo_dist %}{{ g.app_count|unlocalize }},{% endfor %}],
-                backgroundColor: '#1a66c4cc', borderRadius: 5
+                backgroundColor: '#15803dcc', borderRadius: 5
             }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { display: false } } } }
