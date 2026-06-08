@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% load i18n %}
 
 {% block title %}{% trans "Home" %}{% endblock %}
@@ -15,7 +16,8 @@
                     {% if site_settings.logo %}
                     <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.short_name }}" height="52">
                     {% else %}
-                    <div class="els-hero-logo"><i class="bi bi-leaf-fill"></i></div>
+                    <img src="{% static 'logo.png' %}" alt="{{ site_settings.short_name }}" height="52">
+                    <!-- <div class="els-hero-logo"><i class="bi bi-leaf-fill"></i></div> -->
                     {% endif %}
                     <div class="lh-1">
                         <div class="fw-bold text-white fs-3">{{ site_settings.short_name }}</div>

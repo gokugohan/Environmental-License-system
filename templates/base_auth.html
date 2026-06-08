@@ -38,7 +38,8 @@
                 {% if site_settings.logo %}
                 <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.name }}" height="32">
                 {% else %}
-                <i class="bi bi-leaf-fill"></i>
+                
+                <img src="{% static 'logo.png' %}" alt="{{ site_settings.name }}" height="32">
                 {% endif %}
                 <span>{{ site_settings.name }}</span>
             </a>

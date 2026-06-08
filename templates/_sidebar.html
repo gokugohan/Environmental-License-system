@@ -1,11 +1,13 @@
 {% load i18n %}
+{% load static %}
 <aside id="sidebar" class="sidebar">
 
     <a href="{% url 'core:home' %}" class="sidebar-brand">
         {% if site_settings.logo %}
         <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.short_name }}">
         {% else %}
-        <i class="bi bi-leaf-fill"></i>
+        <img src="{% static 'logo.png' %}" alt="{{ site_settings.short_name }}">
+        
         {% endif %}
         <span class="brand-text">{{ site_settings.short_name }}</span>
     </a>
