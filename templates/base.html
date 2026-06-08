@@ -20,6 +20,8 @@
     <meta property="og:description" content="{{ site_settings.localized_meta_description }}">
     {% if site_settings.logo %}
     <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site_settings.logo.url }}">
+    {%else%}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'logo.png' %}">
     {% endif %}
 
     <!-- Twitter -->
@@ -29,6 +31,8 @@
     <meta property="twitter:description" content="{{ site_settings.localized_meta_description }}">
     {% if site_settings.logo %}
     <meta property="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site_settings.logo.url }}">
+    {%else%}
+    <meta property="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'logo.png' %}">
     {% endif %}
 
     {% if site_settings.favicon %}
