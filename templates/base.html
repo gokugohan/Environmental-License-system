@@ -217,6 +217,69 @@
         </div>
     </footer>
 
+    {% if not user.is_authenticated %}
+    <!-- First-visit "About" modal (guests only, shown once via localStorage) -->
+    <div class="modal fade" id="aboutIntroModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="els-hero text-white p-4 p-md-5 position-relative" style="border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
+                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        {% if site_settings.logo %}
+                        <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.short_name }}" height="44" style="background:rgba(255,255,255,.95);border-radius:10px;padding:6px;">
+                        {% else %}
+                        <div class="els-hero-logo"><i class="bi bi-leaf-fill"></i></div>
+                        {% endif %}
+                        <div class="lh-1">
+                            <div class="fw-bold fs-4">{{ site_settings.short_name }}</div>
+                            <div class="text-white-50 small mt-1">{{ site_settings.name }}</div>
+                        </div>
+                    </div>
+                    <p class="mb-0 text-white-50">{% trans "Welcome to the official environmental licensing portal of Timor-Leste." %}</p>
+                </div>
+                <div class="modal-body p-4 p-md-5">
+                    <p class="text-muted">
+                        {% if site_settings.localized_intro %}{{ site_settings.localized_intro }}{% else %}{% trans "Apply for environmental licenses online, track your application status through every regulatory stage, and receive your license digitally — in line with Decree-Law 5/2011." %}{% endif %}
+                    </p>
+
+                    <h6 class="fw-bold text-uppercase small text-muted mt-4 mb-3">{% trans "How it works" %}</h6>
+                    <div class="row g-3">
+                        <div class="col-sm-4">
+                            <div class="d-flex gap-2"><span class="els-step-num" style="width:34px;height:34px;font-size:0.9rem;">1</span>
+                                <div class="small"><strong>{% trans "Submit & Screen" %}</strong><div class="text-muted tiny-text">{% trans "Apply and get categorized (A/B/C)." %}</div></div></div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="d-flex gap-2"><span class="els-step-num" style="width:34px;height:34px;font-size:0.9rem;">2</span>
+                                <div class="small"><strong>{% trans "Assess & Inspect" %}</strong><div class="text-muted tiny-text">{% trans "Technical review and site inspection." %}</div></div></div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="d-flex gap-2"><span class="els-step-num" style="width:34px;height:34px;font-size:0.9rem;">3</span>
+                                <div class="small"><strong>{% trans "Decision & License" %}</strong><div class="text-muted tiny-text">{% trans "Approval, payment, and issuance." %}</div></div></div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-uppercase small text-muted mt-4 mb-2">{% trans "License types" %}</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="els-pill els-pill-low"><i class="bi bi-building me-1"></i>{% trans "Construction" %}</span>
+                        <span class="els-pill els-pill-low"><i class="bi bi-clipboard-check me-1"></i>{% trans "EIA" %}</span>
+                        <span class="els-pill els-pill-low"><i class="bi bi-gear me-1"></i>{% trans "Industrial" %}</span>
+                        <span class="els-pill els-pill-low"><i class="bi bi-gem me-1"></i>{% trans "Mining" %}</span>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 px-4 px-md-5 pb-4 pt-0 d-flex flex-wrap gap-2">
+                    <a href="{% url 'accounts:register' %}" class="btn btn-success fw-bold flex-grow-1 flex-md-grow-0">
+                        <i class="bi bi-person-plus me-1"></i>{% trans "Get Started" %}
+                    </a>
+                    <a href="{% url 'core:about' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-info-circle me-1"></i>{% trans "Learn More" %}
+                    </a>
+                    <button type="button" class="btn btn-link text-muted ms-auto" data-bs-dismiss="modal">{% trans "Maybe later" %}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <!-- HTMX (real-time partial updates) -->
@@ -224,6 +287,18 @@
     <!-- SweetAlert2 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    {% if not user.is_authenticated %}
+    <script>
+        // Show the About intro once per visitor (first-time guests only)
+        document.addEventListener('DOMContentLoaded', function () {
+            var el = document.getElementById('aboutIntroModal');
+            if (el && window.bootstrap && !localStorage.getItem('els_about_seen')) {
+                try { new bootstrap.Modal(el).show(); } catch (e) {}
+                localStorage.setItem('els_about_seen', '1');
+            }
+        });
+    </script>
+    {% endif %}
     <script>
         window.MAP_CENTER = [{{ site_settings.default_map_lat|unlocalize }}, {{ site_settings.default_map_lng|unlocalize }}];
         window.MAP_ZOOM = {{ site_settings.default_map_zoom|unlocalize }};
