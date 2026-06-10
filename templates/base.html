@@ -13,26 +13,34 @@
     <meta name="author" content="{{ site_settings.institution }}">
     <link rel="canonical" href="{{ request.build_absolute_uri }}">
 
-    <!-- Open Graph / Facebook -->
+    {# Share image used by Facebook, Twitter AND WhatsApp (prefer the wide hero image, then logo, then default) #}
+    <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ site_settings.name }}">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
     <meta property="og:title" content="{% block og_title %}{{ site_settings.name }}{% endblock %}">
     <meta property="og:description" content="{{ site_settings.localized_meta_description }}">
-    {% if site_settings.logo %}
-    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site_settings.logo.url }}">
-    {%else%}
-    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'hero.png' %}">
+    {% if site_settings.hero_image %}
+    <meta property="og:image" content="https://{{ request.get_host }}{{ site_settings.hero_image.url }}">
+    <meta property="og:image:secure_url" content="https://{{ request.get_host }}{{ site_settings.hero_image.url }}">
+    {% else %}
+    <meta property="og:image" content="https://{{ request.get_host }}{% static 'og-image.jpg' %}">
+    <meta property="og:image:secure_url" content="https://{{ request.get_host }}{% static 'og-image.jpg' %}">
+    <meta property="og:image:type" content="image/jpeg">
     {% endif %}
+    <meta property="og:image:alt" content="{{ site_settings.name }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="{{ request.build_absolute_uri }}">
-    <meta property="twitter:title" content="{% block twitter_title %}{{ site_settings.name }}{% endblock %}">
-    <meta property="twitter:description" content="{{ site_settings.localized_meta_description }}">
-    {% if site_settings.logo %}
-    <meta property="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site_settings.logo.url }}">
-    {%else%}
-    <meta property="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'hero.png' %}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="{{ request.build_absolute_uri }}">
+    <meta name="twitter:title" content="{% block twitter_title %}{{ site_settings.name }}{% endblock %}">
+    <meta name="twitter:description" content="{{ site_settings.localized_meta_description }}">
+    {% if site_settings.hero_image %}
+    <meta name="twitter:image" content="https://{{ request.get_host }}{{ site_settings.hero_image.url }}">
+    {% else %}
+    <meta name="twitter:image" content="https://{{ request.get_host }}{% static 'og-image.jpg' %}">
     {% endif %}
 
     {% if site_settings.favicon %}
