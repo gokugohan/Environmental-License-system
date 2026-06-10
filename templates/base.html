@@ -59,6 +59,15 @@
             --els-primary: {{ site_settings.primary_color|default:'#15803d' }};
             --els-primary-hover: {{ site_settings.primary_color|default:'#15803d' }}ee;
         }
+        {% if site_settings.hero_image %}
+        .els-hero {
+            background-image:
+                linear-gradient(135deg, rgba(26,102,196,0.92) 0%, rgba(20,82,158,0.85) 55%, rgba(5,24,49,0.93) 100%),
+                url('{{ site_settings.hero_image.url }}') !important;
+            background-size: cover !important;
+            background-position: center !important;
+        }
+        {% endif %}
     </style>
 
     {% block extra_css %}{% endblock %}

@@ -59,6 +59,11 @@ class SiteSettings(models.Model):
         verbose_name=_('Favicon'),
         help_text=_('Browser tab icon. Recommended: PNG, 32×32px'),
     )
+    hero_image = models.ImageField(
+        upload_to='settings/', blank=True, null=True,
+        verbose_name=_('Hero Background Image'),
+        help_text=_('Homepage hero banner background. Recommended: wide image, ~1600×600px.'),
+    )
     primary_color = models.CharField(
         max_length=7, default='#1b5e20',
         verbose_name=_('Primary Color'),
